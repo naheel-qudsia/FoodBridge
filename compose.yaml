@@ -1,0 +1,86 @@
+
+services:
+  # React frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: foodbridge-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_API_URL: http://localhost:3000/api
+    depends_on:
+      - backend
+
+  # Express backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodbridge-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-foodbridge}
+      DB_USER: ${POSTGRES_USER:-foodbridge}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
+      CORS_ORIGIN: http://localhost:5173
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Backend testing service
+  testing:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodbridge-testing
+    profiles:
+      - testing
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: test
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-foodbridge}
+      DB_USER: ${POSTGRES_USER:-foodbridge}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
+    depends_on:
+      database:
+        condition: service_healthy
+    command: npm test
+
+  # PostgreSQL database
+  database:
+    image: postgres:17-alpine
+    container_name: foodbridge-database
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-foodbridge}
+      POSTGRES_USER: ${POSTGRES_USER:-foodbridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foodbridge} -d ${POSTGRES_DB:-foodbridge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
