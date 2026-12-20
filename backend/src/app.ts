@@ -1,6 +1,11 @@
 import express from "express";
 import cors from "cors";
 import corsOptions from "./config/cors";
+import { businessesRouter } from "./modules/businesses/businesses.routes";
+import { notFoundHandler } from "./middleware/not-found";
+import { errorHandler } from "./middleware/error-handler";
+import { receivingOrganizationsRouter} from "./modules/receiving-organizations/receiving-organizations.routes";
+
 
 const app = express();
 
@@ -17,5 +22,18 @@ app.get("/api/health", (_req, res) => {
     message: "FoodBridge API is running",
   });
 });
+
+// Register Business routes.
+app.use("/api/businesses", businessesRouter);
+app.use("/api/receiving-organizations", receivingOrganizationsRouter);
+
+
+
+// Handle unknown routes.
+app.use(notFoundHandler);
+
+// Handle errors.
+app.use(errorHandler);
+
 
 export default app;
