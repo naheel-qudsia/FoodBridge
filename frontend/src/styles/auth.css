@@ -492,3 +492,66 @@ select.field-control {
 .auth-card .auth-form button[type="submit"] {
   margin-top: 0.25rem;
 }
+
+/* =========================================
+   Account type selection
+   ========================================= */
+
+.auth-card .role-chooser {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.auth-card .role-option {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  background: #fcfdfb;
+  color: var(--auth-text);
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-card .role-option strong {
+  color: var(--auth-green-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-card .role-option span {
+  color: var(--auth-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-card .role-option:hover {
+  border-color: var(--auth-green);
+  background: var(--auth-green-light);
+}
+
+.auth-card .role-option.is-selected {
+  border: 2px solid var(--auth-green);
+  background: var(--auth-green-light);
+  padding: 15px;
+}
+
+.auth-card .role-option:focus-visible {
+  outline: 3px solid rgba(40, 92, 67, 0.2);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .auth-card .role-chooser {
+    grid-template-columns: 1fr;
+  }
+}

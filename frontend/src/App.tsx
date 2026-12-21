@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { AuthProvider } from "./app/providers/AuthProvider";
-import LoginPage from "./features/auth/pages/LoginPage";
+// import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 
 function AppContent() {
@@ -22,7 +22,7 @@ function AppContent() {
     return <RegisterPage onNavigate={navigate} />;
   }
 
-  return <LoginPage onNavigate={navigate} />;
+  // return <LoginPage onNavigate={navigate} />;
 }
 
 function App() {

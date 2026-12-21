@@ -6,30 +6,50 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-/**
- * KAN-114: Business-only public registration.
- * KAN-115 will add the Receiving Organization registration contract.
- * A caller cannot select admin or another role through this endpoint.
- *
- * Password: 8 to 72 characters (bcrypt ignores everything after 72 bytes).
- */
+const accountFields = {
+  fullName: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
+  password: z.string().min(8).max(72),
+};
+
+/** Profile fields shared by both roles. Each role adds its own `type` list. */
+const profileFields = {
+  name: z.string().trim().min(2).max(140),
+  phone: z.string().trim().min(4).max(40),
+  address: z.string().trim().min(3).max(200),
+  city: z.string().trim().min(2).max(100),
+  country: z.string().trim().min(2).max(100),
+};
 export const registerBusinessSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(120),
-    email: z.string().trim().email().max(255).transform((value) => value.toLowerCase()),
-    password: z.string().min(8).max(72),
+    ...accountFields,
     role: z.literal("business"),
     profile: z
       .object({
-        name: z.string().trim().min(2).max(140),
+        ...profileFields,
         type: z.enum(["restaurant", "bakery", "supermarket", "other"]),
-        phone: z.string().trim().min(4).max(40),
-        address: z.string().trim().min(3).max(200),
-        city: z.string().trim().min(2).max(100),
-        country: z.string().trim().min(2).max(100),
       })
       .strict(),
   })
   .strict();
 
+export const registerReceivingOrganizationSchema = z
+  .object({
+    ...accountFields,
+    role: z.literal("receiving_organization"),
+    profile: z
+      .object({
+        ...profileFields,
+        type: z.enum(["NGO", "orphanage", "elderly_care_home"]),
+      })
+      .strict(),
+  })
+  .strict();
+export const registerSchema = z.discriminatedUnion("role", [
+  registerBusinessSchema,
+  registerReceivingOrganizationSchema,
+]);
+
+
 export type RegisterBusinessRequest = z.infer<typeof registerBusinessSchema>;
+export type RegisterReceivingOrganizationRequest = z.infer<typeof registerReceivingOrganizationSchema>;  

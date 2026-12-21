@@ -12,19 +12,23 @@ export const authController = {
     }
   },
 
-  async registerBusiness(req: Request, res: Response, next: NextFunction) {
+  async register(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await authService.registerBusiness(req.body);
+      const result = await authService.register(req.body);
+      const accountLabel =
+        result.user.role === "R" ? "Business" : "Receiving organization";
+
       return sendSuccess(
         res,
         result,
         201,
-        "Business account created successfully. Awaiting admin approval."
+        `${accountLabel} account created successfully. Awaiting admin approval.`
       );
     } catch (error) {
       return next(error);
     }
   },
+
 
   async logout(_req: Request, res: Response) {
     return sendSuccess(res, { loggedOut: true }, 200);
