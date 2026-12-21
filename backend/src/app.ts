@@ -1,21 +1,25 @@
-import express from "express";
 import cors from "cors";
+import express from "express";
+import helmet from "helmet";
 import corsOptions from "./config/cors";
+import { errorHandler } from "./middleware/error-handler";
+import { notFoundHandler } from "./middleware/not-found";
+import { authRouter } from "./modules/auth/auth.routes";
 
-const app = express();
+export const app = express();
 
-// Configure CORS before registering routes.
+app.use(helmet());
 app.use(cors(corsOptions));
+app.use(express.json({ limit: "1mb" }));
 
-// Parse incoming JSON requests.
-app.use(express.json());
-
-// Health check endpoint.
+// Quick check that the server is alive: open http://localhost:3000/api/health
 app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    status: "success",
-    message: "FoodBridge API is running",
-  });
+  res.json({ ok: true, service: "foodbridge-backend" });
 });
 
-export default app;
+// KAN-114 only needs the auth routes. Other teammates add their routers below
+// as their modules are merged (users, businesses, listings, ...).
+app.use("/api/auth", authRouter);
+
+app.use(notFoundHandler);
+app.use(errorHandler);

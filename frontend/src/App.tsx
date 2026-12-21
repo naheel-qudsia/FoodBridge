@@ -1,12 +1,36 @@
-import './App.css'
 
-function App() {
+import { useState } from "react";
+import { AuthProvider } from "./app/providers/AuthProvider";
+import LoginPage from "./features/auth/pages/LoginPage";
+import RegisterPage from "./features/auth/pages/RegisterPage";
 
-  return (
-    <>
-      <h1>Hello world  </h1>
-    </>
-  )
+function AppContent() {
+  const [currentPage, setCurrentPage] = useState(
+    window.location.pathname
+  );
+
+  function navigate(path: string) {
+    window.history.pushState({}, "", path);
+    setCurrentPage(path);
+  }
+
+  window.onpopstate = () => {
+    setCurrentPage(window.location.pathname);
+  };
+
+  if (currentPage === "/register") {
+    return <RegisterPage onNavigate={navigate} />;
+  }
+
+  return <LoginPage onNavigate={navigate} />;
 }
 
-export default App
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
+export default App;
