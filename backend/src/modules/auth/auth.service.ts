@@ -91,7 +91,7 @@ export const authService = {
   async login(input: LoginInput) {
     const user = await authRepository.findByEmail(input.email);
     if (!user) {
-      throw new ApiError(401, "Invalid email or password.");
+      throw new ApiError(401, "Invalid email or password.1");
     }
 
     const passwordIsValid = await verifyPassword(input.password, user.password_hash);
