@@ -4,7 +4,9 @@ import type { ApiErrorPayload } from "../../types/api.types";
 // Backend URL
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
-).replace(/\/+$/, "");
+)
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 
 // Custom error for API requests
 export class ApiClientError extends Error {
@@ -28,7 +30,6 @@ export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
-
   const headers = new Headers(init.headers);
 
   // Add JSON content type when sending a request body
@@ -43,9 +44,17 @@ export async function apiRequest<T>(
     headers.set("x-test-user-id", testUserId);
   }
 
+  // Normalize the request path
+  let normalizedPath = path.startsWith("/")
+    ? path
+    : `/${path}`;
+
+  // Remove /api if it already exists in the path
+  normalizedPath = normalizedPath.replace(/^\/api(?=\/|$)/i, "");
+
   // Send request to backend
   const response = await fetch(
-    `${API_BASE_URL}/api${path}`,
+    `${API_BASE_URL}/api${normalizedPath}`,
     {
       ...init,
       headers,

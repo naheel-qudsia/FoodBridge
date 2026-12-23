@@ -1,4 +1,3 @@
-
 import { apiRequest } from "../../../lib/api/client";
 
 import type { ApiSuccessPayload } from "../../../types/api.types";
@@ -11,9 +10,7 @@ import type {
 // GET personal user profile
 export async function getMyUserProfileApi(): Promise<UserProfile> {
 
-  const response = await apiRequest<
-    ApiSuccessPayload<UserProfile>
-  >("/users/me");
+  const response = await apiRequest< ApiSuccessPayload<UserProfile> >("/users/me");
 
   return response.data;
 }

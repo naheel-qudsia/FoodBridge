@@ -5,7 +5,7 @@ import { businessesRouter } from "./modules/businesses/businesses.routes";
 import { notFoundHandler } from "./middleware/not-found";
 import { errorHandler } from "./middleware/error-handler";
 import { receivingOrganizationsRouter} from "./modules/receiving-organizations/receiving-organizations.routes";
-
+import { usersRouter } from "./modules/users/users.routes";
 
 const app = express();
 
@@ -24,6 +24,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 // Register Business routes.
+app.use("/api/users", usersRouter);
 app.use("/api/businesses", businessesRouter);
 app.use("/api/receiving-organizations", receivingOrganizationsRouter);
 
