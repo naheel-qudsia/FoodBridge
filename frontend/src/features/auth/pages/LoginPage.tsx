@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { getHomeRouteForRole } from "../../../app/routes";
 import Button from "../../../components/common/Button";
 import StatusBadge from "../../../components/common/StatusBadge";
 import { useAuth } from "../../../hooks/useAuth";
@@ -19,7 +20,7 @@ export default function LoginPage({ onNavigate }: LoginPageProps) {
         onNavigate("/complete-profile");
         return;
       }
-      onNavigate("/dashboard");
+      onNavigate(getHomeRouteForRole(user.role));
     },
     [onNavigate]
   );

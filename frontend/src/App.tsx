@@ -1,51 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { AuthProvider } from "./app/providers/AuthProvider";
+import { resolveRouteAccess } from "./app/routes";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
 import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
-
-function resolveRoute(
-  requestedPath: string,
-  hasUser: boolean,
-  profileCompleted: boolean,
-  role: string | undefined,
-  accountStatus: string | undefined
-): string {
-  const needsProfile = hasUser && (!profileCompleted || role === "user");
-
-  if (needsProfile) {
-    return "/complete-profile";
-  }
-
-  if (requestedPath === "/complete-profile") {
-    if (hasUser && accountStatus === "active") return "/dashboard";
-    return "/login";
-  }
-
-  if (requestedPath === "/pending-approval") {
-    if (hasUser && accountStatus === "active") return "/dashboard";
-    return "/login";
-  }
-
-  if (requestedPath === "/dashboard") {
-    if (!hasUser || accountStatus === "deactivated") return "/login";
-    return "/dashboard";
-  }
-
-  if (
-    hasUser &&
-    accountStatus === "active" &&
-    profileCompleted &&
-    (requestedPath === "/login" || requestedPath === "/register")
-  ) {
-    return "/dashboard";
-  }
-
-  return requestedPath;
-}
 
 function AppContent() {
   const { currentUser, isInitializing } = useAuth();
@@ -68,24 +30,18 @@ function AppContent() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const resolvedPage = isInitializing
-    ? currentPage
-    : resolveRoute(
-        currentPage,
-        Boolean(currentUser),
-        Boolean(currentUser?.profileCompleted),
-        currentUser?.role,
-        currentUser?.accountStatus
-      );
+  const resolution = isInitializing
+    ? null
+    : resolveRouteAccess(currentPage, currentUser);
 
   // Keep browser URL synchronized with route guards without triggering re-renders.
   useEffect(() => {
-    if (!isInitializing && window.location.pathname !== resolvedPage) {
-      window.history.replaceState({}, "", resolvedPage);
+    if (resolution && resolution.redirect && window.location.pathname !== resolution.path) {
+      window.history.replaceState({}, "", resolution.path);
     }
-  }, [isInitializing, resolvedPage]);
+  }, [resolution]);
 
-  if (isInitializing) {
+  if (isInitializing || !resolution) {
     return (
       <AuthLayout onNavigate={navigate}>
         <div className="auth-status-card">
@@ -96,16 +52,29 @@ function AppContent() {
     );
   }
 
-  if (resolvedPage === "/complete-profile") {
+  if (resolution.status === "onboarding") {
     return <CompleteProfilePage onNavigate={navigate} />;
   }
 
-  if (resolvedPage === "/dashboard") {
-    return <DashboardPlaceholderPage onNavigate={navigate} />;
+  if (resolution.status === "public") {
+    if (resolution.path === "/register") {
+      return <RegisterPage onNavigate={navigate} />;
+    }
+    return <LoginPage onNavigate={navigate} />;
   }
 
-  if (resolvedPage === "/register") {
-    return <RegisterPage onNavigate={navigate} />;
+  if (resolution.route) {
+    return (
+      <ProtectedRoute
+        allowedRoles={resolution.route.allowedRoles}
+        onNavigate={navigate}
+      >
+        <DashboardPlaceholderPage
+          route={resolution.route}
+          onNavigate={navigate}
+        />
+      </ProtectedRoute>
+    );
   }
 
   return <LoginPage onNavigate={navigate} />;

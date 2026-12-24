@@ -20,7 +20,7 @@ type AccountType = "business" | "receiving_organization";
 
 interface CompleteProfileFormProps {
   user: UserAccount;
-  onSuccess: () => void;
+  onSuccess: (role: AccountType) => void;
   onSignOut: () => void;
 }
 
@@ -118,7 +118,7 @@ export default function CompleteProfileForm({
           type: organizationType,
         });
       }
-      onSuccess();
+      onSuccess(role);
     } catch (submissionError) {
       setError(
         submissionError instanceof Error

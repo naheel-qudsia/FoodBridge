@@ -1,49 +1,60 @@
-import Button from "../../../components/common/Button";
+import {
+  getNavItemsForRole,
+  type RouteDefinition,
+} from "../../../app/routes";
 import StatusBadge from "../../../components/common/StatusBadge";
 import { useAuth } from "../../../hooks/useAuth";
-import AuthLayout from "../../../layouts/AuthLayout";
+import DashboardLayout from "../../../layouts/DashboardLayout";
 import { formatEnumLabel } from "../../../lib/utils";
 
 interface DashboardPlaceholderPageProps {
+  route: RouteDefinition;
   onNavigate: (path: string) => void;
 }
 
 export default function DashboardPlaceholderPage({
+  route,
   onNavigate,
 }: DashboardPlaceholderPageProps) {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
 
   if (!currentUser) {
     return null;
   }
 
-  async function handleSignOut() {
-    try {
-      await logout();
-    } finally {
-      onNavigate("/login");
-    }
-  }
+  const navItems = getNavItemsForRole(currentUser.role);
+  const isHomeRoute = navItems[0]?.path === route.path;
 
   return (
-    <AuthLayout onNavigate={onNavigate}>
-      <div className="auth-status-card">
+    <DashboardLayout
+      title={route.title}
+      activePath={route.path}
+      onNavigate={onNavigate}
+    >
+      <div className="dash-card">
         <StatusBadge status={currentUser.accountStatus} label="Active account" />
 
-        <h1>Welcome, {currentUser.fullName}</h1>
+        <h2>
+          {isHomeRoute
+            ? `Welcome, ${currentUser.fullName}`
+            : route.title}
+        </h2>
 
-        <p>
-          You are signed in as{" "}
-          <strong>{formatEnumLabel(currentUser.role)}</strong>
-          {currentUser.profile?.name ? ` (${currentUser.profile.name})` : ""}.
-        </p>
+        <p>{route.description}</p>
 
         <div className="account-summary">
           <div className="account-summary-grid">
             <div>
+              <span className="account-summary-meta">Account role</span>
+              <strong>{formatEnumLabel(currentUser.role)}</strong>
+            </div>
+            <div>
               <span className="account-summary-meta">Email address</span>
               <strong>{currentUser.email}</strong>
             </div>
+          </div>
+
+          <div className="account-summary-grid" style={{ marginTop: 12 }}>
             <div>
               <span className="account-summary-meta">Sign-in method</span>
               <strong>
@@ -52,32 +63,49 @@ export default function DashboardPlaceholderPage({
                   : "Email & password"}
               </strong>
             </div>
-          </div>
-          {currentUser.profile && (
-            <div className="account-summary-grid" style={{ marginTop: 12 }}>
+            {currentUser.profile && (
               <div>
-                <span className="account-summary-meta">Type</span>
-                <strong>{formatEnumLabel(currentUser.profile.type)}</strong>
-              </div>
-              <div>
-                <span className="account-summary-meta">Location</span>
+                <span className="account-summary-meta">
+                  {currentUser.role === "business"
+                    ? "Business"
+                    : "Organization"}
+                </span>
                 <strong>
-                  {currentUser.profile.city}, {currentUser.profile.country}
+                  {currentUser.profile.name} (
+                  {formatEnumLabel(currentUser.profile.type)})
                 </strong>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        <p style={{ marginTop: 20 }}>
-          Your role dashboard view will appear here once the remaining dashboard
-          modules are connected.
-        </p>
+        {isHomeRoute && navItems.length > 1 && (
+          <div className="dash-grid">
+            {navItems
+              .filter((item) => item.path !== route.path)
+              .map((item) => (
+                <button
+                  key={item.path}
+                  type="button"
+                  className="dash-quick-card"
+                  onClick={() => onNavigate(item.path)}
+                >
+                  <strong>{item.navLabel ?? item.title}</strong>
+                  <span>{item.description}</span>
+                </button>
+              ))}
+          </div>
+        )}
 
-        <Button variant="outline" fullWidth onClick={handleSignOut}>
-          Sign out
-        </Button>
+        {!isHomeRoute && (
+          <p style={{ marginTop: 18, marginBottom: 0 }}>
+            This section is protected for{" "}
+            <strong>{route.allowedRoles.map(formatEnumLabel).join(", ")}</strong>{" "}
+            accounts. Its full page content will appear here once that module is
+            merged.
+          </p>
+        )}
       </div>
-    </AuthLayout>
+    </DashboardLayout>
   );
 }

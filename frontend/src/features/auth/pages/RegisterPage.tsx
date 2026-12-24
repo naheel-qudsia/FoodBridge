@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { getHomeRouteForRole } from "../../../app/routes";
 import AuthLayout from "../../../layouts/AuthLayout";
 import type { UserAccount } from "../../../types/user.types";
 import RegisterForm from "../components/RegisterForm";
@@ -14,7 +15,7 @@ export default function RegisterPage({ onNavigate }: RegisterPageProps) {
         onNavigate("/complete-profile");
         return;
       }
-      onNavigate("/dashboard");
+      onNavigate(getHomeRouteForRole(user.role));
     },
     [onNavigate]
   );

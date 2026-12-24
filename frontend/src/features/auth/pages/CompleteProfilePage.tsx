@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { getHomeRouteForRole } from "../../../app/routes";
 import { useAuth } from "../../../hooks/useAuth";
 import AuthLayout from "../../../layouts/AuthLayout";
 import CompleteProfileForm from "../components/CompleteProfileForm";
@@ -12,9 +13,12 @@ export default function CompleteProfilePage({
 }: CompleteProfilePageProps) {
   const { currentUser, logout } = useAuth();
 
-  const handleSuccess = useCallback(() => {
-    onNavigate("/dashboard");
-  }, [onNavigate]);
+  const handleSuccess = useCallback(
+    (role: "business" | "receiving_organization") => {
+      onNavigate(getHomeRouteForRole(role));
+    },
+    [onNavigate]
+  );
 
   const handleSignOut = useCallback(async () => {
     try {
