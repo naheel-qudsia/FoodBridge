@@ -1,6 +1,14 @@
+
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "basil" | "pear" | "outline" | "outline-inverse" | "quiet" | "danger";
+type Variant =
+  | "basil"
+  | "pear"
+  | "outline"
+  | "outline-inverse"
+  | "quiet"
+  | "danger";
+
 type Size = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

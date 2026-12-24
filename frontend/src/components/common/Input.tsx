@@ -1,4 +1,9 @@
-import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+
+import {
+  useId,
+  type InputHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
 
 interface BaseProps {
   label: string;
@@ -24,8 +29,12 @@ export default function Input({
 }: InputProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
+
   const describedBy =
-    [hint ? `${fieldId}-hint` : "", error ? `${fieldId}-error` : ""]
+    [
+      hint ? `${fieldId}-hint` : "",
+      error ? `${fieldId}-error` : "",
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
 
@@ -33,7 +42,12 @@ export default function Input({
     <div className={`field ${className}`}>
       <label className="field-label" htmlFor={fieldId}>
         {label}
-        {required && <span className="field-required" aria-hidden="true">*</span>}
+
+        {required && (
+          <span className="field-required" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
 
       {multiline ? (

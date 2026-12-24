@@ -12,3 +12,9 @@ export default function LoadingSpinner({
     </div>
   );
 }
+    <div className="spinner-wrap" role="status" aria-live="polite">
+      <span className="spinner-ring" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}

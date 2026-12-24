@@ -21,7 +21,11 @@ const corsOptions: CorsOptions = {
 
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
-  allowedHeaders: ["Content-Type", "Authorization"],
+allowedHeaders: [
+  "Content-Type",
+  "Authorization",
+  "x-test-user-id",
+],
 };
 
 export default corsOptions;
