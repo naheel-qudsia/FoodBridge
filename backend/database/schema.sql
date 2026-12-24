@@ -5,8 +5,9 @@ CREATE TABLE users (
     password_hash     TEXT,
     google_sub        TEXT      UNIQUE,
     role              TEXT      NOT NULL
-                                CHECK (role IN ('admin', 'business', 'receiving_organization')),
-    account_status    TEXT      NOT NULL DEFAULT 'pending'
+                                CHECK (role IN ('admin', 'user', 'business', 'receiving_organization')),
+    profile_completed BOOLEAN   NOT NULL DEFAULT TRUE,
+    account_status    TEXT      NOT NULL DEFAULT 'active'
                                 CHECK (account_status IN ('pending', 'active', 'deactivated')),
     email_verified_at TIMESTAMP,
     last_login_at     TIMESTAMP,
