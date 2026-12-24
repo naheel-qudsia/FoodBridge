@@ -12,14 +12,19 @@ interface AuthStateRow {
   profile_completed: boolean;
 }
 
+function extractBearerToken(header: string | undefined): string {
+  if (!header) return "";
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() ?? "";
+}
+
 export async function authenticate(
   req: Request,
   _res: Response,
   next: NextFunction
 ) {
   try {
-    const header = req.header("authorization");
-    const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : "";
+    const token = extractBearerToken(req.header("authorization"));
 
     if (!token) {
       throw new ApiError(401, "Authentication required.");
@@ -27,6 +32,16 @@ export async function authenticate(
 
     const decoded = verifyAccessToken(token);
 
+    if (
+      !decoded ||
+      typeof decoded.id !== "number" ||
+      !Number.isInteger(decoded.id) ||
+      decoded.id <= 0
+    ) {
+      throw new ApiError(401, "Invalid or expired access token.");
+    }
+
+    // Always load fresh role/status/profile state from PostgreSQL rather than trusting JWT claims.
     const result = await query<AuthStateRow>(
       `SELECT user_id, email, role, account_status, profile_completed
        FROM users

@@ -67,6 +67,13 @@ function assertAccountCanSignIn(user: AuthUserRow): void {
       "Your account has been deactivated. Please contact the FoodBridge administrator."
     );
   }
+
+  if (user.account_status !== "active") {
+    throw new ApiError(
+      403,
+      "Your account is not active. Please contact the FoodBridge administrator."
+    );
+  }
 }
 
 export const authService = {

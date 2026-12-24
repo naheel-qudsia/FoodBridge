@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate";
+import { requireActiveAccount } from "../../middleware/authorize";
 import { validate } from "../../middleware/validate";
 import { authController } from "./auth.controller";
 import {
@@ -21,8 +22,9 @@ authRouter.post("/google", validate(googleTokenSchema), authController.google);
 authRouter.patch(
   "/register/profile",
   authenticate,
+  requireActiveAccount,
   validate(completeProfileSchema),
   authController.completeProfile
 );
-authRouter.get("/me", authenticate, authController.me);
+authRouter.get("/me", authenticate, requireActiveAccount, authController.me);
 authRouter.post("/logout", authController.logout);
