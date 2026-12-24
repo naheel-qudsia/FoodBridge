@@ -18,5 +18,5 @@ export interface AuthenticatedUser {
   email: string;
   role: UserRole;
   accountStatus: AccountStatus;
-  profileCompleted: boolean;  
+  profileCompleted: boolean;
 }

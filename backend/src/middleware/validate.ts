@@ -1,10 +1,14 @@
 
-import type { NextFunction, Request, Response } from "express";
-import type { ZodType } from "zod";
+import type {
+  NextFunction,
+  Request,
+  Response,
+} from "express";
+import type { ZodSchema } from "zod";
 
 import { ApiError } from "../utils/api-error";
 
-export function validate<T>(schema: ZodType<T>) {
+export function validate<T>(schema: ZodSchema<T>) {
   return (
     req: Request,
     _res: Response,
