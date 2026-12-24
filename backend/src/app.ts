@@ -8,6 +8,9 @@ import { errorHandler } from "./middleware/error-handler";
 import { notFoundHandler } from "./middleware/not-found";
 
 import { authRouter } from "./modules/auth/auth.routes";
+import { categoriesRouter } from "./modules/food-categories/categories.routes";
+import { listingsRouter } from "./modules/food-listings/listings.routes";
+import { unitsRouter } from "./modules/measurement-units/units.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { businessesRouter } from "./modules/businesses/businesses.routes";
 import { receivingOrganizationsRouter } from "./modules/receiving-organizations/receiving-organizations.routes";
@@ -26,6 +29,9 @@ app.get("/api/health", (_req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRouter);
+app.use("/api/categories", categoriesRouter);
+app.use("/api/units", unitsRouter);
+app.use("/api/food-listings", listingsRouter);
 
 // Profile routes
 app.use("/api/users", usersRouter);

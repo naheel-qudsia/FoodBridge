@@ -87,28 +87,53 @@ CREATE TABLE food_listings (
     business_id          INTEGER       NOT NULL,
     category_id          INTEGER       NOT NULL,
     unit_id              INTEGER       NOT NULL,
-    food_name            TEXT          NOT NULL,
+
+    food_name            TEXT          NOT NULL CHECK (length(trim(food_name)) >= 2),
     description          TEXT,
+
     total_quantity       DECIMAL(12,2) NOT NULL CHECK (total_quantity > 0),
     reserved_quantity    DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (reserved_quantity >= 0),
     collected_quantity   DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (collected_quantity >= 0),
+
     food_condition       TEXT,
     storage_information  TEXT,
     allergen_information TEXT,
+
     expiry_date          DATE,
     collection_deadline  TIMESTAMP     NOT NULL,
-    pickup_address       TEXT          NOT NULL,
+
+    pickup_address       TEXT          NOT NULL CHECK (length(trim(pickup_address)) >= 3),
     pickup_instructions  TEXT,
+
     listing_status       TEXT          NOT NULL DEFAULT 'available'
-                                       CHECK (listing_status IN ('available', 'fully_reserved', 'completed', 'closed', 'expired')),
+        CHECK (listing_status IN (
+            'available',
+            'fully_reserved',
+            'completed',
+            'closed',
+            'expired'
+        )),
+
     created_at           TIMESTAMP     NOT NULL DEFAULT now(),
     updated_at           TIMESTAMP     NOT NULL DEFAULT now(),
 
-    CHECK (reserved_quantity + collected_quantity <= total_quantity),
+    CONSTRAINT food_listings_quantity_check
+        CHECK (reserved_quantity + collected_quantity <= total_quantity),
 
-    FOREIGN KEY (business_id) REFERENCES businesses(business_id),
-    FOREIGN KEY (category_id) REFERENCES food_categories(category_id),
-    FOREIGN KEY (unit_id)     REFERENCES measurement_units(unit_id)
+    CONSTRAINT food_listings_expiry_check
+        CHECK (expiry_date IS NULL OR expiry_date >= created_at::date),
+
+    CONSTRAINT food_listings_deadline_check
+        CHECK (collection_deadline > created_at),
+
+    CONSTRAINT food_listings_business_fk
+        FOREIGN KEY (business_id) REFERENCES businesses(business_id),
+
+    CONSTRAINT food_listings_category_fk
+        FOREIGN KEY (category_id) REFERENCES food_categories(category_id),
+
+    CONSTRAINT food_listings_unit_fk
+        FOREIGN KEY (unit_id) REFERENCES measurement_units(unit_id)
 );
 
 CREATE TABLE donation_requests (

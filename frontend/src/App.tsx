@@ -10,6 +10,7 @@ import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
 import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
+import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
@@ -82,6 +83,15 @@ function AppContent() {
   }
 
   if (resolution.route) {
+    const pageContent =
+      resolution.route.path === "/business/listings" ? (
+        <MyListingsPage onNavigate={navigate} />
+      ) : (
+        <DashboardPlaceholderPage
+          route={resolution.route}
+          onNavigate={navigate}
+        />
+      );
     const route = resolution.route;
 
     let page: ReactNode;
@@ -113,6 +123,7 @@ function AppContent() {
         allowedRoles={route.allowedRoles}
         onNavigate={navigate}
       >
+        {pageContent}
         <DashboardLayout
           title={route.title}
           activePath={route.path}
