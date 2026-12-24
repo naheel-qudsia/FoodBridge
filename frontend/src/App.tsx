@@ -6,6 +6,7 @@ import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
 import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
+import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 
@@ -64,15 +65,22 @@ function AppContent() {
   }
 
   if (resolution.route) {
+    const pageContent =
+      resolution.route.path === "/business/listings" ? (
+        <MyListingsPage onNavigate={navigate} />
+      ) : (
+        <DashboardPlaceholderPage
+          route={resolution.route}
+          onNavigate={navigate}
+        />
+      );
+
     return (
       <ProtectedRoute
         allowedRoles={resolution.route.allowedRoles}
         onNavigate={navigate}
       >
-        <DashboardPlaceholderPage
-          route={resolution.route}
-          onNavigate={navigate}
-        />
+        {pageContent}
       </ProtectedRoute>
     );
   }

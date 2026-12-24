@@ -12,6 +12,15 @@ export const listingsController = {
     }
   },
 
+  async listMine(req: Request, res: Response, next: NextFunction) {
+    try {
+      const items = await listingsService.listMyListings(req.user!.id);
+      return sendSuccess(res, items);
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const created = await listingsService.createListing(req.user!.id, req.body);

@@ -47,6 +47,16 @@ export const listingsRepository = {
     return res.rows;
   },
 
+  async listByBusinessId(businessId: number): Promise<ListingRow[]> {
+    const res = await query<ListingRow>(
+      `${LISTING_SELECT}
+       WHERE fl.business_id = $1
+       ORDER BY fl.created_at DESC`,
+      [businessId]
+    );
+    return res.rows;
+  },
+
   async findById(listingId: number): Promise<ListingRow | null> {
     const res = await query<ListingRow>(
       `${LISTING_SELECT}

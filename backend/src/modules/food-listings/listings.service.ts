@@ -73,6 +73,15 @@ export const listingsService = {
     return rows.map(mapRow);
   },
 
+  async listMyListings(userId: number) {
+    const businessId = await listingsRepository.findBusinessIdByUserId(userId);
+    if (!businessId) {
+      throw new ApiError(404, "Business profile not found for this account.");
+    }
+    const rows = await listingsRepository.listByBusinessId(businessId);
+    return rows.map(mapRow);
+  },
+
   async createListing(userId: number, input: ListingInput) {
     const businessId = await listingsRepository.findBusinessIdByUserId(userId);
     if (!businessId) {
