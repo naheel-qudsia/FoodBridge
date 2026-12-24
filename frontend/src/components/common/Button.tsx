@@ -1,30 +1,39 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import "./Button.css";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
-type ButtonSize = "small" | "medium" | "large";
+type Variant =
+  | "basil"
+  | "pear"
+  | "outline"
+  | "outline-inverse"
+  | "quiet"
+  | "danger";
+
+type Size = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Variant;
+  size?: Size;
+  fullWidth?: boolean;
+  loading?: boolean;
   children: ReactNode;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  isLoading?: boolean;
 }
 
 export default function Button({
-  children,
-  variant = "primary",
-  size = "medium",
-  isLoading = false,
+  variant = "basil",
+  size = "md",
+  fullWidth = false,
+  loading = false,
   disabled,
   className = "",
   type = "button",
-  ...props
+  children,
+  ...rest
 }: ButtonProps) {
-  const buttonClasses = [
-    "fb-button",
-    `fb-button--${variant}`,
-    `fb-button--${size}`,
+  const classes = [
+    "btn",
+    `btn--${variant}`,
+    size !== "md" ? `btn--${size}` : "",
+    fullWidth ? "btn--full" : "",
     className,
   ]
     .filter(Boolean)
@@ -33,16 +42,11 @@ export default function Button({
   return (
     <button
       type={type}
-      className={buttonClasses}
-      disabled={disabled || isLoading}
-      aria-busy={isLoading}
-      {...props}
+      className={classes}
+      disabled={disabled || loading}
+      {...rest}
     >
-      {isLoading && (
-        <span className="fb-button__spinner" aria-hidden="true" />
-      )}
-
-      {children}
+      {loading ? "Please wait…" : children}
     </button>
   );
 }

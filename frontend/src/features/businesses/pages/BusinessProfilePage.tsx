@@ -1,31 +1,62 @@
-
 import { useEffect, useState, type FormEvent } from "react";
+
 import Button from "../../../components/common/Button";
+import Input from "../../../components/common/Input";
+import ErrorMessage from "../../../components/common/ErrorMessage";
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
+
+import type { BusinessType } from "../../../types/user.types";
+import type { BusinessProfile } from "../businesses.types";
+
 import {
   getBusinessProfileApi,
   updateBusinessProfileApi,
 } from "../api/businesses.api";
 
-import type {
-  BusinessProfile,
-} from "../businesses.types";
+interface BusinessFormValues {
+  name: string;
+  type: BusinessType;
+  phone: string;
+  contactEmail: string;
+  address: string;
+  city: string;
+  country: string;
+  websiteUrl: string;
+  description: string;
+}
 
-import type {
-  BusinessType,
-} from "../../../types/user.types";
+const initialForm: BusinessFormValues = {
+  name: "",
+  type: "bakery",
+  phone: "",
+  contactEmail: "",
+  address: "",
+  city: "",
+  country: "",
+  websiteUrl: "",
+  description: "",
+};
+
+function mapProfileToForm(
+  business: BusinessProfile
+): BusinessFormValues {
+  return {
+    name: business.name,
+    type: business.type,
+    phone: business.phone ?? "",
+    contactEmail: business.contactEmail ?? "",
+    address: business.address,
+    city: business.city ?? "",
+    country: business.country ?? "",
+    websiteUrl: business.websiteUrl ?? "",
+    description: business.description ?? "",
+  };
+}
 
 export default function BusinessProfilePage() {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
 
-  const [name, setName] = useState("");
-  const [type, setType] = useState<BusinessType>("bakery");
-  const [phone, setPhone] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
-  const [websiteUrl, setWebsiteUrl] = useState("");
-  const [description, setDescription] = useState("");
+  const [form, setForm] = useState<BusinessFormValues>(initialForm);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,7 +64,18 @@ export default function BusinessProfilePage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // 1. Load business profile
+  // Update one form field
+  function updateField<K extends keyof BusinessFormValues>(
+    field: K,
+    value: BusinessFormValues[K]
+  ) {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
+  }
+
+  // Load business profile
   useEffect(() => {
     let isMounted = true;
 
@@ -47,16 +89,7 @@ export default function BusinessProfilePage() {
         if (!isMounted) return;
 
         setProfile(business);
-        setName(business.name);
-        setType(business.type);
-        setPhone(business.phone ?? "");
-        setContactEmail(business.contactEmail ?? "");
-        setAddress(business.address);
-        setCity(business.city ?? "");
-        setCountry(business.country ?? "");
-        setWebsiteUrl(business.websiteUrl ?? "");
-        setDescription(business.description ?? "");
-
+        setForm(mapProfileToForm(business));
       } catch (err) {
         if (!isMounted) return;
 
@@ -65,7 +98,6 @@ export default function BusinessProfilePage() {
             ? err.message
             : "Could not load business profile."
         );
-
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -80,24 +112,24 @@ export default function BusinessProfilePage() {
     };
   }, []);
 
-  // 2. Update business profile
+  // Save business profile
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    if (name.trim().length < 2) {
+    if (form.name.trim().length < 2) {
       setError("Business name must be at least 2 characters.");
       return;
     }
 
-    if (address.trim().length < 3) {
+    if (form.address.trim().length < 3) {
       setError("Address must be at least 3 characters.");
       return;
     }
 
-    if (phone.trim() && phone.trim().length < 4) {
+    if (form.phone.trim() && form.phone.trim().length < 4) {
       setError("Phone number must be at least 4 characters.");
       return;
     }
@@ -106,150 +138,121 @@ export default function BusinessProfilePage() {
       setSaving(true);
 
       const updatedBusiness = await updateBusinessProfileApi({
-        name: name.trim(),
-        type,
-        phone: phone.trim() || null,
-        contactEmail: contactEmail.trim() || null,
-        address: address.trim(),
-        city: city.trim() || null,
-        country: country.trim() || null,
-        websiteUrl: websiteUrl.trim() || null,
-        description: description.trim() || null,
+        name: form.name.trim(),
+        type: form.type,
+        phone: form.phone.trim() || null,
+        contactEmail: form.contactEmail.trim() || null,
+        address: form.address.trim(),
+        city: form.city.trim() || null,
+        country: form.country.trim() || null,
+        websiteUrl: form.websiteUrl.trim() || null,
+        description: form.description.trim() || null,
       });
 
       setProfile(updatedBusiness);
-      setName(updatedBusiness.name);
-      setType(updatedBusiness.type);
-      setPhone(updatedBusiness.phone ?? "");
-      setContactEmail(updatedBusiness.contactEmail ?? "");
-      setAddress(updatedBusiness.address);
-      setCity(updatedBusiness.city ?? "");
-      setCountry(updatedBusiness.country ?? "");
-      setWebsiteUrl(updatedBusiness.websiteUrl ?? "");
-      setDescription(updatedBusiness.description ?? "");
+      setForm(mapProfileToForm(updatedBusiness));
 
       setSuccess("Business profile updated successfully.");
-
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : "Could not update business profile."
       );
-
     } finally {
       setSaving(false);
     }
   }
 
+  // Loading state
   if (loading) {
-    return <main style={{ padding: "30px" }}>Loading business profile...</main>;
-  }
-
-  if (!profile) {
     return (
-      <main style={{ maxWidth: "750px", margin: "40px auto", padding: "20px" }}>
-        <h1>Business Profile</h1>
-        <p role="alert" style={{ color: "#b91c1c" }}>
-          {error || "Business profile not found."}
-        </p>
+      <main className="profile-page">
+        <LoadingSpinner label="Loading business profile..." />
       </main>
     );
   }
 
-  const inputStyle = {
-    width: "100%",
-    padding: "11px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: "8px",
-    boxSizing: "border-box" as const,
-    fontSize: "14px",
-  };
+  // Profile not found
+  if (!profile) {
+    return (
+      <main className="profile-page">
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h2>Business profile</h2>
+              <p>Manage your business information on FoodBridge.</p>
+            </div>
+          </div>
 
-  const labelStyle = {
-    display: "block",
-    fontWeight: 600,
-    marginBottom: "7px",
-    fontSize: "14px",
-  };
+          <ErrorMessage
+            title="Business profile unavailable"
+            message={error || "Business profile not found."}
+          />
+        </section>
+      </main>
+    );
+  }
 
-  const fieldStyle = {
-    display: "grid",
-    gap: "7px",
-  };
-
-  const gridStyle = {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "18px",
-  };
-
+  // Business profile form
   return (
-    <main
-      style={{
-        maxWidth: "850px",
-        margin: "40px auto",
-        padding: "20px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <section
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "14px",
-          padding: "28px",
-        }}
-      >
-        <h1 style={{ marginTop: 0 }}>Business Profile</h1>
-
-        <p style={{ color: "#6b7280" }}>
-          Manage your business information on FoodBridge.
-        </p>
+    <main className="profile-page">
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h2>Business profile</h2>
+            <p>
+              Manage your business information on FoodBridge.
+              These details help receiving organizations identify
+              your business and arrange food collection.
+            </p>
+          </div>
+        </div>
 
         {success && (
-          <p role="status" style={{ color: "#15803d" }}>
+          <div
+            className="alert alert--success profile-feedback"
+            role="status"
+          >
             {success}
-          </p>
+          </div>
         )}
 
         {error && (
-          <p role="alert" style={{ color: "#b91c1c" }}>
-            {error}
-          </p>
+          <div className="profile-feedback">
+            <ErrorMessage message={error} />
+          </div>
         )}
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: "grid", gap: "22px", marginTop: "28px" }}
-        >
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="businessName" style={labelStyle}>
-                Business name
-              </label>
+        <form onSubmit={handleSubmit} className="profile-form">
+          {/* Business information */}
+          <div className="form-grid-2">
+            <Input
+              label="Business name"
+              id="businessName"
+              name="name"
+              type="text"
+              required
+              value={form.name}
+              onChange={(e) => updateField("name", e.target.value)}
+            />
 
-              <input
-                id="businessName"
-                type="text"
-                required
-                minLength={2}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-
-            <div style={fieldStyle}>
-              <label htmlFor="businessType" style={labelStyle}>
+            <div className="field">
+              <label
+                className="field-label"
+                htmlFor="businessType"
+              >
                 Business type
               </label>
 
               <select
                 id="businessType"
-                value={type}
-                onChange={(e) => setType(e.target.value as BusinessType)}
-                style={inputStyle}
+                name="type"
+                className="field-control"
+                value={form.type}
+                onChange={(e) =>
+                  updateField("type", e.target.value as BusinessType)
+                }
               >
                 <option value="restaurant">Restaurant</option>
                 <option value="bakery">Bakery</option>
@@ -259,115 +262,94 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="phone" style={labelStyle}>
-                Contact phone
-              </label>
+          {/* Contact information */}
+          <div className="form-grid-2">
+            <Input
+              label="Contact phone"
+              id="businessPhone"
+              name="phone"
+              type="tel"
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+            />
 
-              <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-
-            <div style={fieldStyle}>
-              <label htmlFor="contactEmail" style={labelStyle}>
-                Contact email
-              </label>
-
-              <input
-                id="contactEmail"
-                type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div style={fieldStyle}>
-            <label htmlFor="address" style={labelStyle}>
-              Business address
-            </label>
-
-            <input
-              id="address"
-              type="text"
-              required
-              minLength={3}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              style={inputStyle}
+            <Input
+              label="Contact email"
+              id="businessEmail"
+              name="contactEmail"
+              type="email"
+              value={form.contactEmail}
+              onChange={(e) =>
+                updateField("contactEmail", e.target.value)
+              }
             />
           </div>
 
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="city" style={labelStyle}>
-                City
-              </label>
+          {/* Address information */}
+          <Input
+            label="Business address"
+            id="businessAddress"
+            name="address"
+            type="text"
+            required
+            value={form.address}
+            onChange={(e) => updateField("address", e.target.value)}
+          />
 
-              <input
-                id="city"
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
+          <div className="form-grid-2">
+            <Input
+              label="City"
+              id="businessCity"
+              name="city"
+              value={form.city}
+              onChange={(e) => updateField("city", e.target.value)}
+            />
 
-            <div style={fieldStyle}>
-              <label htmlFor="country" style={labelStyle}>
-                Country
-              </label>
-
-              <input
-                id="country"
-                type="text"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div style={fieldStyle}>
-            <label htmlFor="websiteUrl" style={labelStyle}>
-              Website
-            </label>
-
-            <input
-              id="websiteUrl"
-              type="url"
-              placeholder="https://example.com"
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
-              style={inputStyle}
+            <Input
+              label="Country"
+              id="businessCountry"
+              name="country"
+              value={form.country}
+              onChange={(e) => updateField("country", e.target.value)}
             />
           </div>
 
-          <div style={fieldStyle}>
-            <label htmlFor="description" style={labelStyle}>
-              Business description
-            </label>
+          {/* Additional information */}
+          <Input
+            label="Website"
+            id="businessWebsite"
+            name="websiteUrl"
+            type="url"
+            placeholder="https://example.com"
+            value={form.websiteUrl}
+            onChange={(e) =>
+              updateField("websiteUrl", e.target.value)
+            }
+          />
 
-            <textarea
-              id="description"
-              rows={4}
-              maxLength={1000}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{ ...inputStyle, resize: "vertical" }}
-            />
+          <Input
+            label="Business description"
+            id="businessDescription"
+            name="description"
+            multiline
+            rows={4}
+            maxLength={1000}
+            value={form.description}
+            onChange={(e) =>
+              updateField("description", e.target.value)
+            }
+          />
+
+          {/* Form actions */}
+          <div className="profile-form-actions">
+            <Button
+              type="submit"
+              variant="basil"
+              loading={saving}
+            >
+              Save Business Profile
+            </Button>
           </div>
-
-         <Button type="submit" isLoading={saving}>
-  Save Business Profile
-</Button>
         </form>
       </section>
     </main>

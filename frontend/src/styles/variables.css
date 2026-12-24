@@ -1,69 +1,91 @@
 :root {
-  /* Brand colors */
-  --color-primary: #276749;
-  --color-primary-hover: #1f553c;
-  --color-primary-light: #e8f3ed;
+  /* Core brand & surface tokens */
+  --color-basil: #14352A;
+  --color-basil-deep: #0D261E;
+  --color-basil-soft: #1D493B;
+  --color-basil-muted: #425950;
+  --color-pear: #D8E86A;
+  --color-pear-hover: #CEE14E;
+  --color-tomato: #E4572E;
+  --color-tomato-ink: #A63211;
+  --color-tomato-bg: #FCECE7;
+  --color-tomato-border: #F2B5A2;
+  --color-milk: #F8F8F4;
+  --color-white: #FFFFFF;
+  --color-sage-mist: #DCE3D6;
+  --color-sage-surface: #EEF2EA;
 
-  /* Background colors */
-  --color-background: #f7f9f7;
-  --color-surface: #ffffff;
-  --color-surface-secondary: #f1f5f2;
+  /* Semantic status tokens: Request states */
+  --status-pending-bg: #FAF3DC;
+  --status-pending-text: #6B5108;
+  --status-pending-border: #E5D49B;
 
-  /* Text colors */
-  --color-text-primary: #1f2933;
-  --color-text-secondary: #64748b;
-  --color-text-muted: #94a3b8;
+  --status-approved-bg: #EAF3C8;
+  --status-approved-text: #14352A;
+  --status-approved-border: #C5D77A;
 
-  /* Status colors */
-  --color-success: #15803d;
-  --color-success-light: #dcfce7;
-  --color-error: #b91c1c;
-  --color-error-light: #fee2e2;
-  --color-warning: #b45309;
-  --color-warning-light: #fef3c7;
+  --status-rejected-bg: #FCECE7;
+  --status-rejected-text: #A63211;
+  --status-rejected-border: #F2B5A2;
 
-  /* Borders */
-  --color-border: #e2e8e5;
-  --color-border-focus: #276749;
+  --status-cancelled-bg: #EEF2EA;
+  --status-cancelled-text: #425950;
+  --status-cancelled-border: #DCE3D6;
+
+  --status-collected-bg: #14352A;
+  --status-collected-text: #F8F8F4;
+  --status-collected-border: #14352A;
+
+  --status-not-collected-bg: #FCECE7;
+  --status-not-collected-text: #A63211;
+  --status-not-collected-border: #E4572E;
+
+  /* Semantic status tokens: Listing states */
+  --status-available-bg: #EAF3C8;
+  --status-available-text: #14352A;
+  --status-available-border: #C5D77A;
+
+  --status-fully-reserved-bg: #FAF3DC;
+  --status-fully-reserved-text: #6B5108;
+  --status-fully-reserved-border: #E5D49B;
+
+  --status-completed-bg: #14352A;
+  --status-completed-text: #F8F8F4;
+  --status-completed-border: #14352A;
+
+  --status-closed-bg: #EEF2EA;
+  --status-closed-text: #425950;
+  --status-closed-border: #DCE3D6;
+
+  --status-expired-bg: #FCECE7;
+  --status-expired-text: #A63211;
+  --status-expired-border: #F2B5A2;
 
   /* Typography */
-  --font-family: Arial, Helvetica, sans-serif;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.25rem;
-  --font-size-2xl: 1.5rem;
-  --font-size-3xl: 1.875rem;
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
 
-  /* Spacing */
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 20px;
-  --spacing-6: 24px;
-  --spacing-8: 32px;
-  --spacing-10: 40px;
-  --spacing-12: 48px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(1.75rem, 3vw, 2.5rem);
+  --text-hero: clamp(2.25rem, 4.4vw, 3.625rem);
 
-  /* Border radius */
+  --measure: 70ch;
+
+  /* Radius hierarchy */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 
   /* Layout */
-  --container-max-width: 1100px;
-  --profile-max-width: 850px;
-
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
+  --container-max: 1200px;
+  --container-gutter: clamp(1rem, 4vw, 2.75rem);
+  --focus-ring: 0 0 0 3px rgba(20, 53, 42, 0.22);
+  --focus-ring-dark: 0 0 0 3px rgba(216, 232, 106, 0.45);
 }
