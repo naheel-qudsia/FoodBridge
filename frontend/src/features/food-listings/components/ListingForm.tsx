@@ -7,6 +7,7 @@ import type { FoodCategory } from "../../food-categories/categories.types";
 import { listUnitsApi } from "../../measurement-units/api/units.api";
 import type { MeasurementUnit } from "../../measurement-units/units.types";
 import type { FoodListing, ListingFormPayload } from "../listings.types";
+import ListingQuantityBreakdown from "./ListingQuantityBreakdown";
 
 interface ListingFormProps {
   initialListing?: FoodListing | null;
@@ -303,6 +304,23 @@ export default function ListingForm({
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
+
+      {initialListing && (
+        <ListingQuantityBreakdown
+          variant="compact"
+          listing={{
+            totalQuantity:
+              Number.isFinite(Number(totalQuantity)) && Number(totalQuantity) >= 0
+                ? Number(totalQuantity)
+                : initialListing.totalQuantity,
+            reservedQuantity: initialListing.reservedQuantity,
+            collectedQuantity: initialListing.collectedQuantity,
+            unit:
+              availableUnits.find((item) => item.id === effectiveUnitId)?.symbol ??
+              initialListing.unit,
+          }}
+        />
+      )}
 
       <div className="form-grid-2">
         <Input

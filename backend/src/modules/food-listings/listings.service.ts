@@ -13,6 +13,14 @@ function formatIso(value: string | Date): string {
 }
 
 function mapRow(r: ListingRow) {
+  const totalQuantity = Number(r.total_quantity);
+  const reservedQuantity = Number(r.reserved_quantity);
+  const collectedQuantity = Number(r.collected_quantity);
+  const availableQuantity = Math.max(
+    0,
+    Number((totalQuantity - reservedQuantity - collectedQuantity).toFixed(2))
+  );
+
   return {
     id: r.listing_id,
     businessId: r.business_id,
@@ -20,9 +28,10 @@ function mapRow(r: ListingRow) {
     foodName: r.food_name,
     category: r.category_name,
     description: r.description ?? "",
-    totalQuantity: Number(r.total_quantity),
-    reservedQuantity: Number(r.reserved_quantity),
-    collectedQuantity: Number(r.collected_quantity),
+    totalQuantity,
+    availableQuantity,
+    reservedQuantity,
+    collectedQuantity,
     unit: r.unit_symbol,
     condition: r.food_condition ?? "",
     collectionDeadline: formatIso(r.collection_deadline),

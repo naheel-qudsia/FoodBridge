@@ -15,6 +15,7 @@ export interface FoodListing {
   category: FoodCategoryName;
   description: string;
   totalQuantity: number;
+  availableQuantity?: number;
   reservedQuantity: number;
   collectedQuantity: number;
   unit: string;

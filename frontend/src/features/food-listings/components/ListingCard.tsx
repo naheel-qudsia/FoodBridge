@@ -3,7 +3,6 @@ import {
   CalendarDays,
   Clock,
   MapPin,
-  Package,
   Pencil,
   Tag,
   ThermometerSnowflake,
@@ -13,6 +12,7 @@ import Button from "../../../components/common/Button";
 import StatusBadge from "../../../components/common/StatusBadge";
 import { getDeadlineInfo } from "../../../lib/utils";
 import type { FoodListing } from "../listings.types";
+import ListingQuantityBreakdown from "./ListingQuantityBreakdown";
 
 interface ListingCardProps {
   listing: FoodListing;
@@ -27,20 +27,6 @@ export default function ListingCard({
   onEdit,
   onClose,
 }: ListingCardProps) {
-  const remainingQuantity = Math.max(
-    0,
-    listing.totalQuantity - listing.reservedQuantity - listing.collectedQuantity
-  );
-  const usedQuantity = listing.reservedQuantity + listing.collectedQuantity;
-  const reservedPercent =
-    listing.totalQuantity > 0
-      ? Math.min(100, (listing.reservedQuantity / listing.totalQuantity) * 100)
-      : 0;
-  const collectedPercent =
-    listing.totalQuantity > 0
-      ? Math.min(100, (listing.collectedQuantity / listing.totalQuantity) * 100)
-      : 0;
-
   const deadline = getDeadlineInfo(listing.collectionDeadline);
   const canEdit =
     listing.status === "available" || listing.status === "fully_reserved";
@@ -73,45 +59,7 @@ export default function ListingCard({
         <p className="listing-card-description">{listing.description}</p>
       )}
 
-      <div className="listing-quantity-box">
-        <div className="listing-quantity-top">
-          <span className="listing-quantity-label">
-            <Package size={14} strokeWidth={2} aria-hidden="true" />
-            <span>
-              <strong>{remainingQuantity}</strong> of {listing.totalQuantity}{" "}
-              {listing.unit} available
-            </span>
-          </span>
-          {usedQuantity > 0 && (
-            <span className="listing-quantity-breakdown">
-              {listing.reservedQuantity} reserved · {listing.collectedQuantity}{" "}
-              collected
-            </span>
-          )}
-        </div>
-
-        <div
-          className="listing-progress-track"
-          role="progressbar"
-          aria-valuenow={usedQuantity}
-          aria-valuemin={0}
-          aria-valuemax={listing.totalQuantity}
-          aria-label="Reserved and collected quantity"
-        >
-          {collectedPercent > 0 && (
-            <div
-              className="listing-progress-fill listing-progress-fill--collected"
-              style={{ width: `${collectedPercent}%` }}
-            />
-          )}
-          {reservedPercent > 0 && (
-            <div
-              className="listing-progress-fill listing-progress-fill--reserved"
-              style={{ width: `${reservedPercent}%` }}
-            />
-          )}
-        </div>
-      </div>
+      <ListingQuantityBreakdown listing={listing} />
 
       <dl className="listing-meta-list">
         <div className="listing-meta-item">

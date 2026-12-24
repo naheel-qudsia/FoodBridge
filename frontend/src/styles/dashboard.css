@@ -766,33 +766,117 @@
   color: var(--auth-muted, #66756b);
 }
 
-.listing-quantity-box {
+.qty-panel {
   padding: 12px 13px;
   border-radius: 12px;
   background: #f7faf7;
   border: 1px solid #e1ebe2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.listing-quantity-top {
+.qty-panel--compact {
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.qty-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
-.listing-quantity-label {
+.qty-panel-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-weight: 700;
   color: var(--auth-text, #1c2b22);
 }
 
-.listing-quantity-breakdown {
+.qty-panel-ratio {
   font-size: 11.5px;
+  font-weight: 650;
+  color: var(--auth-green, #285c43);
+}
+
+.qty-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.qty-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.qty-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.qty-cell {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e3ebe4;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.qty-cell-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--auth-muted, #66756b);
+}
+
+.qty-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.qty-dot--available {
+  background: #2f855a;
+}
+
+.qty-dot--reserved {
+  background: #d49a2a;
+}
+
+.qty-dot--collected {
+  background: #1d4633;
+}
+
+.qty-dot--total {
+  background: #7c8c82;
+}
+
+.qty-cell-value {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--auth-text, #1c2b22);
+  line-height: 1.15;
+}
+
+.qty-cell-value--available {
+  color: #216643;
+}
+
+.qty-cell-value--reserved {
+  color: #9c6b17;
+}
+
+.qty-cell-value--collected {
+  color: #1d4633;
 }
 
 .listing-progress-track {
@@ -800,7 +884,7 @@
   height: 7px;
   display: flex;
   border-radius: 999px;
-  background: #dce8dd;
+  background: #e5ece6;
   overflow: hidden;
 }
 
@@ -812,6 +896,11 @@
 .listing-progress-fill--reserved {
   height: 100%;
   background: #d49a2a;
+}
+
+.listing-progress-fill--available {
+  height: 100%;
+  background: #68b288;
 }
 
 .listing-meta-list {
@@ -954,5 +1043,9 @@
   .modal-header,
   .modal-body {
     padding-inline: 18px;
+  }
+
+  .qty-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
