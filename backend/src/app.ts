@@ -1,40 +1,40 @@
-import express from "express";
+
 import cors from "cors";
+import express from "express";
+import helmet from "helmet";
 import corsOptions from "./config/cors";
-import { businessesRouter } from "./modules/businesses/businesses.routes";
-import { notFoundHandler } from "./middleware/not-found";
+
 import { errorHandler } from "./middleware/error-handler";
-import { receivingOrganizationsRouter} from "./modules/receiving-organizations/receiving-organizations.routes";
+import { notFoundHandler } from "./middleware/not-found";
+
+import { authRouter } from "./modules/auth/auth.routes";
+import { businessesRouter } from "./modules/businesses/businesses.routes";
+import { receivingOrganizationsRouter } from "./modules/receiving-organizations/receiving-organizations.routes";
 import { usersRouter } from "./modules/users/users.routes";
 
-const app = express();
+export const app = express();
 
-// Configure CORS before registering routes.
+app.use(helmet());
 app.use(cors(corsOptions));
+app.use(express.json({ limit: "1mb" }));
 
-// Parse incoming JSON requests.
-app.use(express.json());
-
-// Health check endpoint.
+// Health check
 app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    status: "success",
-    message: "FoodBridge API is running",
-  });
+  res.json({ ok: true, service: "foodbridge-backend" });
 });
 
-// Register Business routes.
+// Authentication routes
+app.use("/api/auth", authRouter);
+
+// Profile routes
 app.use("/api/users", usersRouter);
 app.use("/api/businesses", businessesRouter);
 app.use("/api/receiving-organizations", receivingOrganizationsRouter);
 
-
-
-// Handle unknown routes.
+// Handle unknown routes
 app.use(notFoundHandler);
 
-// Handle errors.
+// Handle errors
 app.use(errorHandler);
-
 
 export default app;

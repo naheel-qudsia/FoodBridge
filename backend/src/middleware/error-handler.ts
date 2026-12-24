@@ -1,10 +1,5 @@
 
-import type {
-  NextFunction,
-  Request,
-  Response,
-} from "express";
-
+import type { NextFunction, Request, Response } from "express";
 import { ApiError } from "../utils/api-error";
 
 export function errorHandler(
@@ -13,7 +8,6 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ) {
-
   // Handle errors created by our application.
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({

@@ -10,7 +10,6 @@ export function validate<T>(schema: ZodType<T>) {
     _res: Response,
     next: NextFunction
   ) => {
-
     const parsed = schema.safeParse(req.body);
 
     if (!parsed.success) {

@@ -1,32 +1,72 @@
-
 import { useEffect, useState, type FormEvent } from "react";
+
+import Button from "../../../components/common/Button";
+import Input from "../../../components/common/Input";
+import ErrorMessage from "../../../components/common/ErrorMessage";
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
+
+import type { OrganizationType } from "../../../types/user.types";
+import type {
+  ReceivingOrganizationProfile,
+} from "../receiving-organizations.types";
 
 import {
   getReceivingOrganizationProfileApi,
   updateReceivingOrganizationProfileApi,
 } from "../api/receiving-organizations.api";
 
-import type {
-  ReceivingOrganizationProfile,
-} from "../receiving-organizations.types";
+interface OrganizationFormValues {
+  name: string;
+  type: OrganizationType;
+  phone: string;
+  contactEmail: string;
+  address: string;
+  city: string;
+  country: string;
+  websiteUrl: string;
+  description: string;
+}
 
-import type {
-  OrganizationType,
-} from "../../../types/user.types";
+const initialForm: OrganizationFormValues = {
+  name: "",
+  type: "NGO",
+  phone: "",
+  contactEmail: "",
+  address: "",
+  city: "",
+  country: "",
+  websiteUrl: "",
+  description: "",
+};
+
+function mapProfileToForm(
+  organization: ReceivingOrganizationProfile
+): OrganizationFormValues {
+  return {
+    name: organization.name,
+    type: organization.type,
+    phone: organization.phone ?? "",
+    contactEmail: organization.contactEmail ?? "",
+    address: organization.address,
+    city: organization.city ?? "",
+    country: organization.country ?? "",
+    websiteUrl: organization.websiteUrl ?? "",
+    description: organization.description ?? "",
+  };
+}
+
+function formatLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 export default function ReceivingOrganizationProfilePage() {
   const [profile, setProfile] =
     useState<ReceivingOrganizationProfile | null>(null);
 
-  const [name, setName] = useState("");
-  const [type, setType] = useState<OrganizationType>("NGO");
-  const [phone, setPhone] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
-  const [websiteUrl, setWebsiteUrl] = useState("");
-  const [description, setDescription] = useState("");
+  const [form, setForm] =
+    useState<OrganizationFormValues>(initialForm);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -34,7 +74,25 @@ export default function ReceivingOrganizationProfilePage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // 1. Load organization profile
+  const hasChanges =
+    profile !== null &&
+    JSON.stringify(form) !== JSON.stringify(mapProfileToForm(profile));
+
+  // Update one form field.
+  function updateField<K extends keyof OrganizationFormValues>(
+    field: K,
+    value: OrganizationFormValues[K]
+  ) {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
+
+    setSuccess("");
+    setError("");
+  }
+
+  // Load organization profile.
   useEffect(() => {
     let isMounted = true;
 
@@ -49,16 +107,7 @@ export default function ReceivingOrganizationProfilePage() {
         if (!isMounted) return;
 
         setProfile(organization);
-        setName(organization.name);
-        setType(organization.type);
-        setPhone(organization.phone ?? "");
-        setContactEmail(organization.contactEmail ?? "");
-        setAddress(organization.address);
-        setCity(organization.city ?? "");
-        setCountry(organization.country ?? "");
-        setWebsiteUrl(organization.websiteUrl ?? "");
-        setDescription(organization.description ?? "");
-
+        setForm(mapProfileToForm(organization));
       } catch (err) {
         if (!isMounted) return;
 
@@ -67,7 +116,6 @@ export default function ReceivingOrganizationProfilePage() {
             ? err.message
             : "Could not load organization profile."
         );
-
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -82,36 +130,40 @@ export default function ReceivingOrganizationProfilePage() {
     };
   }, []);
 
-  // 2. Update organization profile
+  // Save organization profile.
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    if (name.trim().length < 2) {
+    if (form.name.trim().length < 2) {
       setError("Organization name must be at least 2 characters.");
       return;
     }
 
-    if (address.trim().length < 3) {
+    if (form.address.trim().length < 3) {
       setError("Address must be at least 3 characters.");
       return;
     }
 
-    if (phone.trim() && phone.trim().length < 4) {
+    if (form.phone.trim() && form.phone.trim().length < 4) {
       setError("Phone number must be at least 4 characters.");
       return;
     }
 
-    if (contactEmail.trim() &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) {
+    if (
+      form.contactEmail.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail.trim())
+    ) {
       setError("Please enter a valid contact email.");
       return;
     }
 
-    if (websiteUrl.trim() &&
-        !/^https?:\/\/.+/i.test(websiteUrl.trim())) {
+    if (
+      form.websiteUrl.trim() &&
+      !/^https?:\/\/.+/i.test(form.websiteUrl.trim())
+    ) {
       setError("Website must start with http:// or https://.");
       return;
     }
@@ -121,162 +173,148 @@ export default function ReceivingOrganizationProfilePage() {
 
       const updatedOrganization =
         await updateReceivingOrganizationProfileApi({
-          name: name.trim(),
-          type,
-          phone: phone.trim() || null,
-          contactEmail: contactEmail.trim() || null,
-          address: address.trim(),
-          city: city.trim() || null,
-          country: country.trim() || null,
-          websiteUrl: websiteUrl.trim() || null,
-          description: description.trim() || null,
+          name: form.name.trim(),
+          type: form.type,
+          phone: form.phone.trim() || null,
+          contactEmail: form.contactEmail.trim() || null,
+          address: form.address.trim(),
+          city: form.city.trim() || null,
+          country: form.country.trim() || null,
+          websiteUrl: form.websiteUrl.trim() || null,
+          description: form.description.trim() || null,
         });
 
       setProfile(updatedOrganization);
-      setName(updatedOrganization.name);
-      setType(updatedOrganization.type);
-      setPhone(updatedOrganization.phone ?? "");
-      setContactEmail(updatedOrganization.contactEmail ?? "");
-      setAddress(updatedOrganization.address);
-      setCity(updatedOrganization.city ?? "");
-      setCountry(updatedOrganization.country ?? "");
-      setWebsiteUrl(updatedOrganization.websiteUrl ?? "");
-      setDescription(updatedOrganization.description ?? "");
+      setForm(mapProfileToForm(updatedOrganization));
 
-      setSuccess("Receiving organization profile updated successfully.");
-
+      setSuccess(
+        "Receiving organization profile updated successfully."
+      );
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : "Could not update organization profile."
       );
-
     } finally {
       setSaving(false);
     }
   }
 
+  const initials = form.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  // Loading state.
   if (loading) {
     return (
-      <main style={{ padding: "30px" }}>
-        Loading organization profile...
-      </main>
+      <div className="dash-card organization-profile-state">
+        <LoadingSpinner label="Loading organization profile..." />
+      </div>
     );
   }
 
+  // Profile not found.
   if (!profile) {
     return (
-      <main style={{ maxWidth: "750px", margin: "40px auto", padding: "20px" }}>
-        <h1>Receiving Organization Profile</h1>
-        <p role="alert" style={{ color: "#b91c1c" }}>
-          {error || "Organization profile not found."}
-        </p>
-      </main>
+      <div className="dash-card organization-profile-state">
+        <h2>Receiving Organization Profile</h2>
+        <p>Manage your organization's information on FoodBridge.</p>
+
+        <ErrorMessage
+          title="Organization profile unavailable"
+          message={error || "Organization profile not found."}
+        />
+      </div>
     );
   }
 
-  const inputStyle = {
-    width: "100%",
-    padding: "11px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: "8px",
-    boxSizing: "border-box" as const,
-    fontSize: "14px",
-  };
-
-  const labelStyle = {
-    display: "block",
-    fontWeight: 600,
-    marginBottom: "7px",
-    fontSize: "14px",
-  };
-
-  const fieldStyle = {
-    display: "grid",
-    gap: "7px",
-  };
-
-  const gridStyle = {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "18px",
-  };
-
   return (
-    <main
-      style={{
-        maxWidth: "850px",
-        margin: "40px auto",
-        padding: "20px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <section
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "14px",
-          padding: "28px",
-        }}
-      >
-        <h1 style={{ marginTop: 0 }}>
-          Receiving Organization Profile
-        </h1>
+    <div className="organization-profile-page">
 
-        <p style={{ color: "#6b7280" }}>
-          Manage your organization's information on FoodBridge.
-        </p>
-
-        {success && (
-          <p role="status" style={{ color: "#15803d" }}>
-            {success}
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" style={{ color: "#b91c1c" }}>
-            {error}
-          </p>
-        )}
-
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: "grid",
-            gap: "22px",
-            marginTop: "28px",
-          }}
+      {/* Organization profile introduction */}
+      <section className="organization-profile-intro">
+        <div
+          className="organization-profile-avatar"
+          aria-hidden="true"
         >
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="organizationName" style={labelStyle}>
-                Organization name
-              </label>
+          {initials || "O"}
+        </div>
 
-              <input
-                id="organizationName"
-                type="text"
-                required
-                minLength={2}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
+        <div className="organization-profile-intro-text">
+          <h2>Receiving Organization Profile</h2>
+          <p>
+            Manage your organization's details and contact information
+            on FoodBridge.
+          </p>
+        </div>
+      </section>
 
-            <div style={fieldStyle}>
-              <label htmlFor="organizationType" style={labelStyle}>
+      {/* Success notification */}
+      {success && (
+        <div className="profile-success-banner" role="status">
+          <span className="profile-success-icon" aria-hidden="true">
+            ✓
+          </span>
+          <span>{success}</span>
+        </div>
+      )}
+
+      {/* Error notification */}
+      {error && (
+        <ErrorMessage
+          title="Unable to save organization profile"
+          message={error}
+        />
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className="organization-profile-form"
+      >
+
+        {/* Organization information */}
+        <section className="dash-card">
+          <div className="organization-profile-section-heading">
+            <h3>Organization Information</h3>
+            <p>Basic information about your organization.</p>
+          </div>
+
+          <div className="organization-profile-field-grid">
+            <Input
+              label="Organization name"
+              id="organizationName"
+              name="name"
+              type="text"
+              autoComplete="organization"
+              required
+              value={form.name}
+              onChange={(e) => updateField("name", e.target.value)}
+            />
+
+            <div className="field">
+              <label
+                className="field-label"
+                htmlFor="organizationType"
+              >
                 Organization type
               </label>
 
               <select
                 id="organizationType"
-                value={type}
+                name="type"
+                className="field-control"
+                value={form.type}
                 onChange={(e) =>
-                  setType(e.target.value as OrganizationType)
+                  updateField(
+                    "type",
+                    e.target.value as OrganizationType
+                  )
                 }
-                style={inputStyle}
               >
                 <option value="NGO">NGO</option>
                 <option value="orphanage">Orphanage</option>
@@ -287,133 +325,151 @@ export default function ReceivingOrganizationProfilePage() {
             </div>
           </div>
 
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="organizationPhone" style={labelStyle}>
-                Contact phone
-              </label>
+          <div className="organization-profile-badges">
+            <span className="organization-profile-badge organization-profile-badge--green">
+              {formatLabel(form.type)}
+            </span>
 
-              <input
-                id="organizationPhone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
+            <span className="organization-profile-badge">
+              Receiving Organization
+            </span>
+          </div>
+        </section>
 
-            <div style={fieldStyle}>
-              <label htmlFor="organizationEmail" style={labelStyle}>
-                Contact email
-              </label>
-
-              <input
-                id="organizationEmail"
-                type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
+        {/* Contact information */}
+        <section className="dash-card">
+          <div className="organization-profile-section-heading">
+            <h3>Contact Information</h3>
+            <p>
+              Contact details for communication with FoodBridge
+              and food businesses.
+            </p>
           </div>
 
-          <div style={fieldStyle}>
-            <label htmlFor="organizationAddress" style={labelStyle}>
-              Street address
-            </label>
+          <div className="organization-profile-field-grid">
+            <Input
+              label="Contact phone"
+              id="organizationPhone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+            />
 
-            <input
-              id="organizationAddress"
-              type="text"
-              required
-              minLength={3}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              style={inputStyle}
+            <Input
+              label="Contact email"
+              id="organizationEmail"
+              name="contactEmail"
+              type="email"
+              autoComplete="email"
+              value={form.contactEmail}
+              onChange={(e) =>
+                updateField("contactEmail", e.target.value)
+              }
             />
           </div>
+        </section>
 
-          <div style={gridStyle}>
-            <div style={fieldStyle}>
-              <label htmlFor="organizationCity" style={labelStyle}>
-                City
-              </label>
+        {/* Organization location */}
+        <section className="dash-card">
+          <div className="organization-profile-section-heading">
+            <h3>Organization Location</h3>
+            <p>
+              Where food businesses can find your organization
+              when arranging food collection.
+            </p>
+          </div>
 
-              <input
+          <div className="organization-profile-field-stack">
+            <Input
+              label="Street address"
+              id="organizationAddress"
+              name="address"
+              type="text"
+              autoComplete="street-address"
+              required
+              value={form.address}
+              onChange={(e) => updateField("address", e.target.value)}
+            />
+
+            <div className="organization-profile-field-grid">
+              <Input
+                label="City"
                 id="organizationCity"
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                style={inputStyle}
+                name="city"
+                autoComplete="address-level2"
+                value={form.city}
+                onChange={(e) => updateField("city", e.target.value)}
               />
-            </div>
 
-            <div style={fieldStyle}>
-              <label htmlFor="organizationCountry" style={labelStyle}>
-                Country
-              </label>
-
-              <input
+              <Input
+                label="Country"
                 id="organizationCountry"
-                type="text"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                style={inputStyle}
+                name="country"
+                autoComplete="country-name"
+                value={form.country}
+                onChange={(e) => updateField("country", e.target.value)}
               />
             </div>
           </div>
+        </section>
 
-          <div style={fieldStyle}>
-            <label htmlFor="organizationWebsite" style={labelStyle}>
-              Website
-            </label>
+        {/* Additional information */}
+        <section className="dash-card">
+          <div className="organization-profile-section-heading">
+            <h3>Additional Information</h3>
+            <p>
+              Help food businesses understand your organization's
+              work and needs.
+            </p>
+          </div>
 
-            <input
+          <div className="organization-profile-field-stack">
+            <Input
+              label="Organization website"
               id="organizationWebsite"
+              name="websiteUrl"
               type="url"
               placeholder="https://example.org"
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
-              style={inputStyle}
+              value={form.websiteUrl}
+              onChange={(e) =>
+                updateField("websiteUrl", e.target.value)
+              }
             />
-          </div>
 
-          <div style={fieldStyle}>
-            <label htmlFor="organizationDescription" style={labelStyle}>
-              Organization description
-            </label>
-
-            <textarea
+            <Input
+              label="Organization description"
               id="organizationDescription"
+              name="description"
+              multiline
               rows={4}
               maxLength={1000}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{
-                ...inputStyle,
-                resize: "vertical",
-              }}
+              hint="Describe your organization and the people or communities you support."
+              value={form.description}
+              onChange={(e) =>
+                updateField("description", e.target.value)
+              }
             />
-          </div>
 
-          <button
+            <p className="organization-profile-description-count">
+              {form.description.length}/1000 characters
+            </p>
+          </div>
+        </section>
+
+        {/* Save changes */}
+        <div className="organization-profile-actions">
+          <Button
             type="submit"
-            disabled={saving}
-            style={{
-              padding: "12px 20px",
-              background: "#276749",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "8px",
-              cursor: saving ? "not-allowed" : "pointer",
-              opacity: saving ? 0.7 : 1,
-              fontWeight: 600,
-            }}
+            variant="basil"
+            loading={saving}
+            disabled={!hasChanges || saving}
           >
-            {saving ? "Saving..." : "Save Organization Profile"}
-          </button>
-        </form>
-      </section>
-    </main>
+            Save Changes
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }

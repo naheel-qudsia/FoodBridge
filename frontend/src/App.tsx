@@ -1,59 +1,136 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import {
-  Navigate,
-  NavLink,
-  Route,
-  Routes,
-} from 'react-router-dom';
+import { AuthProvider } from "./app/providers/AuthProvider";
+import { resolveRouteAccess } from "./app/routes";
 
-import UserProfilePage from './features/users/pages/UserProfilePage';
-import BusinessProfilePage from './features/businesses/pages/BusinessProfilePage';
-import ReceivingOrganizationProfilePage from './features/receiving-organizations/pages/ReceivingOrganizationProfilePage';
+import ProtectedRoute from "./components/common/ProtectedRoute";
+
+import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
+import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
+import LoginPage from "./features/auth/pages/LoginPage";
+import RegisterPage from "./features/auth/pages/RegisterPage";
+
+import UserProfilePage from "./features/users/pages/UserProfilePage";
+import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
+import ReceivingOrganizationProfilePage from "./features/receiving-organizations/pages/ReceivingOrganizationProfilePage";
+
+import { useAuth } from "./hooks/useAuth";
+import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout";
+
+function AppContent() {
+  const { currentUser, isInitializing } = useAuth();
+
+  const [currentPage, setCurrentPage] = useState(
+    () => window.location.pathname
+  );
+
+  const navigate = useCallback((path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+
+    setCurrentPage(path);
+  }, []);
+
+  useEffect(() => {
+    function handlePopState() {
+      setCurrentPage(window.location.pathname);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const resolution = isInitializing
+    ? null
+    : resolveRouteAccess(currentPage, currentUser);
+
+  useEffect(() => {
+    if (
+      resolution &&
+      resolution.redirect &&
+      window.location.pathname !== resolution.path
+    ) {
+      window.history.replaceState({}, "", resolution.path);
+    }
+  }, [resolution]);
+
+  if (isInitializing || !resolution) {
+    return (
+      <AuthLayout onNavigate={navigate}>
+        <div className="auth-status-card">
+          <h1>Loading FoodBridge...</h1>
+          <p>Checking your session, please wait.</p>
+        </div>
+      </AuthLayout>
+    );
+  }
+
+  if (resolution.status === "onboarding") {
+    return <CompleteProfilePage onNavigate={navigate} />;
+  }
+
+  if (resolution.status === "public") {
+    if (resolution.path === "/register") {
+      return <RegisterPage onNavigate={navigate} />;
+    }
+
+    return <LoginPage onNavigate={navigate} />;
+  }
+
+  if (resolution.route) {
+    const route = resolution.route;
+
+    let page: ReactNode;
+
+    switch (route.path) {
+      case "/profile":
+        page = <UserProfilePage />;
+        break;
+
+      case "/business/profile":
+        page = <BusinessProfilePage />;
+        break;
+
+      case "/organization/profile":
+        page = <ReceivingOrganizationProfilePage />;
+        break;
+
+      default:
+        page = (
+          <DashboardPlaceholderPage
+            route={route}
+            onNavigate={navigate}
+          />
+        );
+    }
+
+    return (
+      <ProtectedRoute
+        allowedRoles={route.allowedRoles}
+        onNavigate={navigate}
+      >
+        <DashboardLayout
+          title={route.title}
+          activePath={route.path}
+          onNavigate={navigate}
+        >
+          {page}
+        </DashboardLayout>
+      </ProtectedRoute>
+    );
+  }
+
+  return <LoginPage onNavigate={navigate} />;
+}
 
 function App() {
   return (
-    <div className="app">
-      {/* Temporary navigation for profile development */}
-      <nav className="profile-navigation">
-        <NavLink to="/profile">Personal Profile</NavLink>
-
-        <NavLink to="/business/profile">Business Profile</NavLink>
-
-        <NavLink to="/organization/profile">
-          Receiving Organization Profile
-        </NavLink>
-      </nav>
-
-      {/* Display only the page matching the current URL */}
-      <main>
-        <Routes>
-          <Route
-            path="/"
-            element={<Navigate to="/profile" replace />}
-          />
-
-          <Route
-            path="/profile"
-            element={<UserProfilePage />}
-          />
-
-          <Route
-            path="/business/profile"
-            element={<BusinessProfilePage />}
-          />
-
-          <Route
-            path="/organization/profile"
-            element={<ReceivingOrganizationProfilePage />}
-          />
-
-          <Route
-            path="*"
-            element={<Navigate to="/profile" replace />}
-          />
-        </Routes>
-      </main>
-    </div>
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

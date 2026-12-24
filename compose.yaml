@@ -13,6 +13,7 @@ services:
       - /app/node_modules
     environment:
       VITE_API_URL: http://localhost:3000/api
+      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     depends_on:
       - backend
 
@@ -35,6 +36,9 @@ services:
       DB_NAME: ${POSTGRES_DB:-foodbridge}
       DB_USER: ${POSTGRES_USER:-foodbridge}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
+      JWT_SECRET: ${JWT_SECRET:-foodbridge-local-dev-secret-change-in-prod}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       CORS_ORIGIN: http://localhost:5173
     depends_on:
       database:
