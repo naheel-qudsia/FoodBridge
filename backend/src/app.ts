@@ -5,6 +5,9 @@ import corsOptions from "./config/cors";
 import { errorHandler } from "./middleware/error-handler";
 import { notFoundHandler } from "./middleware/not-found";
 import { authRouter } from "./modules/auth/auth.routes";
+import { categoriesRouter } from "./modules/food-categories/categories.routes";
+import { listingsRouter } from "./modules/food-listings/listings.routes";
+import { unitsRouter } from "./modules/measurement-units/units.routes";
 
 export const app = express();
 
@@ -17,9 +20,10 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "foodbridge-backend" });
 });
 
-// KAN-114 only needs the auth routes. Other teammates add their routers below
-// as their modules are merged (users, businesses, listings, ...).
 app.use("/api/auth", authRouter);
+app.use("/api/categories", categoriesRouter);
+app.use("/api/units", unitsRouter);
+app.use("/api/food-listings", listingsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

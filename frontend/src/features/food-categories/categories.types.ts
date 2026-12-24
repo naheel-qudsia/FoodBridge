@@ -1,9 +1,13 @@
 export type FoodCategoryName =
   | "Bakery"
-  | "Prepared meals"
-  | "Produce"
+  | "Fruits & Vegetables"
   | "Dairy"
-  | "Packaged goods";
+  | "Meat & Poultry"
+  | "Prepared Meals"
+  | "Canned & Packaged"
+  | "Grains & Pasta"
+  | "Beverages"
+  | "Other";
 
 export interface FoodCategory {
   id: number;

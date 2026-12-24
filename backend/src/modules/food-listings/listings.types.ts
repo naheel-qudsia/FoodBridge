@@ -7,10 +7,10 @@ export type ListingStatus =
 
 export interface ListingInput {
   foodName: string;
-  category: string;
+  categoryId: number;
   description: string;
   totalQuantity: number;
-  unit: string;
+  unitId: number;
   condition: string;
   collectionDeadline: string;
   pickupAddress: string;
@@ -21,23 +21,26 @@ export interface ListingInput {
 }
 
 export interface ListingRow {
-  id: number;
+  listing_id: number;
   business_id: number;
+  owner_user_id: number;
   business_name: string;
   food_name: string;
-  category: string;
-  description: string;
-  total_quantity: number;
-  reserved_quantity: number;
-  collected_quantity: number;
-  unit: string;
-  condition: string;
-  collection_deadline: string;
+  category_id: number;
+  category_name: string;
+  description: string | null;
+  total_quantity: string | number;
+  reserved_quantity: string | number;
+  collected_quantity: string | number;
+  unit_id: number;
+  unit_symbol: string;
+  food_condition: string | null;
+  collection_deadline: string | Date;
   pickup_address: string;
-  pickup_instructions: string;
-  storage_info: string;
-  allergen_info: string;
-  expiry_date: string;
-  status: ListingStatus;
-  created_at: string;
+  pickup_instructions: string | null;
+  storage_information: string | null;
+  allergen_information: string | null;
+  expiry_date: string | Date | null;
+  listing_status: ListingStatus;
+  created_at: string | Date;
 }

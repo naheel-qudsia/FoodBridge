@@ -29,12 +29,13 @@ export interface FoodListing {
   createdAt: string;
 }
 
+
 export interface ListingFormPayload {
   foodName: string;
-  category: FoodCategoryName;
+  categoryId: number;
   description: string;
   totalQuantity: number;
-  unit: string;
+  unitId: number;
   condition: string;
   collectionDeadline: string;
   pickupAddress: string;
