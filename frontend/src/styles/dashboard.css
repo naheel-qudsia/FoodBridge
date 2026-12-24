@@ -1,3 +1,4 @@
+
 /* =========================================
    FoodBridge Dashboard & Role Navigation
    ========================================= */
@@ -322,6 +323,271 @@
 }
 
 /* =========================================
+   Profile Success Notification
+   ========================================= */
+
+.profile-success-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid #b9ddc1;
+  border-radius: 12px;
+  background-color: #e8f4ea;
+  color: #276749;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-success-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #276749;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+/* =========================================
+   Business Profile
+   ========================================= */
+
+.business-profile-page {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.business-profile-state {
+  width: 100%;
+}
+
+.business-profile-intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.business-profile-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #e5efe6;
+  color: #276749;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.business-profile-intro-text h2 {
+  margin: 0 0 6px;
+  color: #1c2b22;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.business-profile-intro-text p {
+  margin: 0;
+  color: #66756b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.business-profile-form {
+  display: grid;
+  gap: 20px;
+}
+
+.business-profile-section-heading {
+  margin-bottom: 22px;
+}
+
+.business-profile-section-heading h3 {
+  margin: 0 0 6px;
+  color: #1c2b22;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.business-profile-section-heading p {
+  margin: 0;
+  color: #66756b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.business-profile-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.business-profile-field-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.business-profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.business-profile-badge {
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #f2f4f1;
+  color: #66756b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.business-profile-badge--green {
+  background: #e8f4ea;
+  color: #276749;
+}
+
+.business-profile-description-count {
+  margin: -12px 0 0;
+  color: #849087;
+  font-size: 12px;
+  text-align: right;
+}
+
+.business-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px 0 18px;
+}
+
+/* =========================================
+   Receiving Organization Profile
+   ========================================= */
+
+.organization-profile-page {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.organization-profile-state {
+  width: 100%;
+}
+
+.organization-profile-intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.organization-profile-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #e5efe6;
+  color: #276749;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.organization-profile-intro-text h2 {
+  margin: 0 0 6px;
+  color: #1c2b22;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.organization-profile-intro-text p {
+  margin: 0;
+  color: #66756b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.organization-profile-form {
+  display: grid;
+  gap: 20px;
+}
+
+.organization-profile-section-heading {
+  margin-bottom: 22px;
+}
+
+.organization-profile-section-heading h3 {
+  margin: 0 0 6px;
+  color: #1c2b22;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.organization-profile-section-heading p {
+  margin: 0;
+  color: #66756b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.organization-profile-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.organization-profile-field-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.organization-profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.organization-profile-badge {
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #f2f4f1;
+  color: #66756b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.organization-profile-badge--green {
+  background: #e8f4ea;
+  color: #276749;
+}
+
+.organization-profile-description-count {
+  margin: -12px 0 0;
+  color: #849087;
+  font-size: 12px;
+  text-align: right;
+}
+
+.organization-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px 0 18px;
+}
+
+/* =========================================
    Responsive
    ========================================= */
 
@@ -365,5 +631,39 @@
 
   .dash-header-signout {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .business-profile-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .business-profile-intro {
+    align-items: flex-start;
+  }
+
+  .business-profile-actions {
+    justify-content: stretch;
+  }
+
+  .business-profile-actions .btn {
+    width: 100%;
+  }
+
+  .organization-profile-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .organization-profile-intro {
+    align-items: flex-start;
+  }
+
+  .organization-profile-actions {
+    justify-content: stretch;
+  }
+
+  .organization-profile-actions .btn {
+    width: 100%;
   }
 }

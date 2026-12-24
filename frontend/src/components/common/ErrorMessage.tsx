@@ -1,9 +1,13 @@
+
 interface ErrorMessageProps {
   title?: string;
   message: string;
 }
 
-export default function ErrorMessage({ title, message }: ErrorMessageProps) {
+export default function ErrorMessage({
+  title,
+  message,
+}: ErrorMessageProps) {
   if (!message) return null;
 
   return (

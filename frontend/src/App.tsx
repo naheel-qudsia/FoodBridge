@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+
 import { AuthProvider } from "./app/providers/AuthProvider";
 import { resolveRouteAccess } from "./app/routes";
+
 import ProtectedRoute from "./components/common/ProtectedRoute";
+
 import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
 import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
+
+import UserProfilePage from "./features/users/pages/UserProfilePage";
+import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
+import ReceivingOrganizationProfilePage from "./features/receiving-organizations/pages/ReceivingOrganizationProfilePage";
+
 import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout";
 
 function AppContent() {
   const { currentUser, isInitializing } = useAuth();
+
   const [currentPage, setCurrentPage] = useState(
     () => window.location.pathname
   );
@@ -19,6 +30,7 @@ function AppContent() {
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
+
     setCurrentPage(path);
   }, []);
 
@@ -26,7 +38,9 @@ function AppContent() {
     function handlePopState() {
       setCurrentPage(window.location.pathname);
     }
+
     window.addEventListener("popstate", handlePopState);
+
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
@@ -34,9 +48,12 @@ function AppContent() {
     ? null
     : resolveRouteAccess(currentPage, currentUser);
 
-  // Keep browser URL synchronized with route guards without triggering re-renders.
   useEffect(() => {
-    if (resolution && resolution.redirect && window.location.pathname !== resolution.path) {
+    if (
+      resolution &&
+      resolution.redirect &&
+      window.location.pathname !== resolution.path
+    ) {
       window.history.replaceState({}, "", resolution.path);
     }
   }, [resolution]);
@@ -45,7 +62,7 @@ function AppContent() {
     return (
       <AuthLayout onNavigate={navigate}>
         <div className="auth-status-card">
-          <h1>Loading FoodBridge…</h1>
+          <h1>Loading FoodBridge...</h1>
           <p>Checking your session, please wait.</p>
         </div>
       </AuthLayout>
@@ -60,19 +77,49 @@ function AppContent() {
     if (resolution.path === "/register") {
       return <RegisterPage onNavigate={navigate} />;
     }
+
     return <LoginPage onNavigate={navigate} />;
   }
 
   if (resolution.route) {
+    const route = resolution.route;
+
+    let page: ReactNode;
+
+    switch (route.path) {
+      case "/profile":
+        page = <UserProfilePage />;
+        break;
+
+      case "/business/profile":
+        page = <BusinessProfilePage />;
+        break;
+
+      case "/organization/profile":
+        page = <ReceivingOrganizationProfilePage />;
+        break;
+
+      default:
+        page = (
+          <DashboardPlaceholderPage
+            route={route}
+            onNavigate={navigate}
+          />
+        );
+    }
+
     return (
       <ProtectedRoute
-        allowedRoles={resolution.route.allowedRoles}
+        allowedRoles={route.allowedRoles}
         onNavigate={navigate}
       >
-        <DashboardPlaceholderPage
-          route={resolution.route}
+        <DashboardLayout
+          title={route.title}
+          activePath={route.path}
           onNavigate={navigate}
-        />
+        >
+          {page}
+        </DashboardLayout>
       </ProtectedRoute>
     );
   }
