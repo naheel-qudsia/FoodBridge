@@ -1,4 +1,19 @@
 
+let accessToken: string | null = sessionStorage.getItem("foodbridge_access_token");
+
+export function getAccessToken(): string | null {
+  return accessToken;
+}
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+  if (token) {
+    sessionStorage.setItem("foodbridge_access_token", token);
+  } else {
+    sessionStorage.removeItem("foodbridge_access_token");
+  }
+}
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000/api"
 ).replace(/\/+$/, "");
@@ -25,6 +40,8 @@ export async function apiRequest<T>(
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+
+  if (accessToken && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${accessToken}`);
 
   let response: Response;
 

@@ -1,12 +1,13 @@
-
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import Button from "../../../components/common/Button";
 import ErrorMessage from "../../../components/common/ErrorMessage";
 import Input from "../../../components/common/Input";
 import { useAuth } from "../../../hooks/useAuth";
+import type { UserAccount } from "../../../types/user.types";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 interface LoginFormProps {
-  onSuccess: () => void;
+  onSuccess: (user: UserAccount) => void;
   onSwitchToRegister: () => void;
 }
 
@@ -14,7 +15,7 @@ export default function LoginForm({
   onSuccess,
   onSwitchToRegister,
 }: LoginFormProps) {
-  const { login, isLoading } = useAuth();
+  const { login, googleAuth, isLoading } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,12 +31,11 @@ export default function LoginForm({
     }
 
     try {
-      await login({
-        email: email.trim(),
+      const user = await login({
+        email: email.trim().toLowerCase(),
         password,
       });
-
-      onSuccess();
+      onSuccess(user);
     } catch (err) {
       setError(
         err instanceof Error
@@ -44,6 +44,27 @@ export default function LoginForm({
       );
     }
   }
+
+  const handleGoogleCredential = useCallback(
+    async (idToken: string) => {
+      setError("");
+      try {
+        const user = await googleAuth(idToken);
+        onSuccess(user);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Google sign-in failed. Please try again."
+        );
+      }
+    },
+    [googleAuth, onSuccess]
+  );
+
+  const handleGoogleError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   return (
     <div className="auth-card">
@@ -71,20 +92,33 @@ export default function LoginForm({
       <h1>Welcome back</h1>
 
       <p className="auth-lead">
-        Sign in to manage surplus listings, donation requests,
-        and your pickups.
+        Sign in to manage surplus listings, donation requests, and your pickups.
       </p>
 
-      <div className="auth-divider">sign in with your account</div>
+      {error && (
+        <div className="auth-error-slot">
+          <ErrorMessage message={error} />
+        </div>
+      )}
+
+      <div className="auth-method-stack">
+        <GoogleSignInButton
+          context="signin"
+          disabled={isLoading}
+          onCredential={handleGoogleCredential}
+          onError={handleGoogleError}
+        />
+      </div>
+
+      <div className="auth-divider">or sign in with email</div>
 
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        {error && <ErrorMessage message={error} />}
-
         <Input
           label="Email address"
           name="email"
           type="email"
           autoComplete="email"
+          placeholder="name@example.com"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -95,6 +129,7 @@ export default function LoginForm({
           name="password"
           type="password"
           autoComplete="current-password"
+          placeholder="Enter your password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -110,6 +145,17 @@ export default function LoginForm({
           Log in to FoodBridge
         </Button>
       </form>
+
+      <p className="auth-footer-note">
+        Don&apos;t have an account?{" "}
+        <button
+          type="button"
+          className="text-link inline-link-btn"
+          onClick={onSwitchToRegister}
+        >
+          Register
+        </button>
+      </p>
     </div>
   );
 }

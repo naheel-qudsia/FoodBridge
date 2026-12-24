@@ -1,9 +1,9 @@
-
+import { useCallback } from "react";
 import Button from "../../../components/common/Button";
 import StatusBadge from "../../../components/common/StatusBadge";
 import { useAuth } from "../../../hooks/useAuth";
 import AuthLayout from "../../../layouts/AuthLayout";
-import { formatEnumLabel } from "../../../lib/utils";
+import type { UserAccount } from "../../../types/user.types";
 import LoginForm from "../components/LoginForm";
 
 interface LoginPageProps {
@@ -12,6 +12,17 @@ interface LoginPageProps {
 
 export default function LoginPage({ onNavigate }: LoginPageProps) {
   const { currentUser, logout } = useAuth();
+
+  const handleSuccess = useCallback(
+    (user: UserAccount) => {
+      if (!user.profileCompleted || user.role === "user") {
+        onNavigate("/complete-profile");
+        return;
+      }
+      onNavigate("/dashboard");
+    },
+    [onNavigate]
+  );
 
   async function handleLogout() {
     try {
@@ -22,55 +33,23 @@ export default function LoginPage({ onNavigate }: LoginPageProps) {
     }
   }
 
-  if (currentUser?.accountStatus === "pending") {
-    return (
-      <AuthLayout onNavigate={onNavigate}>
-        <div className="auth-status-card">
-          <StatusBadge
-            status="pending"
-            label="Waiting for admin activation"
-          />
-
-          <h1>Your account is waiting for review</h1>
-
-          <p>
-            <strong>{currentUser.profile.name}</strong>{" "}
-            ({formatEnumLabel(currentUser.role)}) is registered
-            and waiting for administrator approval.
-          </p>
-
-          <Button variant="outline" onClick={handleLogout}>
-            Sign out
-          </Button>
-        </div>
-      </AuthLayout>
-    );
-  }
-
   if (currentUser?.accountStatus === "deactivated") {
     return (
       <AuthLayout onNavigate={onNavigate}>
         <div className="auth-status-card">
-          <StatusBadge
-            status="deactivated"
-            label="Account deactivated"
-          />
-
+          <StatusBadge status="deactivated" label="Account deactivated" />
           <h1>Access to FoodBridge is paused</h1>
-
           <p>
             The account for{" "}
-            <strong>{currentUser.profile.name}</strong> has
-            been deactivated by an administrator.
+            <strong>{currentUser.profile?.name ?? currentUser.fullName}</strong>{" "}
+            has been deactivated by an administrator.
           </p>
-
           {currentUser.statusReason && (
             <div className="alert alert--error" role="status">
               <strong>Reason provided</strong>
               <p>{currentUser.statusReason}</p>
             </div>
           )}
-
           <Button variant="outline" onClick={handleLogout}>
             Sign out
           </Button>
@@ -82,7 +61,7 @@ export default function LoginPage({ onNavigate }: LoginPageProps) {
   return (
     <AuthLayout onNavigate={onNavigate}>
       <LoginForm
-        onSuccess={() => onNavigate("/dashboard")}
+        onSuccess={handleSuccess}
         onSwitchToRegister={() => onNavigate("/register")}
       />
     </AuthLayout>

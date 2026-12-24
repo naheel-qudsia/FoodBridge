@@ -1,39 +1,78 @@
-
-import { apiRequest } from "../../../lib/api/client";
+import { apiRequest, setAccessToken } from "../../../lib/api/client";
 import type { UserAccount } from "../../../types/user.types";
 import type {
   AuthSession,
+  CompleteProfilePayload,
+  CreateAccountPayload,
   LoginPayload,
-  RegisterPayload,
 } from "../auth.types";
 
-export async function loginApi(
-  payload: LoginPayload
-): Promise<AuthSession> {
-  const res = await apiRequest<{ data: AuthSession }>("/auth/login", {
+interface ApiEnvelope<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
+export async function loginApi(payload: LoginPayload): Promise<AuthSession> {
+  const response = await apiRequest<ApiEnvelope<AuthSession>>("/auth/login", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-
-  return res.data;
+  setAccessToken(response.data.accessToken);
+  return response.data;
 }
 
-export async function registerApi(
-  payload: RegisterPayload
-): Promise<UserAccount> {
-  const res = await apiRequest<{ data: { user: UserAccount } }>(
-    "/auth/register",
+export async function createAccountApi(
+  payload: CreateAccountPayload
+): Promise<AuthSession> {
+  const response = await apiRequest<ApiEnvelope<AuthSession>>(
+    "/auth/register/account",
     {
       method: "POST",
       body: JSON.stringify(payload),
     }
   );
+  setAccessToken(response.data.accessToken);
+  return response.data;
+}
 
-  return res.data.user;
+export async function googleAuthApi(idToken: string): Promise<AuthSession> {
+  const response = await apiRequest<ApiEnvelope<AuthSession>>("/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken }),
+  });
+  setAccessToken(response.data.accessToken);
+  return response.data;
+}
+
+export async function completeProfileApi(
+  payload: CompleteProfilePayload
+): Promise<AuthSession> {
+  const response = await apiRequest<ApiEnvelope<AuthSession>>(
+    "/auth/register/profile",
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+  setAccessToken(response.data.accessToken);
+  return response.data;
+}
+
+export async function getCurrentUserApi(): Promise<UserAccount> {
+  const response = await apiRequest<ApiEnvelope<{ user: UserAccount }>>(
+    "/auth/me",
+    {
+      method: "GET",
+    }
+  );
+  return response.data.user;
 }
 
 export async function logoutApi(): Promise<void> {
-  await apiRequest("/auth/logout", {
-    method: "POST",
-  });
+  try {
+    await apiRequest("/auth/logout", { method: "POST" });
+  } finally {
+    setAccessToken(null);
+  }
 }

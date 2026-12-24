@@ -1,41 +1,48 @@
-import type { AccountStatus, UserRole } from "../../types/common.types";
+import type {
+  AccountStatus,
+  AuthProvider,
+  BusinessType,
+  OrganizationType,
+  UserRole,
+} from "../../types/common.types";
 
-// Single source of truth: the registration input type comes from the zod schema.
-export type { RegisterBusinessRequest as RegisterBusinessInput,
-   RegisterReceivingOrganizationRequest as RegisterReceivingOrganizationInput } from "./auth.validation";
-
-/** Database row used by login. Password hash is selected only internally. */
 export interface AuthUserRow {
   user_id: number;
   full_name: string;
   email: string;
-  password_hash: string;
+  password_hash: string | null;
+  google_sub: string | null;
   role: UserRole;
   account_status: AccountStatus;
-  created_at: string;
-}
-type PublicRegistrationRole = "business" | "receiving_organization";
-/** Safe database row returned after registration; it contains no password. */
-export interface CreatedUserRow<R extends PublicRegistrationRole = PublicRegistrationRole> {
-  user_id: number;
-  full_name: string;
-  email: string;
-  role: "R";
-  account_status: "pending";
+  profile_completed: boolean;
+  email_verified_at: string | null;
+  last_login_at: string | null;
   created_at: string;
 }
 
-export type CreatedBusinessUserRow = CreatedUserRow<"business">;
-export type CreatedReceivingOrganizationUserRow = CreatedUserRow<"receiving_organization">;
+export interface OrganizationProfile {
+  name: string;
+  type: BusinessType | OrganizationType;
+  phone: string;
+  address: string;
+  city: string;
+  country: string;
+}
 
-export interface RegisterInput {
+export interface PublicUser {
+  id: number;
   fullName: string;
+  email: string;
   role: UserRole;
-  email: string;
-  password: string;
-  profile: Record<string, unknown>;
+  accountStatus: AccountStatus;
+  profileCompleted: boolean;
+  authProvider: AuthProvider;
+  createdAt: string;
+  profile?: OrganizationProfile;
 }
-export interface LoginInput {
-  email: string;
-  password: string;
+
+export interface AuthSessionResult {
+  accessToken: string;
+  user: PublicUser;
+  requiresProfileCompletion: boolean;
 }

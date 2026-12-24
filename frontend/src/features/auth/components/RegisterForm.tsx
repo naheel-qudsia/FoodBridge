@@ -1,170 +1,102 @@
-
-import { useState, type FormEvent } from "react";
+import { Mail } from "lucide-react";
+import { useCallback, useState, type FormEvent } from "react";
 import Button from "../../../components/common/Button";
 import ErrorMessage from "../../../components/common/ErrorMessage";
 import Input from "../../../components/common/Input";
 import { useAuth } from "../../../hooks/useAuth";
-import type {
-  BusinessType,
-  OrganizationType,
-} from "../../../types/user.types";
+import type { UserAccount } from "../../../types/user.types";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void;
+  onSuccess: (user: UserAccount) => void;
 }
-
-type AccountType = "business" | "receiving_organization";
 
 export default function RegisterForm({
   onSwitchToLogin,
+  onSuccess,
 }: RegisterFormProps) {
-  const { register, isLoading } = useAuth();
+  const { createAccount, googleAuth, isLoading } = useAuth();
 
-  const [role, setRole] = useState<AccountType>("business");
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [businessType, setBusinessType] = useState<BusinessType>("bakery");
-  const [organizationType, setOrganizationType] =
-    useState<OrganizationType>("NGO");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
 
-  const isBusiness = role === "business";
-  const accountLabel = isBusiness
-    ? "Business"
-    : "Receiving organization";
-
-  function handleRoleChange(nextRole: AccountType) {
-    setRole(nextRole);
-    setBusinessType("bakery");
-    setOrganizationType("NGO");
-    setError("");
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
-    if (
-      !fullName.trim() ||
-      !email.trim() ||
-      password.length < 8 ||
-      !name.trim() ||
-      !phone.trim() ||
-      !address.trim() ||
-      !city.trim() ||
-      !country.trim()
-    ) {
-      setError(
-        "Complete all required fields. The password must contain at least 8 characters."
-      );
+    const trimmedName = fullName.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (trimmedName.length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
       return;
     }
 
-    const common = {
-      fullName: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      password,
-    };
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
-    const profileFields = {
-      name: name.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      city: city.trim(),
-      country: country.trim(),
-    };
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (password.length > 72) {
+      setError("Password must be at most 72 characters long.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match. Please re-enter your password.");
+      return;
+    }
 
     try {
-      if (isBusiness) {
-        await register({
-          ...common,
-          role: "business",
-          profile: {
-            ...profileFields,
-            type: businessType,
-          },
-        });
-      } else {
-        await register({
-          ...common,
-          role: "receiving_organization",
-          profile: {
-            ...profileFields,
-            type: organizationType,
-          },
-        });
-      }
-
-      // Registration does not sign the user in.
-      // They must wait for Admin approval.
-      setSubmitted(true);
+      const user = await createAccount({
+        fullName: trimmedName,
+        email: normalizedEmail,
+        password,
+      });
+      onSuccess(user);
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
           ? submissionError.message
-          : `Could not submit the ${accountLabel} registration.`
+          : "Could not create your account. Please try again."
       );
     }
   }
 
-  if (submitted) {
-    return (
-      <div className="auth-card">
-        <div
-          className="auth-tabs"
-          role="tablist"
-          aria-label="Authentication mode"
-        >
-          <button
-            type="button"
-            className="auth-tab"
-            onClick={onSwitchToLogin}
-          >
-            Log in
-          </button>
+  const handleGoogleCredential = useCallback(
+    async (idToken: string) => {
+      setError("");
+      try {
+        const user = await googleAuth(idToken);
+        onSuccess(user);
+      } catch (submissionError) {
+        setError(
+          submissionError instanceof Error
+            ? submissionError.message
+            : "Google registration failed. Please try again."
+        );
+      }
+    },
+    [googleAuth, onSuccess]
+  );
 
-          <button
-            type="button"
-            className="auth-tab is-active"
-            aria-current="page"
-          >
-            Registration submitted
-          </button>
-        </div>
-
-        <h1>Registration submitted</h1>
-
-        <p className="auth-lead">
-          Your {accountLabel} account has been created and is
-          Pending Admin approval. You will be able to sign in
-          after an administrator activates your account.
-        </p>
-
-        <Button
-          variant="basil"
-          fullWidth
-          onClick={onSwitchToLogin}
-        >
-          Go to login
-        </Button>
-      </div>
-    );
-  }
+  const handleGoogleError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   return (
     <div className="auth-card">
-      <div
-        className="auth-tabs"
-        role="tablist"
-        aria-label="Authentication mode"
-      >
+      <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
         <button
           type="button"
           className="auth-tab"
@@ -185,258 +117,132 @@ export default function RegisterForm({
         </button>
       </div>
 
-      <h1>
-        {isBusiness
-          ? "Register your business"
-          : "Register your organization"}
-      </h1>
+      <div className="step-progress" aria-label="Registration progress">
+        <div className="step-progress-meta">
+          <span>Step 1 of 2</span>
+          <span className="step-progress-label">Create account</span>
+        </div>
+        <div className="step-progress-track">
+          <div className="step-progress-fill" style={{ width: "50%" }} />
+        </div>
+      </div>
+
+      <h1>Create your FoodBridge account</h1>
 
       <p className="auth-lead">
-        {isBusiness
-          ? "Submit your business details to join FoodBridge and share surplus food."
-          : "Submit your organization details to join FoodBridge and request donated food."}{" "}
-        Your account will remain Pending until an administrator
-        reviews and approves it.
+        Join FoodBridge and help reduce food waste. Choose how you&apos;d like
+        to get started.
       </p>
 
-      <form
-        className="auth-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        {error && <ErrorMessage message={error} />}
-
-        {/* Account type */}
-        <div className="field">
-          <span className="field-label">Account type</span>
-
-          <div className="role-chooser">
-            <button
-              type="button"
-              className={`role-option ${
-                role === "business" ? "is-selected" : ""
-              }`}
-              onClick={() => handleRoleChange("business")}
-            >
-              <strong>Food business</strong>
-              <span>
-                Bakery, restaurant, or supermarket with surplus food
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`role-option ${
-                role === "receiving_organization"
-                  ? "is-selected"
-                  : ""
-              }`}
-              onClick={() =>
-                handleRoleChange("receiving_organization")
-              }
-            >
-              <strong>Receiving organization</strong>
-              <span>
-                NGO, orphanage, or elderly care home collecting food
-              </span>
-            </button>
-          </div>
+      {error && (
+        <div className="auth-error-slot">
+          <ErrorMessage message={error} />
         </div>
+      )}
 
-        {/* Contact information */}
-        <div className="form-grid-2">
-          <Input
-            label="Contact full name"
-            name="fullName"
-            required
-            autoComplete="name"
-            placeholder="e.g. Adam Mohammad"
-            value={fullName}
-            onChange={(event) =>
-              setFullName(event.target.value)
-            }
-          />
-
-          <Input
-            label="Work email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder={
-              isBusiness
-                ? "name@business.com"
-                : "name@organization.org"
-            }
-            value={email}
-            onChange={(event) =>
-              setEmail(event.target.value)
-            }
-          />
-        </div>
-
-        <Input
-          label="Password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          placeholder="Minimum 8 characters"
-          value={password}
-          onChange={(event) =>
-            setPassword(event.target.value)
-          }
+      <div className="auth-method-stack">
+        <GoogleSignInButton
+          context="signup"
+          disabled={isLoading}
+          onCredential={handleGoogleCredential}
+          onError={handleGoogleError}
         />
 
-        {/* Business or organization information */}
-        <div className="form-grid-2">
-          <Input
-            label={
-              isBusiness
-                ? "Business name"
-                : "Organization name"
-            }
-            name="name"
-            required
-            autoComplete="organization"
-            placeholder={
-              isBusiness
-                ? "Fresh Oven Bakery"
-                : "Hope Foundation"
-            }
-            value={name}
-            onChange={(event) =>
-              setName(event.target.value)
-            }
-          />
-
-          <div className="field">
-            <label
-              className="field-label"
-              htmlFor="profile-type-select"
-            >
-              {isBusiness
-                ? "Business type"
-                : "Organization type"}{" "}
-              <span
-                className="field-required"
-                aria-hidden="true"
-              >
-                *
-              </span>
-            </label>
-
-            {isBusiness ? (
-              <select
-                id="profile-type-select"
-                name="businessType"
-                className="field-control"
-                value={businessType}
-                onChange={(event) =>
-                  setBusinessType(
-                    event.target.value as BusinessType
-                  )
-                }
-                required
-              >
-                <option value="bakery">Bakery</option>
-                <option value="restaurant">Restaurant</option>
-                <option value="supermarket">Supermarket</option>
-                <option value="other">
-                  Other food provider
-                </option>
-              </select>
-            ) : (
-              <select
-                id="profile-type-select"
-                name="organizationType"
-                className="field-control"
-                value={organizationType}
-                onChange={(event) =>
-                  setOrganizationType(
-                    event.target.value as OrganizationType
-                  )
-                }
-                required
-              >
-                <option value="NGO">NGO</option>
-                <option value="orphanage">Orphanage</option>
-                <option value="elderly_care_home">
-                  Elderly care home
-                </option>
-              </select>
-            )}
-          </div>
-        </div>
-
-        {/* Contact details */}
-        <div className="form-grid-2">
-          <Input
-            label="Phone number"
-            name="phone"
-            type="tel"
-            required
-            autoComplete="tel"
-            placeholder="+961 70 123 456"
-            value={phone}
-            onChange={(event) =>
-              setPhone(event.target.value)
-            }
-          />
-
-          <Input
-            label={
-              isBusiness
-                ? "Business address"
-                : "Organization address"
-            }
-            name="address"
-            required
-            autoComplete="street-address"
-            placeholder="Street and building"
-            value={address}
-            onChange={(event) =>
-              setAddress(event.target.value)
-            }
-          />
-        </div>
-
-        <div className="form-grid-2">
-          <Input
-            label="City"
-            name="city"
-            required
-            autoComplete="address-level2"
-            placeholder="Beirut"
-            value={city}
-            onChange={(event) =>
-              setCity(event.target.value)
-            }
-          />
-
-          <Input
-            label="Country"
-            name="country"
-            required
-            autoComplete="country-name"
-            placeholder="Lebanon"
-            value={country}
-            onChange={(event) =>
-              setCountry(event.target.value)
-            }
-          />
-        </div>
-
-        <Button
-          type="submit"
-          variant="basil"
-          fullWidth
-          loading={isLoading}
+        <button
+          type="button"
+          className={`method-btn ${
+            showEmailForm ? "method-btn--active" : "method-btn--primary"
+          }`}
+          disabled={isLoading}
+          onClick={() => {
+            setShowEmailForm((prev) => !prev);
+            setError("");
+          }}
         >
-          Submit {accountLabel} registration
-        </Button>
-      </form>
+          <Mail size={18} strokeWidth={2} aria-hidden="true" />
+          <span>Continue with Email</span>
+        </button>
+      </div>
+
+      {showEmailForm && (
+        <>
+          <div className="auth-section-divider" />
+
+          <form
+            className="auth-form"
+            onSubmit={handleEmailSubmit}
+            noValidate
+          >
+            <Input
+              label="Full name"
+              name="fullName"
+              required
+              autoComplete="name"
+              placeholder="e.g. Nora Khalil"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+            />
+
+            <Input
+              label="Email address"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+
+            <div className="form-grid-2">
+              <Input
+                label="Password"
+                name="password"
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="Minimum 8 characters"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+
+              <Input
+                label="Confirm password"
+                name="confirmPassword"
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="Re-enter password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              variant="basil"
+              fullWidth
+              loading={isLoading}
+              disabled={isLoading}
+            >
+              Create Account
+            </Button>
+          </form>
+        </>
+      )}
+
+      <p className="auth-footer-note">
+        Already have an account?{" "}
+        <button
+          type="button"
+          className="text-link inline-link-btn"
+          onClick={onSwitchToLogin}
+        >
+          Log in
+        </button>
+      </p>
     </div>
   );
 }

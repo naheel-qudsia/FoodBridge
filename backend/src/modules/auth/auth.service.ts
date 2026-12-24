@@ -1,148 +1,206 @@
 import { ApiError } from "../../utils/api-error";
+import { verifyGoogleIdToken } from "../../utils/google-auth";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import { signAccessToken } from "../../utils/tokens";
 import { authRepository } from "./auth.repository";
 import type {
-  CreatedUserRow,
-  LoginInput,
-  RegisterBusinessInput,
-  RegisterInput,
-  RegisterReceivingOrganizationInput,
+  AuthSessionResult,
+  AuthUserRow,
+  OrganizationProfile,
+  PublicUser,
 } from "./auth.types";
+import type {
+  CompleteProfileInput,
+  CreateAccountInput,
+  LoginInput,
+} from "./auth.validation";
 
 function isPostgresUniqueViolation(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    error.code === "23505"
+    (error as { code?: string }).code === "23505"
   );
 }
 
-/** Friendly early answer for the common case of a repeated email. */
-async function assertEmailIsFree(email: string): Promise<void> {
-  const existingUser = await authRepository.findByEmail(email);
-  if (existingUser) {
-    throw new ApiError(409, "An account with this email already exists.");
-  }
-}
-
-/**
- * Runs the account creation and turns a unique-index violation into a 409.
- * The unique index is the final protection against two simultaneous
- * registrations that use the same email address.
- */
-async function createAccountSafely<T>(create: () => Promise<T>): Promise<T> {
-  try {
-    return await create();
-  } catch (error) {
-    if (isPostgresUniqueViolation(error)) {
-      throw new ApiError(409, "An account with this email already exists.");
-    }
-    throw error;
-  }
-}
-
-/** Response sent to the frontend. Never contains the password or its hash. */
-function toRegistrationResult(
-  createdUser: CreatedUserRow,
-  profile: RegisterInput["profile"]
-) {
+function toPublicUser(
+  user: AuthUserRow,
+  profile?: OrganizationProfile
+): PublicUser {
   return {
-    user: {
-      id: createdUser.user_id,
-      fullName: createdUser.full_name,
-      email: createdUser.email,
-      role: createdUser.role,
-      accountStatus: createdUser.account_status,
-      createdAt: createdUser.created_at,
-      profile,
-    },
+    id: user.user_id,
+    fullName: user.full_name,
+    email: user.email,
+    role: user.role,
+    accountStatus: user.account_status,
+    profileCompleted: user.profile_completed,
+    authProvider: user.google_sub ? "google" : "email",
+    createdAt: user.created_at,
+    ...(profile ? { profile } : {}),
   };
 }
 
-async function registerBusiness(input: RegisterBusinessInput) {
-  const email = input.email.trim().toLowerCase();
-  await assertEmailIsFree(email);
+function buildSession(
+  user: AuthUserRow,
+  profile?: OrganizationProfile
+): AuthSessionResult {
+  const accessToken = signAccessToken({
+    id: user.user_id,
+    email: user.email,
+    role: user.role,
+    accountStatus: user.account_status,
+    profileCompleted: user.profile_completed,
+  });
 
-  const passwordHash = await hashPassword(input.password);
-  const createdUser = await createAccountSafely(() =>
-    authRepository.createBusinessAccount({ ...input, email }, passwordHash)
-  );
-
-  return toRegistrationResult(createdUser, input.profile);
+  return {
+    accessToken,
+    user: toPublicUser(user, profile),
+    requiresProfileCompletion: !user.profile_completed,
+  };
 }
 
-async function registerReceivingOrganization(
-  input: RegisterReceivingOrganizationInput
-) {
-  const email = input.email.trim().toLowerCase();
-  await assertEmailIsFree(email);
-
-  const passwordHash = await hashPassword(input.password);
-  const createdUser = await createAccountSafely(() =>
-    authRepository.createReceivingOrganizationAccount({ ...input, email }, passwordHash)
-  );
-
-  return toRegistrationResult(createdUser, input.profile);
+function assertAccountCanSignIn(user: AuthUserRow): void {
+  if (user.account_status === "deactivated") {
+    throw new ApiError(
+      403,
+      "Your account has been deactivated. Please contact the FoodBridge administrator."
+    );
+  }
 }
 
 export const authService = {
-  async login(input: LoginInput) {
-    const user = await authRepository.findByEmail(input.email);
-    if (!user) {
-      throw new ApiError(401, "Invalid email or password.1");
+  async createAccount(input: CreateAccountInput): Promise<AuthSessionResult> {
+    const existing = await authRepository.findByEmail(input.email);
+    if (existing) {
+      throw new ApiError(
+        409,
+        "An account with this email already exists. Please log in."
+      );
     }
 
-    const passwordIsValid = await verifyPassword(input.password, user.password_hash);
-    if (!passwordIsValid) {
+    const passwordHash = await hashPassword(input.password);
+
+    try {
+      const user = await authRepository.createEmailAccount({
+        fullName: input.fullName,
+        email: input.email,
+        passwordHash,
+      });
+      return buildSession(user);
+    } catch (error) {
+      if (isPostgresUniqueViolation(error)) {
+        throw new ApiError(
+          409,
+          "An account with this email already exists. Please log in."
+        );
+      }
+      throw error;
+    }
+  },
+
+  async google(idToken: string): Promise<AuthSessionResult> {
+    const identity = await verifyGoogleIdToken(idToken);
+
+    let user = await authRepository.findByGoogleSub(identity.sub);
+
+    if (!user) {
+      const existingByEmail = await authRepository.findByEmail(identity.email);
+      if (existingByEmail) {
+        throw new ApiError(
+          409,
+          "An account already exists for this email. Sign in using its original method; automatic account linking is disabled."
+        );
+      }
+
+      try {
+        user = await authRepository.createGoogleAccount({
+          fullName: identity.fullName,
+          email: identity.email,
+          sub: identity.sub,
+        });
+      } catch (error) {
+        if (isPostgresUniqueViolation(error)) {
+          user = await authRepository.findByGoogleSub(identity.sub);
+          if (!user) {
+            throw new ApiError(
+              409,
+              "An account already exists for this email. Sign in using its original method."
+            );
+          }
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    assertAccountCanSignIn(user);
+    await authRepository.updateLastLogin(user.user_id);
+
+    const profile = user.profile_completed
+      ? await authRepository.findProfileByUser(user)
+      : undefined;
+
+    return buildSession(user, profile);
+  },
+
+  async login(input: LoginInput): Promise<AuthSessionResult> {
+    const user = await authRepository.findByEmail(input.email);
+
+    // Check password first before disclosing account status to prevent enumeration.
+    if (
+      !user ||
+      !user.password_hash ||
+      !(await verifyPassword(input.password, user.password_hash))
+    ) {
       throw new ApiError(401, "Invalid email or password.");
     }
 
-    // Only a user who proved they know the password is told the account status,
-    // so outsiders cannot use this endpoint to discover which emails exist.
-    if (user.account_status === "pending") {
-      throw new ApiError(
-        403,
-        "Your account is waiting for admin approval. You will be able to sign in once it is activated."
-      );
-    }
+    assertAccountCanSignIn(user);
+    await authRepository.updateLastLogin(user.user_id);
 
-    if (user.account_status === "deactivated") {
-      throw new ApiError(
-        403,
-        "Your account has been deactivated. Please contact the FoodBridge administrator."
-      );
-    }
+    const profile = user.profile_completed
+      ? await authRepository.findProfileByUser(user)
+      : undefined;
 
-    const accessToken = signAccessToken({
-      id: user.user_id,
-      email: user.email,
-      role: user.role,
-      accountStatus: user.account_status,
-    });
-
-    return {
-      accessToken,
-      user: {
-        id: user.user_id,
-        fullName: user.full_name,
-        email: user.email,
-        role: user.role,
-        accountStatus: user.account_status,
-        createdAt: user.created_at,
-      },
-    };
+    return buildSession(user, profile);
   },
 
-  registerBusiness,
-  registerReceivingOrganization,
+  async completeProfile(
+    userId: number,
+    input: CompleteProfileInput
+  ): Promise<AuthSessionResult> {
+    try {
+      const { user, profile } = await authRepository.completeProfile(
+        userId,
+        input
+      );
 
-  /** Picks the right registration flow from the validated `role`. */
-  async register(input: RegisterInput) {
-    if (input.role === "business") {
-      return registerBusiness(input as RegisterBusinessInput);
+      // Issue a fresh JWT with the updated role and active status.
+      return buildSession(user, profile);
+    } catch (error) {
+      if (isPostgresUniqueViolation(error)) {
+        throw new ApiError(
+          409,
+          "A profile has already been submitted for this account."
+        );
+      }
+      throw error;
     }
-    return registerReceivingOrganization(input as RegisterReceivingOrganizationInput);
+  },
+
+  async getCurrentUser(userId: number): Promise<PublicUser> {
+    const user = await authRepository.findById(userId);
+    if (!user) {
+      throw new ApiError(404, "Account not found.");
+    }
+
+    assertAccountCanSignIn(user);
+
+    const profile = user.profile_completed
+      ? await authRepository.findProfileByUser(user)
+      : undefined;
+
+    return toPublicUser(user, profile);
   },
 };

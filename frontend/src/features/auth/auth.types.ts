@@ -9,13 +9,14 @@ export interface LoginPayload {
   password: string;
 }
 
-interface RegisterBaseFields {
+export interface CreateAccountPayload {
   fullName: string;
   email: string;
   password: string;
 }
 
-interface RegisterProfileFields {
+interface CompleteProfileBase {
+  fullName: string;
   name: string;
   phone: string;
   address: string;
@@ -23,21 +24,18 @@ interface RegisterProfileFields {
   country: string;
 }
 
-/** KAN-114: Business registration. */
-export interface RegisterBusinessPayload extends RegisterBaseFields {
-  role: "business";
-  profile: RegisterProfileFields & { type: BusinessType };
-}
-
-/** KAN-115: Receiving Organization registration (NGO, orphanage, elderly care home). */
-export interface RegisterOrganizationPayload extends RegisterBaseFields {
-  role: "receiving_organization";
-  profile: RegisterProfileFields & { type: OrganizationType };
-}
-
-export type RegisterPayload = RegisterBusinessPayload | RegisterOrganizationPayload;
+export type CompleteProfilePayload =
+  | (CompleteProfileBase & {
+      role: "business";
+      type: BusinessType;
+    })
+  | (CompleteProfileBase & {
+      role: "receiving_organization";
+      type: OrganizationType;
+    });
 
 export interface AuthSession {
   user: UserAccount;
   accessToken: string;
+  requiresProfileCompletion: boolean;
 }

@@ -1,176 +1,285 @@
-import type { PoolClient } from "pg";
 import { query, withTransaction } from "../../config/database";
-import type {
-  AuthUserRow,
-  CreatedBusinessUserRow,
-  RegisterBusinessInput,
-  CreatedUserRow,
-  CreatedReceivingOrganizationUserRow,
-  RegisterReceivingOrganizationInput,
-} from "./auth.types";
+import type { BusinessType, OrganizationType } from "../../types/common.types";
+import { ApiError } from "../../utils/api-error";
+import type { AuthUserRow, OrganizationProfile } from "./auth.types";
+import type { CompleteProfileInput } from "./auth.validation";
 
-async function insertPendingUser<R extends "business" | "receiving_organization">(
-  client: PoolClient,
-  fullName: string,
-  email: string,
-  passwordHash: string,
-  role: R
-): Promise<CreatedUserRow<R>> {
-  const result = await client.query<CreatedUserRow<R>>(
-    `
-    INSERT INTO users (
-      full_name,
-      email,
-      password_hash,
-      role,
-      account_status
-    )
-    VALUES ($1, $2, $3, $4, 'pending')
-    RETURNING
-      user_id,
-      full_name,
-      email,
-      role,
-      account_status,
-      created_at
-    `,
-    [fullName.trim(), email.trim().toLowerCase(), passwordHash, role]
-  );
+const USER_COLUMNS = `
+  user_id,
+  full_name,
+  email,
+  password_hash,
+  google_sub,
+  role,
+  account_status,
+  profile_completed,
+  email_verified_at,
+  last_login_at,
+  created_at
+`;
 
-  const createdUser = result.rows[0];
-  if (!createdUser) {
-    throw new Error("The user could not be created.");
-  }
-  return createdUser;
+interface BusinessProfileRow {
+  business_name: string;
+  business_type: BusinessType;
+  contact_phone: string | null;
+  address: string;
+  city: string | null;
+  country: string | null;
+}
+
+interface ReceivingOrgProfileRow {
+  organization_name: string;
+  organization_type: OrganizationType;
+  contact_phone: string | null;
+  address: string;
+  city: string | null;
+  country: string | null;
 }
 
 export const authRepository = {
-  async findByEmail(email: string): Promise<AuthUserRow | null> {
+  async findById(userId: number): Promise<AuthUserRow | null> {
     const result = await query<AuthUserRow>(
-      `
-      SELECT
-        user_id,
-        full_name,
-        email,
-        password_hash,
-        role,
-        account_status,
-        created_at
-      FROM users
-      WHERE LOWER(email) = LOWER($1)
-      LIMIT 1
-      `,
-      [email.trim().toLowerCase()]
+      `SELECT ${USER_COLUMNS}
+       FROM users
+       WHERE user_id = $1
+       LIMIT 1`,
+      [userId]
     );
-
     return result.rows[0] ?? null;
   },
 
-  /**
-   * Creates the user and the Business profile atomically.
-   * If the profile insert fails, the user insert is rolled back.
-   *
-   * Tables and columns follow the approved ERD:
-   *   users(full_name, email, password_hash, role, account_status)
-   *   businesses(user_id, business_name, business_type, contact_phone, address, city, country)
-   */
-  async createBusinessAccount(
-    input: RegisterBusinessInput,
-    passwordHash: string
-  ): Promise<CreatedBusinessUserRow> {
+  async findByEmail(email: string): Promise<AuthUserRow | null> {
+    const result = await query<AuthUserRow>(
+      `SELECT ${USER_COLUMNS}
+       FROM users
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email]
+    );
+    return result.rows[0] ?? null;
+  },
+
+  async findByGoogleSub(sub: string): Promise<AuthUserRow | null> {
+    const result = await query<AuthUserRow>(
+      `SELECT ${USER_COLUMNS}
+       FROM users
+       WHERE google_sub = $1
+       LIMIT 1`,
+      [sub]
+    );
+    return result.rows[0] ?? null;
+  },
+
+  async findProfileByUser(
+    user: Pick<AuthUserRow, "user_id" | "role">
+  ): Promise<OrganizationProfile | undefined> {
+    if (user.role === "business") {
+      const result = await query<BusinessProfileRow>(
+        `SELECT business_name, business_type, contact_phone, address, city, country
+         FROM businesses
+         WHERE user_id = $1
+         LIMIT 1`,
+        [user.user_id]
+      );
+      const row = result.rows[0];
+      if (!row) return undefined;
+      return {
+        name: row.business_name,
+        type: row.business_type,
+        phone: row.contact_phone ?? "",
+        address: row.address,
+        city: row.city ?? "",
+        country: row.country ?? "",
+      };
+    }
+
+    if (user.role === "receiving_organization") {
+      const result = await query<ReceivingOrgProfileRow>(
+        `SELECT organization_name, organization_type, contact_phone, address, city, country
+         FROM receiving_organizations
+         WHERE user_id = $1
+         LIMIT 1`,
+        [user.user_id]
+      );
+      const row = result.rows[0];
+      if (!row) return undefined;
+      return {
+        name: row.organization_name,
+        type: row.organization_type,
+        phone: row.contact_phone ?? "",
+        address: row.address,
+        city: row.city ?? "",
+        country: row.country ?? "",
+      };
+    }
+
+    return undefined;
+  },
+
+  async createEmailAccount(input: {
+    fullName: string;
+    email: string;
+    passwordHash: string;
+  }): Promise<AuthUserRow> {
+    const result = await query<AuthUserRow>(
+      `INSERT INTO users (
+         full_name,
+         email,
+         password_hash,
+         role,
+         account_status,
+         profile_completed
+       )
+       VALUES ($1, $2, $3, 'user', 'active', FALSE)
+       RETURNING ${USER_COLUMNS}`,
+      [input.fullName, input.email, input.passwordHash]
+    );
+    return result.rows[0]!;
+  },
+
+  async createGoogleAccount(input: {
+    fullName: string;
+    email: string;
+    sub: string;
+  }): Promise<AuthUserRow> {
+    const result = await query<AuthUserRow>(
+      `INSERT INTO users (
+         full_name,
+         email,
+         google_sub,
+         role,
+         account_status,
+         profile_completed,
+         email_verified_at
+       )
+       VALUES ($1, $2, $3, 'user', 'active', FALSE, now())
+       RETURNING ${USER_COLUMNS}`,
+      [input.fullName, input.email, input.sub]
+    );
+    return result.rows[0]!;
+  },
+
+  async completeProfile(
+    userId: number,
+    input: CompleteProfileInput
+  ): Promise<{ user: AuthUserRow; profile: OrganizationProfile }> {
     return withTransaction(async (client) => {
-      const userResult = await client.query<CreatedBusinessUserRow>(
-        `
-        INSERT INTO users (
-          full_name,
-          email,
-          password_hash,
-          role,
-          account_status
-        )
-        VALUES ($1, $2, $3, 'business', 'pending')
-        RETURNING
-          user_id,
-          full_name,
-          email,
-          role,
-          account_status,
-          created_at
-        `,
-        [input.fullName.trim(), input.email.trim().toLowerCase(), passwordHash]
+      const existing = await client.query<{
+        user_id: number;
+        email: string;
+        role: AuthUserRow["role"];
+        profile_completed: boolean;
+        account_status: AuthUserRow["account_status"];
+      }>(
+        `SELECT user_id, email, role, profile_completed, account_status
+         FROM users
+         WHERE user_id = $1
+         FOR UPDATE`,
+        [userId]
       );
 
-      const createdUser = userResult.rows[0];
-      if (!createdUser) {
-        throw new Error("The Business user could not be created.");
+      const user = existing.rows[0];
+      if (!user) {
+        throw new ApiError(404, "Account not found.");
       }
 
-      await client.query(
-        `
-        INSERT INTO businesses (
-          user_id,
-          business_name,
-          business_type,
-          contact_phone,
-          address,
-          city,
-          country
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        `,
-        [
-          createdUser.user_id,
-          input.profile.name.trim(),
-          input.profile.type,
-          input.profile.phone.trim(),
-          input.profile.address.trim(),
-          input.profile.city.trim(),
-          input.profile.country.trim(),
-        ]
+      if (user.account_status === "deactivated") {
+        throw new ApiError(
+          403,
+          "Your account has been deactivated. Please contact the FoodBridge administrator."
+        );
+      }
+
+      if (user.profile_completed || user.role !== "user") {
+        throw new ApiError(
+          409,
+          "Profile has already been completed. Role changes are not permitted."
+        );
+      }
+
+      // Activate the account immediately once the profile is completed.
+      const updatedUserResult = await client.query<AuthUserRow>(
+        `UPDATE users
+         SET full_name = $2,
+             role = $3,
+             account_status = 'active',
+             profile_completed = TRUE,
+             updated_at = now()
+         WHERE user_id = $1
+         RETURNING ${USER_COLUMNS}`,
+        [userId, input.fullName, input.role]
       );
 
-      return createdUser;
+      if (input.role === "business") {
+        await client.query(
+          `INSERT INTO businesses (
+             user_id,
+             business_name,
+             business_type,
+             contact_phone,
+             contact_email,
+             address,
+             city,
+             country
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            userId,
+            input.name,
+            input.type,
+            input.phone,
+            user.email,
+            input.address,
+            input.city,
+            input.country,
+          ]
+        );
+      } else {
+        await client.query(
+          `INSERT INTO receiving_organizations (
+             user_id,
+             organization_name,
+             organization_type,
+             contact_phone,
+             contact_email,
+             address,
+             city,
+             country
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            userId,
+            input.name,
+            input.type,
+            input.phone,
+            user.email,
+            input.address,
+            input.city,
+            input.country,
+          ]
+        );
+      }
+
+      return {
+        user: updatedUserResult.rows[0]!,
+        profile: {
+          name: input.name,
+          type: input.type,
+          phone: input.phone,
+          address: input.address,
+          city: input.city,
+          country: input.country,
+        },
+      };
     });
   },
-  async createReceivingOrganizationAccount(
-    input: RegisterReceivingOrganizationInput,
-    passwordHash: string
-  ): Promise<CreatedReceivingOrganizationUserRow> {
-    return withTransaction(async (client) => {
-      const createdUser = await insertPendingUser(
-        client,
-        input.fullName,
-        input.email,
-        passwordHash,
-        "receiving_organization"
-      );
 
-      await client.query(
-        `
-        INSERT INTO receiving_organizations (
-          user_id,
-          organization_name,
-          organization_type,
-          contact_phone,
-          address,
-          city,
-          country
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        `,
-        [
-          createdUser.user_id,
-          input.profile.name.trim(),
-          input.profile.type,
-          input.profile.phone.trim(),
-          input.profile.address.trim(),
-          input.profile.city.trim(),
-          input.profile.country.trim(),
-        ]
-      );
-
-      return createdUser;
-    });
+  async updateLastLogin(userId: number): Promise<void> {
+    await query(
+      `UPDATE users
+       SET last_login_at = now(), updated_at = now()
+       WHERE user_id = $1`,
+      [userId]
+    );
   },
-
 };

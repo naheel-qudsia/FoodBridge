@@ -7,10 +7,16 @@ import pool from "../src/config/database";
 async function runSqlFile() {
   const fileName = process.argv[2];
 
-  const allowedFiles = ["schema.sql", "seed.sql"];
+  const allowedFiles = [
+    "schema.sql",
+    "seed.sql",
+    "migrations/001_two_step_auth.sql",
+  ];
 
   if (!fileName || !allowedFiles.includes(fileName)) {
-    console.error("Please specify schema.sql or seed.sql");
+    console.error(
+      `Please specify one of: ${allowedFiles.join(", ")}`
+    );
     process.exitCode = 1;
     return;
   }

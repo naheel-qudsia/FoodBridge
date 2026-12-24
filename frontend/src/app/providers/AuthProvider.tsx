@@ -1,96 +1,150 @@
-
 import {
-  createContext,
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-
 import {
+  completeProfileApi,
+  createAccountApi,
+  getCurrentUserApi,
+  googleAuthApi,
   loginApi,
   logoutApi,
-  registerApi,
 } from "../../features/auth/api/auth.api";
-
 import type {
+  CompleteProfilePayload,
+  CreateAccountPayload,
   LoginPayload,
-  RegisterPayload,
 } from "../../features/auth/auth.types";
-
+import { getAccessToken, setAccessToken } from "../../lib/api/client";
 import type { UserAccount } from "../../types/user.types";
-
-export interface AuthContextValue {
-  currentUser: UserAccount | null;
-  isLoading: boolean;
-  login: (payload: LoginPayload) => Promise<UserAccount>;
-  register: (payload: RegisterPayload) => Promise<UserAccount>;
-  logout: () => Promise<void>;
-}
-
-export const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthContextValue } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const login = useCallback(
-    async (payload: LoginPayload): Promise<UserAccount> => {
-      setIsLoading(true);
-
-      try {
-        const session = await loginApi(payload);
-
-        setCurrentUser(session.user);
-
-        return session.user;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    []
+  const [isInitializing, setIsInitializing] = useState(() =>
+    Boolean(getAccessToken())
   );
 
-  const register = useCallback(
-    async (payload: RegisterPayload): Promise<UserAccount> => {
-      setIsLoading(true);
+  useEffect(() => {
+    let active = true;
+
+    async function restoreSession() {
+      if (!getAccessToken()) {
+        if (active) setIsInitializing(false);
+        return;
+      }
 
       try {
-        // Registration creates a Pending account.
-        // It must not automatically authenticate the user.
-        return await registerApi(payload);
+        const user = await getCurrentUserApi();
+        if (active) {
+          setCurrentUser(user);
+        }
+      } catch {
+        setAccessToken(null);
+        if (active) {
+          setCurrentUser(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (active) {
+          setIsInitializing(false);
+        }
       }
-    },
-    []
-  );
+    }
 
-  const logout = useCallback(async (): Promise<void> => {
+    restoreSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T> => {
     setIsLoading(true);
-
     try {
-      await logoutApi();
-      setCurrentUser(null);
+      return await fn();
     } finally {
       setIsLoading(false);
     }
   }, []);
 
+  const login = useCallback(
+    (payload: LoginPayload) =>
+      run(async () => {
+        const session = await loginApi(payload);
+        setCurrentUser(session.user);
+        return session.user;
+      }),
+    [run]
+  );
+
+  const createAccount = useCallback(
+    (payload: CreateAccountPayload) =>
+      run(async () => {
+        const session = await createAccountApi(payload);
+        setCurrentUser(session.user);
+        return session.user;
+      }),
+    [run]
+  );
+
+  const googleAuth = useCallback(
+    (idToken: string) =>
+      run(async () => {
+        const session = await googleAuthApi(idToken);
+        setCurrentUser(session.user);
+        return session.user;
+      }),
+    [run]
+  );
+
+  const completeProfile = useCallback(
+    (payload: CompleteProfilePayload) =>
+      run(async () => {
+        const session = await completeProfileApi(payload);
+        setCurrentUser(session.user);
+        return session.user;
+      }),
+    [run]
+  );
+
+  const logout = useCallback(
+    () =>
+      run(async () => {
+        try {
+          await logoutApi();
+        } finally {
+          window.google?.accounts?.id?.disableAutoSelect();
+          setCurrentUser(null);
+        }
+      }),
+    [run]
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       currentUser,
       isLoading,
+      isInitializing,
       login,
-      register,
+      createAccount,
+      googleAuth,
+      completeProfile,
       logout,
     }),
-    [currentUser, isLoading, login, register, logout]
+    [
+      currentUser,
+      isLoading,
+      isInitializing,
+      login,
+      createAccount,
+      googleAuth,
+      completeProfile,
+      logout,
+    ]
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
