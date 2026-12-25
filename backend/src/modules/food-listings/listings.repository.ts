@@ -1,3 +1,4 @@
+
 import { query } from "../../config/database";
 import type { ListingInput, ListingRow } from "./listings.types";
 
@@ -33,17 +34,44 @@ const LISTING_SELECT = `
 export const listingsRepository = {
   async findBusinessIdByUserId(userId: number): Promise<number | null> {
     const res = await query<{ business_id: number }>(
-      `SELECT business_id FROM businesses WHERE user_id = $1 LIMIT 1`,
+      `SELECT business_id
+       FROM businesses
+       WHERE user_id = $1
+       LIMIT 1`,
       [userId]
     );
+
     return res.rows[0]?.business_id ?? null;
   },
 
+  // Return all listings. Kept for general internal use.
   async listAll(): Promise<ListingRow[]> {
     const res = await query<ListingRow>(
       `${LISTING_SELECT}
        ORDER BY fl.collection_deadline ASC`
     );
+
+    return res.rows;
+  },
+
+  // Return only donations eligible for organization browsing.
+  async listAvailable(): Promise<ListingRow[]> {
+    const res = await query<ListingRow>(
+      `${LISTING_SELECT}
+       WHERE fl.listing_status = 'available'
+         AND fl.collection_deadline > NOW()
+         AND (
+           fl.expiry_date IS NULL
+           OR fl.expiry_date >= CURRENT_DATE
+         )
+         AND (
+           fl.total_quantity
+           - fl.reserved_quantity
+           - fl.collected_quantity
+         ) > 0
+       ORDER BY fl.collection_deadline ASC, fl.created_at DESC`
+    );
+
     return res.rows;
   },
 
@@ -54,6 +82,7 @@ export const listingsRepository = {
        ORDER BY fl.created_at DESC`,
       [businessId]
     );
+
     return res.rows;
   },
 
@@ -64,10 +93,14 @@ export const listingsRepository = {
        LIMIT 1`,
       [listingId]
     );
+
     return res.rows[0] ?? null;
   },
 
-  async create(businessId: number, input: ListingInput): Promise<ListingRow> {
+  async create(
+    businessId: number,
+    input: ListingInput
+  ): Promise<ListingRow> {
     const res = await query<{ listing_id: number }>(
       `INSERT INTO food_listings (
          business_id,
@@ -105,7 +138,11 @@ export const listingsRepository = {
     );
 
     const created = await this.findById(res.rows[0]!.listing_id);
-    if (!created) throw new Error("Failed to read created listing.");
+
+    if (!created) {
+      throw new Error("Failed to read created listing.");
+    }
+
     return created;
   },
 
@@ -160,16 +197,23 @@ export const listingsRepository = {
     );
 
     if (!res.rows[0]) return null;
+
     return this.findById(res.rows[0].listing_id);
   },
 
-  async close(listingId: number, businessId: number): Promise<boolean> {
+  async close(
+    listingId: number,
+    businessId: number
+  ): Promise<boolean> {
     const res = await query(
       `UPDATE food_listings
-       SET listing_status = 'closed', updated_at = now()
-       WHERE listing_id = $1 AND business_id = $2`,
+       SET listing_status = 'closed',
+           updated_at = now()
+       WHERE listing_id = $1
+         AND business_id = $2`,
       [listingId, businessId]
     );
+
     return (res.rowCount ?? 0) > 0;
   },
 };

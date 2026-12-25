@@ -1,5 +1,10 @@
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { AuthProvider } from "./app/providers/AuthProvider";
 import { resolveRouteAccess } from "./app/routes";
@@ -10,7 +15,11 @@ import CompleteProfilePage from "./features/auth/pages/CompleteProfilePage";
 import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholderPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
+
 import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
+import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPage";
+
+import MyRequestsPage from "./features/donation-requests/pages/MyRequestsPage";
 
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
@@ -42,7 +51,9 @@ function AppContent() {
 
     window.addEventListener("popstate", handlePopState);
 
-    return () => window.removeEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
 
   const resolution = isInitializing
@@ -82,7 +93,7 @@ function AppContent() {
     return <LoginPage onNavigate={navigate} />;
   }
 
-    if (resolution.route) {
+  if (resolution.route) {
     const route = resolution.route;
 
     let page: ReactNode;
@@ -92,16 +103,48 @@ function AppContent() {
         page = <MyListingsPage onNavigate={navigate} />;
         break;
 
+      case "/organization/browse":
+        page = <BrowseListingsPage onNavigate={navigate} />;
+        break;
+
+      case "/organization/requests":
+        page = <MyRequestsPage onNavigate={navigate} />;
+        break;
+
       case "/profile":
-        page = <UserProfilePage />;
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <UserProfilePage />
+          </DashboardLayout>
+        );
         break;
 
       case "/business/profile":
-        page = <BusinessProfilePage />;
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <BusinessProfilePage />
+          </DashboardLayout>
+        );
         break;
 
       case "/organization/profile":
-        page = <ReceivingOrganizationProfilePage />;
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <ReceivingOrganizationProfilePage />
+          </DashboardLayout>
+        );
         break;
 
       default:
@@ -124,21 +167,7 @@ function AppContent() {
         allowedRoles={route.allowedRoles}
         onNavigate={navigate}
       >
-        {route.path === "/business/listings" ? (
-          page
-        ) : route.path === "/profile" ||
-          route.path === "/business/profile" ||
-          route.path === "/organization/profile" ? (
-          <DashboardLayout
-            title={route.title}
-            activePath={route.path}
-            onNavigate={navigate}
-          >
-            {page}
-          </DashboardLayout>
-        ) : (
-          page
-        )}
+        {page}
       </ProtectedRoute>
     );
   }
