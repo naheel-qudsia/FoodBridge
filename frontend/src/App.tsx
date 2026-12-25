@@ -82,21 +82,16 @@ function AppContent() {
     return <LoginPage onNavigate={navigate} />;
   }
 
-  if (resolution.route) {
-    const pageContent =
-      resolution.route.path === "/business/listings" ? (
-        <MyListingsPage onNavigate={navigate} />
-      ) : (
-        <DashboardPlaceholderPage
-          route={resolution.route}
-          onNavigate={navigate}
-        />
-      );
+    if (resolution.route) {
     const route = resolution.route;
 
     let page: ReactNode;
 
     switch (route.path) {
+      case "/business/listings":
+        page = <MyListingsPage onNavigate={navigate} />;
+        break;
+
       case "/profile":
         page = <UserProfilePage />;
         break;
@@ -111,10 +106,16 @@ function AppContent() {
 
       default:
         page = (
-          <DashboardPlaceholderPage
-            route={route}
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
             onNavigate={navigate}
-          />
+          >
+            <DashboardPlaceholderPage
+              route={route}
+              onNavigate={navigate}
+            />
+          </DashboardLayout>
         );
     }
 
@@ -123,14 +124,21 @@ function AppContent() {
         allowedRoles={route.allowedRoles}
         onNavigate={navigate}
       >
-        {pageContent}
-        <DashboardLayout
-          title={route.title}
-          activePath={route.path}
-          onNavigate={navigate}
-        >
-          {page}
-        </DashboardLayout>
+        {route.path === "/business/listings" ? (
+          page
+        ) : route.path === "/profile" ||
+          route.path === "/business/profile" ||
+          route.path === "/organization/profile" ? (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            {page}
+          </DashboardLayout>
+        ) : (
+          page
+        )}
       </ProtectedRoute>
     );
   }
