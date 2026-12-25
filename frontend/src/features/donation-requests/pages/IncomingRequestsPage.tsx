@@ -1,6 +1,7 @@
 import {
   Building2,
   CalendarDays,
+  CheckCircle2,
   ClipboardList,
   Mail,
   MapPin,
@@ -17,6 +18,7 @@ import {
 } from "react";
 
 import Button from "../../../components/common/Button";
+import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import EmptyState from "../../../components/common/EmptyState";
 import ErrorMessage from "../../../components/common/ErrorMessage";
 import LoadingSpinner from "../../../components/common/LoadingSpinner";
@@ -24,6 +26,7 @@ import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 
 import {
+  approveDonationRequestApi,
   listIncomingRequestsApi,
   rejectDonationRequestApi,
 } from "../api/requests.api";
@@ -85,12 +88,17 @@ export default function IncomingRequestsPage({
   const [statusFilter, setStatusFilter] =
     useState<StatusFilter>("all");
 
+  // Approval confirmation state.
+  const [approvalTarget, setApprovalTarget] =
+    useState<IncomingDonationRequest | null>(null);
+
   // Rejection form state.
   const [rejectingRequestId, setRejectingRequestId] =
     useState<number | null>(null);
 
   const [decisionNote, setDecisionNote] = useState("");
 
+  // Tracks which request is currently being processed.
   const [processingRequestId, setProcessingRequestId] =
     useState<number | null>(null);
 
@@ -158,13 +166,72 @@ export default function IncomingRequestsPage({
 
       return (
         request.foodName.toLowerCase().includes(query) ||
-        (request.organization?.name ?? "")
-          .toLowerCase()
-          .includes(query) ||
+        request.organization.name.toLowerCase().includes(query) ||
         request.category.toLowerCase().includes(query)
       );
     });
   }, [requests, searchQuery, statusFilter]);
+
+  // Open approval confirmation.
+  function openApproveDialog(request: IncomingDonationRequest) {
+    setApprovalTarget(request);
+    setActionError("");
+    setSuccessMessage("");
+  }
+
+  // Approve a pending request and reserve its quantity.
+  async function handleConfirmApprove() {
+    if (!approvalTarget) {
+      return;
+    }
+
+    const requestToApprove = approvalTarget;
+
+    setProcessingRequestId(requestToApprove.id);
+    setActionError("");
+    setSuccessMessage("");
+
+    try {
+      const approved = await approveDonationRequestApi(
+        requestToApprove.id
+      );
+
+      // Update the approved request and the stock information
+      // shown by other requests belonging to the same listing.
+      setRequests((previous) =>
+        previous.map((request) => {
+          if (request.listingId !== approved.listingId) {
+            return request;
+          }
+
+          return {
+            ...request,
+            reservedQuantity: approved.reservedQuantity,
+            availableQuantity: approved.availableQuantity,
+            listingStatus: approved.listingStatus,
+            ...(request.id === approved.requestId
+              ? { status: approved.requestStatus }
+              : {}),
+          };
+        })
+      );
+
+      setSuccessMessage(
+        `Request #${approved.requestId} was approved successfully. ` +
+        `${approved.quantity} units have been reserved.`
+      );
+
+      setApprovalTarget(null);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : "Could not approve this donation request."
+      );
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
 
   // Open the rejection form for one request.
   function openRejectForm(requestId: number) {
@@ -277,7 +344,9 @@ export default function IncomingRequestsPage({
         >
           <div className="stat-card">
             <span className="stat-label">Total requests</span>
-            <strong className="stat-value">{stats.total}</strong>
+            <strong className="stat-value">
+              {stats.total}
+            </strong>
           </div>
 
           <div className="stat-card">
@@ -304,7 +373,11 @@ export default function IncomingRequestsPage({
 
         {successMessage && (
           <div className="alert alert--success" role="status">
-            {successMessage}
+            <CheckCircle2
+              size={16}
+              aria-hidden="true"
+            />
+            <span>{successMessage}</span>
           </div>
         )}
 
@@ -455,16 +528,13 @@ export default function IncomingRequestsPage({
                       Receiving organization
                     </h4>
 
-                    <p>
-                      {organization?.name ?? "Unknown organization"}
-                    </p>
+                    <p>{organization.name}</p>
 
                     <p className="request-organization-type">
-                      {organization?.type?.replace(/_/g, " ") ??
-                        "Organization"}
+                      {organization.type.replace(/_/g, " ")}
                     </p>
 
-                    {organization?.contactPhone && (
+                    {organization.contactPhone && (
                       <p>
                         <Phone
                           size={14}
@@ -474,7 +544,7 @@ export default function IncomingRequestsPage({
                       </p>
                     )}
 
-                    {organization?.contactEmail && (
+                    {organization.contactEmail && (
                       <p>
                         <Mail
                           size={14}
@@ -490,9 +560,9 @@ export default function IncomingRequestsPage({
                         aria-hidden="true"
                       />
                       {[
-                        organization?.address,
-                        organization?.city,
-                        organization?.country,
+                        organization.address,
+                        organization.city,
+                        organization.country,
                       ]
                         .filter(Boolean)
                         .join(", ") || "Address not provided"}
@@ -530,23 +600,36 @@ export default function IncomingRequestsPage({
                       {!isRejecting ? (
                         <>
                           <Button
+                            variant="basil"
+                            size="sm"
+                            disabled={
+                              processingRequestId !== null
+                            }
+                            onClick={() =>
+                              openApproveDialog(request)
+                            }
+                          >
+                            Approve request
+                          </Button>
+
+                          <Button
                             variant="outline"
                             size="sm"
+                            disabled={
+                              processingRequestId !== null
+                            }
                             onClick={() =>
                               openRejectForm(request.id)
                             }
                           >
                             Reject request
                           </Button>
-
-                          <p className="request-action-hint">
-                            Approval will be available after
-                            quantity reservation integration.
-                          </p>
                         </>
                       ) : (
                         <div className="request-rejection-form">
-                          <label htmlFor={`decision-note-${request.id}`}>
+                          <label
+                            htmlFor={`decision-note-${request.id}`}
+                          >
                             Rejection reason (optional)
                           </label>
 
@@ -595,6 +678,28 @@ export default function IncomingRequestsPage({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(approvalTarget)}
+        title="Approve donation request?"
+        message={
+          approvalTarget
+            ? `Approve request #${approvalTarget.id} for ${approvalTarget.requestedQuantity} ${approvalTarget.unit} of ${approvalTarget.foodName}? This will reserve the requested quantity from your listing.`
+            : ""
+        }
+        confirmLabel="Approve request"
+        cancelLabel="Go back"
+        loading={
+          approvalTarget !== null &&
+          processingRequestId === approvalTarget.id
+        }
+        onConfirm={handleConfirmApprove}
+        onCancel={() => {
+          if (processingRequestId === null) {
+            setApprovalTarget(null);
+          }
+        }}
+      />
     </DashboardLayout>
   );
 }

@@ -6,6 +6,7 @@ import type {
   DonationRequest,
   IncomingDonationRequest,
   RejectDonationRequestPayload,
+  ApprovedDonationRequest,
 } from "../requests.types";
 
 interface ApiResponse<T> {
@@ -55,6 +56,20 @@ export async function cancelDonationRequestApi(
 ): Promise<CreatedDonationRequest> {
   const res = await apiRequest<ApiResponse<CreatedDonationRequest>>(
     `/requests/${requestId}/cancel`,
+    {
+      method: "PATCH",
+    }
+  );
+
+  return res.data;
+}
+
+// Approve a pending request and reserve its quantity.
+export async function approveDonationRequestApi(
+  requestId: number
+): Promise<ApprovedDonationRequest> {
+  const res = await apiRequest<ApiResponse<ApprovedDonationRequest>>(
+    `/requests/${requestId}/approve`,
     {
       method: "PATCH",
     }

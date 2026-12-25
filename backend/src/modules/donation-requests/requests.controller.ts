@@ -112,6 +112,32 @@ export const donationRequestsController = {
     }
   },
 
+  // PATCH /api/requests/:id/approve
+  async approve(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requestId = Number(req.params.id);
+
+      const approved =
+        await donationRequestsService.approveDonationRequest(
+          req.user!.id,
+          requestId
+        );
+
+      return sendSuccess(
+        res,
+        approved,
+        200,
+        "Donation request approved successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   // PATCH /api/requests/:id/reject
   async reject(
     req: Request,

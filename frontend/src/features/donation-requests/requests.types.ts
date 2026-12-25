@@ -25,7 +25,6 @@ export interface CreatedDonationRequest {
   updatedAt: string;
 }
 
-// Payload for rejecting a donation request.
 export interface RejectDonationRequestPayload {
   decisionNote?: string;
 }
@@ -54,7 +53,6 @@ export interface DonationRequest extends CreatedDonationRequest {
   listingStatus: string;
 }
 
-// Receiving Organization information returned by the backend.
 export interface RequestOrganization {
   name: string;
   type: string;
@@ -65,7 +63,6 @@ export interface RequestOrganization {
   country: string | null;
 }
 
-// Incoming request for the authenticated Business.
 export interface IncomingDonationRequest extends CreatedDonationRequest {
   businessId: number;
   businessName: string;
@@ -88,5 +85,20 @@ export interface IncomingDonationRequest extends CreatedDonationRequest {
   pickupInstructions: string;
 
   expiryDate: string | null;
+  listingStatus: string;
+}
+
+// Response returned after a successful quantity reservation and approval.
+export interface ApprovedDonationRequest {
+  requestId: number;
+  listingId: number;
+  quantity: number;
+
+  totalQuantity: number;
+  reservedQuantity: number;
+  collectedQuantity: number;
+  availableQuantity: number;
+
+  requestStatus: DonationRequestStatus;
   listingStatus: string;
 }

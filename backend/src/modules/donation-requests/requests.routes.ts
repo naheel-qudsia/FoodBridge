@@ -23,7 +23,7 @@ donationRequestsRouter.get(
 );
 
 // GET /api/requests/incoming
-// Retrieve incoming requests for the authenticated business.
+// Retrieve incoming requests for the authenticated Business.
 donationRequestsRouter.get(
   "/incoming",
   authenticate,
@@ -48,6 +48,15 @@ donationRequestsRouter.patch(
   authenticate,
   authorize("receiving_organization"),
   donationRequestsController.cancel
+);
+
+// PATCH /api/requests/:id/approve
+// Approve a pending request and reserve its quantity.
+donationRequestsRouter.patch(
+  "/:id/approve",
+  authenticate,
+  authorize("business"),
+  donationRequestsController.approve
 );
 
 // PATCH /api/requests/:id/reject
