@@ -6,6 +6,7 @@ import type {
   DonationRequestOwnershipRow,
   DonationRequestRow,
   DonationRequestWithListingRow,
+  IncomingDonationRequestRow,
   RequestListingRow,
 } from "./requests.types";
 
@@ -144,6 +145,88 @@ export const donationRequestsRepository = {
          dr.submitted_at DESC,
          dr.request_id DESC`,
       [receivingOrganizationId]
+    );
+
+    return result.rows;
+  },
+
+  // Retrieve all incoming requests for one Business.
+  // The business ID must come from the authenticated user's profile.
+  async listIncomingByBusinessId(
+    businessId: number
+  ): Promise<IncomingDonationRequestRow[]> {
+    const result = await query<IncomingDonationRequestRow>(
+      `SELECT
+         dr.request_id,
+         dr.listing_id,
+         dr.receiving_organization_id,
+         dr.requested_quantity,
+         dr.request_message,
+         dr.request_status,
+         dr.reviewed_by_user_id,
+         dr.decision_note,
+         dr.submitted_at,
+         dr.reviewed_at,
+         dr.updated_at,
+
+         b.business_id,
+         b.business_name,
+
+         fl.food_name,
+         fl.description,
+         fc.category_name,
+         mu.unit_symbol,
+
+         fl.total_quantity,
+         fl.reserved_quantity,
+         fl.collected_quantity,
+
+         GREATEST(
+           fl.total_quantity
+           - fl.reserved_quantity
+           - fl.collected_quantity,
+           0
+         ) AS available_quantity,
+
+         fl.food_condition,
+         fl.collection_deadline,
+         fl.pickup_address,
+         fl.pickup_instructions,
+         fl.expiry_date,
+         fl.listing_status,
+
+         ro.organization_name,
+         ro.organization_type,
+         ro.contact_phone AS organization_contact_phone,
+         ro.contact_email AS organization_contact_email,
+         ro.address AS organization_address,
+         ro.city AS organization_city,
+         ro.country AS organization_country
+
+       FROM donation_requests dr
+
+       JOIN food_listings fl
+         ON fl.listing_id = dr.listing_id
+
+       JOIN businesses b
+         ON b.business_id = fl.business_id
+
+       JOIN receiving_organizations ro
+         ON ro.receiving_organization_id =
+            dr.receiving_organization_id
+
+       JOIN food_categories fc
+         ON fc.category_id = fl.category_id
+
+       JOIN measurement_units mu
+         ON mu.unit_id = fl.unit_id
+
+       WHERE b.business_id = $1
+
+       ORDER BY
+         dr.submitted_at DESC,
+         dr.request_id DESC`,
+      [businessId]
     );
 
     return result.rows;

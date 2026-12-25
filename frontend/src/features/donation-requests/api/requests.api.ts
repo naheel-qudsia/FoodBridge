@@ -5,6 +5,7 @@ import type {
   CreateDonationRequestPayload,
   CreatedDonationRequest,
   DonationRequest,
+  IncomingDonationRequest,
 } from "../requests.types";
 
 interface ApiResponse<T> {
@@ -32,6 +33,17 @@ export async function createDonationRequestApi(
 export async function listMyRequestsApi(): Promise<DonationRequest[]> {
   const res = await apiRequest<ApiResponse<DonationRequest[]>>(
     "/requests/mine"
+  );
+
+  return res.data;
+}
+
+// Retrieve incoming requests for the authenticated business.
+export async function listIncomingRequestsApi(): Promise<
+  IncomingDonationRequest[]
+> {
+  const res = await apiRequest<ApiResponse<IncomingDonationRequest[]>>(
+    "/requests/incoming"
   );
 
   return res.data;

@@ -22,6 +22,15 @@ donationRequestsRouter.get(
   donationRequestsController.listMine
 );
 
+// GET /api/requests/incoming
+// Retrieve incoming requests for the authenticated business.
+donationRequestsRouter.get(
+  "/incoming",
+  authenticate,
+  authorize("business"),
+  donationRequestsController.listIncoming
+);
+
 // POST /api/requests
 // Submit a new donation request.
 donationRequestsRouter.post(

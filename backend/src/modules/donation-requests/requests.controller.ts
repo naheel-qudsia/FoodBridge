@@ -64,6 +64,29 @@ export const donationRequestsController = {
     }
   },
 
+  // GET /api/requests/incoming
+  async listIncoming(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requests =
+        await donationRequestsService.getIncomingRequests(
+          req.user!.id
+        );
+
+      return sendSuccess(
+        res,
+        requests,
+        200,
+        "Incoming donation requests retrieved successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   // PATCH /api/requests/:id/cancel
   async cancel(
     req: Request,

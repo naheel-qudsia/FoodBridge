@@ -20,6 +20,7 @@ import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPage";
 
 import MyRequestsPage from "./features/donation-requests/pages/MyRequestsPage";
+import IncomingRequestsPage from "./features/donation-requests/pages/IncomingRequestsPage";
 
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
@@ -101,6 +102,10 @@ function AppContent() {
     switch (route.path) {
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
+        break;
+
+      case "/business/requests":
+        page = <IncomingRequestsPage onNavigate={navigate} />;
         break;
 
       case "/organization/browse":

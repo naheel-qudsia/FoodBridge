@@ -6,6 +6,10 @@ import {
 } from "../receiving-organizations/receiving-organizations.repository";
 
 import {
+  businessesRepository,
+} from "../businesses/businesses.repository";
+
+import {
   donationRequestsRepository,
 } from "./requests.repository";
 
@@ -13,6 +17,7 @@ import type {
   CreateDonationRequestInput,
   DonationRequestRow,
   DonationRequestWithListingRow,
+  IncomingDonationRequestRow,
 } from "./requests.types";
 
 function formatTimestamp(value: string | Date): string {
@@ -106,6 +111,63 @@ function mapMyRequest(row: DonationRequestWithListingRow) {
 
     expiryDate: formatDateOnly(row.expiry_date),
     listingStatus: row.listing_status,
+  };
+}
+
+// Convert an incoming request database row into the API response.
+function mapIncomingRequest(row: IncomingDonationRequestRow) {
+  return {
+    id: row.request_id,
+    listingId: row.listing_id,
+
+    requestedQuantity: Number(row.requested_quantity),
+    requestMessage: row.request_message,
+    status: row.request_status,
+    submittedAt: formatTimestamp(row.submitted_at),
+
+    reviewedByUserId: row.reviewed_by_user_id,
+    decisionNote: row.decision_note,
+
+    reviewedAt: row.reviewed_at
+      ? formatTimestamp(row.reviewed_at)
+      : null,
+
+    updatedAt: formatTimestamp(row.updated_at),
+
+    businessId: row.business_id,
+    businessName: row.business_name,
+
+    foodName: row.food_name,
+    description: row.description ?? "",
+    category: row.category_name,
+    unit: row.unit_symbol,
+
+    totalQuantity: Number(row.total_quantity),
+    reservedQuantity: Number(row.reserved_quantity),
+    collectedQuantity: Number(row.collected_quantity),
+    availableQuantity: Number(row.available_quantity),
+
+    condition: row.food_condition ?? "",
+
+    collectionDeadline: formatTimestamp(
+      row.collection_deadline
+    ),
+
+    pickupAddress: row.pickup_address,
+    pickupInstructions: row.pickup_instructions ?? "",
+
+    expiryDate: formatDateOnly(row.expiry_date),
+    listingStatus: row.listing_status,
+
+    organization: {
+      name: row.organization_name,
+      type: row.organization_type,
+      contactPhone: row.organization_contact_phone,
+      contactEmail: row.organization_contact_email,
+      address: row.organization_address,
+      city: row.organization_city,
+      country: row.organization_country,
+    },
   };
 }
 
@@ -264,12 +326,10 @@ export const donationRequestsService = {
     userId: number,
     requestId: number
   ) {
-    // 1. Validate the request ID.
     if (!Number.isInteger(requestId) || requestId <= 0) {
       throw new ApiError(400, "Invalid donation request ID.");
     }
 
-    // 2. Resolve the Receiving Organization from the authenticated user.
     const organization =
       await receivingOrganizationsRepository.findByUserId(userId);
 
@@ -283,7 +343,6 @@ export const donationRequestsService = {
     const organizationId =
       organization.receiving_organization_id;
 
-    // 3. Find the request only within this organization's ownership.
     const existing =
       await donationRequestsRepository.findByIdForOrganization(
         requestId,
@@ -294,7 +353,6 @@ export const donationRequestsService = {
       throw new ApiError(404, "Donation request not found.");
     }
 
-    // 4. Only pending requests can be cancelled.
     if (existing.request_status !== "pending") {
       throw new ApiError(
         409,
@@ -302,15 +360,12 @@ export const donationRequestsService = {
       );
     }
 
-    // 5. Perform an atomic status update.
     const cancelled =
       await donationRequestsRepository.cancelPending(
         requestId,
         organizationId
       );
 
-    // Another operation may have changed the status
-    // between our initial lookup and the UPDATE.
     if (!cancelled) {
       throw new ApiError(
         409,
@@ -319,5 +374,28 @@ export const donationRequestsService = {
     }
 
     return mapDonationRequest(cancelled);
+  },
+
+  // Task 1: Retrieve incoming requests for the authenticated Business.
+  async getIncomingRequests(userId: number) {
+    // 1. Resolve the Business profile from the authenticated user.
+    const business =
+      await businessesRepository.findByUserId(userId);
+
+    if (!business) {
+      throw new ApiError(
+        404,
+        "Business profile not found."
+      );
+    }
+
+    // 2. Retrieve requests belonging only to this Business's listings.
+    const rows =
+      await donationRequestsRepository.listIncomingByBusinessId(
+        business.business_id
+      );
+
+    // 3. Return the mapped requests.
+    return rows.map(mapIncomingRequest);
   },
 };
