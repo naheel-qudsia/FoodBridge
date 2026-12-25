@@ -38,4 +38,20 @@ export const messagesController = {
       return next(error);
     }
   },
+
+  async getConversationHistory(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const history = await messagesService.getConversationHistory(
+        Number(req.params.requestId),
+        req.user!.id
+      );
+      return sendSuccess(res, history);
+    } catch (error) {
+      return next(error);
+    }
+  },
 };

@@ -110,3 +110,8 @@ export interface MessageItem {
   content: string;
   sentAt: string;
 }
+
+export interface ConversationHistory {
+  conversation: ConversationContext;
+  messages: MessageItem[];
+}

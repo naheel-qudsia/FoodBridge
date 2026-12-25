@@ -20,6 +20,13 @@ messagesRouter.get(
   messagesController.openConversation
 );
 
+// GET /api/messages/requests/:requestId/messages
+// Retrieve the conversation context and full message history for a request.
+messagesRouter.get(
+  "/requests/:requestId/messages",
+  messagesController.getConversationHistory
+);
+
 // POST /api/messages/requests/:requestId
 // Send a message within the donation request conversation.
 messagesRouter.post(

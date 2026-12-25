@@ -183,4 +183,27 @@ export const messagesRepository = {
 
     return created;
   },
+
+  /**
+   * Retrieves all non-deleted messages for a donation request in chronological order.
+   */
+  async listMessagesByRequestId(requestId: number): Promise<MessageRow[]> {
+    const result = await query<MessageRow>(
+      `SELECT
+         message_id,
+         request_id,
+         sender_user_id,
+         receiver_user_id,
+         message_content,
+         sent_at,
+         is_deleted
+       FROM messages
+       WHERE request_id = $1
+         AND is_deleted = FALSE
+       ORDER BY sent_at ASC, message_id ASC`,
+      [requestId]
+    );
+
+    return result.rows;
+  },
 };

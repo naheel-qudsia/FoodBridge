@@ -4,6 +4,7 @@ import {
   CLOSED_REQUEST_STATUSES,
   type ConversationContext,
   type ConversationContextRow,
+  type ConversationHistory,
   type ConversationParticipant,
   type ConversationSummary,
   type ConversationSummaryRow,
@@ -198,5 +199,32 @@ export const messagesService = {
     });
 
     return mapMessage(created);
+  },
+
+  /**
+   * Retrieves the conversation context and all non-deleted messages for a
+   * donation request, ordered chronologically.
+   */
+  async getConversationHistory(
+    requestId: number,
+    userId: number
+  ): Promise<ConversationHistory> {
+    const validRequestId = parseRequestId(requestId);
+    const row =
+      await messagesRepository.findConversationByRequestId(validRequestId);
+
+    if (!row) {
+      throw new ApiError(404, "Donation request not found.");
+    }
+
+    assertParticipant(row, userId);
+
+    const messages =
+      await messagesRepository.listMessagesByRequestId(validRequestId);
+
+    return {
+      conversation: mapConversationContext(row, userId),
+      messages: messages.map(mapMessage),
+    };
   },
 };
