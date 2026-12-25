@@ -18,6 +18,8 @@ import type {
   MessageItem,
 } from "../messages.types";
 
+const POLL_INTERVAL_MS = 10_000;
+
 export default function MessagesPage() {
   const { currentUser } = useAuth();
 
@@ -34,50 +36,71 @@ export default function MessagesPage() {
   const [loadingThread, setLoadingThread] = useState(false);
   const [threadError, setThreadError] = useState("");
 
-  const loadInbox = useCallback(async () => {
-    setInboxError("");
-    setLoadingInbox(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
+
+  const loadInbox = useCallback(async (silent = false) => {
+    if (!silent) {
+      setInboxError("");
+      setLoadingInbox(true);
+    }
+
     try {
       const items = await listConversationsApi();
       setConversations(items);
+      setInboxError("");
       setSelectedRequestId((current) => {
         if (current && items.some((item) => item.requestId === current)) {
           return current;
         }
         return items[0]?.requestId ?? null;
       });
+      setLastUpdatedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     } catch (err) {
-      setInboxError(
-        err instanceof Error
-          ? err.message
-          : "Could not load your conversations."
-      );
+      if (!silent) {
+        setInboxError(
+          err instanceof Error
+            ? err.message
+            : "Could not load your conversations."
+        );
+      }
     } finally {
-      setLoadingInbox(false);
+      if (!silent) {
+        setLoadingInbox(false);
+      }
     }
   }, []);
 
-  const loadThread = useCallback(async (requestId: number) => {
-    setThreadError("");
-    setLoadingThread(true);
+  const loadThread = useCallback(async (requestId: number, silent = false) => {
+    if (!silent) {
+      setThreadError("");
+      setLoadingThread(true);
+    }
+
     try {
       const history = await getConversationHistoryApi(requestId);
       setActiveConversation(history.conversation);
       setMessages(history.messages);
+      setThreadError("");
+      setLastUpdatedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     } catch (err) {
-      setActiveConversation(null);
-      setMessages([]);
-      setThreadError(
-        err instanceof Error
-          ? err.message
-          : "Could not load this conversation."
-      );
+      if (!silent) {
+        setActiveConversation(null);
+        setMessages([]);
+        setThreadError(
+          err instanceof Error
+            ? err.message
+            : "Could not load this conversation."
+        );
+      }
     } finally {
-      setLoadingThread(false);
+      if (!silent) {
+        setLoadingThread(false);
+      }
     }
   }, []);
 
-  // Initial inbox load (cancellation-safe, no synchronous setState in effect body).
+  // Initial inbox load.
   useEffect(() => {
     let active = true;
 
@@ -91,6 +114,7 @@ export default function MessagesPage() {
           }
           return items[0]?.requestId ?? null;
         });
+        setLastUpdatedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       })
       .catch((err) => {
         if (!active) return;
@@ -123,6 +147,7 @@ export default function MessagesPage() {
         setActiveConversation(history.conversation);
         setMessages(history.messages);
         setThreadError("");
+        setLastUpdatedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       })
       .catch((err) => {
         if (!active) return;
@@ -143,6 +168,32 @@ export default function MessagesPage() {
     };
   }, [selectedRequestId]);
 
+  // Periodic background polling (paused while tab is hidden).
+  useEffect(() => {
+    function poll() {
+      if (document.hidden) return;
+      void loadInbox(true);
+      if (selectedRequestId !== null) {
+        void loadThread(selectedRequestId, true);
+      }
+    }
+
+    const timerId = window.setInterval(poll, POLL_INTERVAL_MS);
+
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        poll();
+      }
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(timerId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [loadInbox, loadThread, selectedRequestId]);
+
   function handleSelectConversation(requestId: number) {
     if (requestId === selectedRequestId) return;
     setThreadError("");
@@ -150,10 +201,15 @@ export default function MessagesPage() {
     setSelectedRequestId(requestId);
   }
 
-  function handleRefresh() {
-    void loadInbox();
-    if (selectedRequestId !== null) {
-      void loadThread(selectedRequestId);
+  async function handleRefresh() {
+    setIsRefreshing(true);
+    try {
+      await loadInbox(false);
+      if (selectedRequestId !== null) {
+        await loadThread(selectedRequestId, false);
+      }
+    } finally {
+      setIsRefreshing(false);
     }
   }
 
@@ -200,15 +256,23 @@ export default function MessagesPage() {
           Coordinate pickup details directly with the other participant on each
           donation request.
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loadingInbox || loadingThread}
-          onClick={handleRefresh}
-        >
-          <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" />
-          <span>Refresh</span>
-        </Button>
+
+        <div className="messages-toolbar-actions">
+          {lastUpdatedAt && (
+            <span className="messages-updated-at" aria-live="polite">
+              Updated {lastUpdatedAt}
+            </span>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={loadingInbox || loadingThread || isRefreshing}
+            onClick={() => void handleRefresh()}
+          >
+            <RefreshCw size={14} strokeWidth={2.2} aria-hidden="true" />
+            <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
+          </Button>
+        </div>
       </div>
 
       {inboxError && <ErrorMessage message={inboxError} />}

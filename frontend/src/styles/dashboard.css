@@ -1973,6 +1973,17 @@
   color: var(--auth-muted, #66756b);
 }
 
+.messages-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.messages-updated-at {
+  font-size: 12px;
+  color: var(--auth-muted, #66756b);
+}
+
 .messages-layout {
   display: grid;
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
