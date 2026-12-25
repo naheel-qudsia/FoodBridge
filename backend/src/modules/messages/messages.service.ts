@@ -130,6 +130,15 @@ function assertParticipant(row: ConversationContextRow, userId: number): void {
   }
 }
 
+function assertConversationOpen(row: ConversationContextRow): void {
+  if (isRequestClosed(row.request_status)) {
+    throw new ApiError(
+      409,
+      `This conversation is closed because the donation request status is "${row.request_status}".`
+    );
+  }
+}
+
 export const messagesService = {
   /**
    * Lists all request-based conversations belonging to the authenticated
@@ -185,6 +194,7 @@ export const messagesService = {
     }
 
     assertParticipant(row, senderUserId);
+    assertConversationOpen(row);
 
     const receiverUserId =
       row.business_user_id === senderUserId
