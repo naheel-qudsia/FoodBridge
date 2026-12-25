@@ -1,10 +1,15 @@
+
 import { ApiError } from "../../utils/api-error";
 import { listingsRepository } from "./listings.repository";
 import type { ListingInput, ListingRow } from "./listings.types";
 
 function formatDateOnly(value: string | Date | null): string {
   if (!value) return "";
-  if (typeof value === "string") return value.slice(0, 10);
+
+  if (typeof value === "string") {
+    return value.slice(0, 10);
+  }
+
   return value.toISOString().slice(0, 10);
 }
 
@@ -16,9 +21,16 @@ function mapRow(r: ListingRow) {
   const totalQuantity = Number(r.total_quantity);
   const reservedQuantity = Number(r.reserved_quantity);
   const collectedQuantity = Number(r.collected_quantity);
+
   const availableQuantity = Math.max(
     0,
-    Number((totalQuantity - reservedQuantity - collectedQuantity).toFixed(2))
+    Number(
+      (
+        totalQuantity -
+        reservedQuantity -
+        collectedQuantity
+      ).toFixed(2)
+    )
   );
 
   return {
@@ -46,27 +58,52 @@ function mapRow(r: ListingRow) {
 }
 
 function mapDatabaseError(error: unknown): never {
-  if (error && typeof error === "object" && "code" in error) {
-    const pgError = error as { code?: string; constraint?: string };
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error
+  ) {
+    const pgError = error as {
+      code?: string;
+      constraint?: string;
+    };
+
     if (pgError.code === "23503") {
-      throw new ApiError(400, "Invalid category or measurement unit selected.");
+      throw new ApiError(
+        400,
+        "Invalid category or measurement unit selected."
+      );
     }
+
     if (pgError.code === "23514") {
       if (pgError.constraint === "food_listings_deadline_check") {
-        throw new ApiError(400, "Collection deadline must be in the future.");
+        throw new ApiError(
+          400,
+          "Collection deadline must be in the future."
+        );
       }
+
       if (pgError.constraint === "food_listings_expiry_check") {
-        throw new ApiError(400, "Expiry date cannot be earlier than the creation date.");
+        throw new ApiError(
+          400,
+          "Expiry date cannot be earlier than the creation date."
+        );
       }
+
       if (pgError.constraint === "food_listings_quantity_check") {
         throw new ApiError(
           400,
           "Total quantity cannot be less than already reserved/collected quantity."
         );
       }
-      throw new ApiError(400, "Listing data violated a database constraint.");
+
+      throw new ApiError(
+        400,
+        "Listing data violated a database constraint."
+      );
     }
   }
+
   throw error;
 }
 
@@ -77,51 +114,84 @@ function assertValidListingId(id: number): void {
 }
 
 export const listingsService = {
+  // Retrieve only donations eligible for browsing.
   async listListings() {
-    const rows = await listingsRepository.listAll();
+    const rows = await listingsRepository.listAvailable();
+
     return rows.map(mapRow);
   },
 
   async listMyListings(userId: number) {
-    const businessId = await listingsRepository.findBusinessIdByUserId(userId);
+    const businessId =
+      await listingsRepository.findBusinessIdByUserId(userId);
+
     if (!businessId) {
-      throw new ApiError(404, "Business profile not found for this account.");
+      throw new ApiError(
+        404,
+        "Business profile not found for this account."
+      );
     }
-    const rows = await listingsRepository.listByBusinessId(businessId);
+
+    const rows =
+      await listingsRepository.listByBusinessId(businessId);
+
     return rows.map(mapRow);
   },
 
   async createListing(userId: number, input: ListingInput) {
-    const businessId = await listingsRepository.findBusinessIdByUserId(userId);
+    const businessId =
+      await listingsRepository.findBusinessIdByUserId(userId);
+
     if (!businessId) {
-      throw new ApiError(404, "Business profile not found for this account.");
+      throw new ApiError(
+        404,
+        "Business profile not found for this account."
+      );
     }
 
     if (Date.parse(input.collectionDeadline) <= Date.now()) {
-      throw new ApiError(400, "Collection deadline must be in the future.");
+      throw new ApiError(
+        400,
+        "Collection deadline must be in the future."
+      );
     }
 
     try {
-      const row = await listingsRepository.create(businessId, input);
+      const row = await listingsRepository.create(
+        businessId,
+        input
+      );
+
       return mapRow(row);
     } catch (error) {
       mapDatabaseError(error);
     }
   },
 
-  async updateListing(id: number, userId: number, input: ListingInput) {
+  async updateListing(
+    id: number,
+    userId: number,
+    input: ListingInput
+  ) {
     assertValidListingId(id);
 
     const existing = await listingsRepository.findById(id);
+
     if (!existing) {
       throw new ApiError(404, "Listing not found.");
     }
+
     if (existing.owner_user_id !== userId) {
-      throw new ApiError(403, "You can only edit your own listings.");
+      throw new ApiError(
+        403,
+        "You can only edit your own listings."
+      );
     }
 
     const locked =
-      Number(existing.reserved_quantity) + Number(existing.collected_quantity);
+      Number(existing.reserved_quantity) +
+      Number(existing.collected_quantity);
+
     if (input.totalQuantity < locked) {
       throw new ApiError(
         400,
@@ -135,7 +205,11 @@ export const listingsService = {
         existing.business_id,
         input
       );
-      if (!updated) throw new ApiError(404, "Listing not found.");
+
+      if (!updated) {
+        throw new ApiError(404, "Listing not found.");
+      }
+
       return mapRow(updated);
     } catch (error) {
       mapDatabaseError(error);
@@ -146,11 +220,16 @@ export const listingsService = {
     assertValidListingId(id);
 
     const existing = await listingsRepository.findById(id);
+
     if (!existing) {
       throw new ApiError(404, "Listing not found.");
     }
+
     if (existing.owner_user_id !== userId) {
-      throw new ApiError(403, "You can only close your own listings.");
+      throw new ApiError(
+        403,
+        "You can only close your own listings."
+      );
     }
 
     await listingsRepository.close(id, existing.business_id);

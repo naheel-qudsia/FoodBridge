@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 
 import corsOptions from "./config/cors";
+
 import { errorHandler } from "./middleware/error-handler";
 import { notFoundHandler } from "./middleware/not-found";
 
@@ -14,6 +15,7 @@ import { unitsRouter } from "./modules/measurement-units/units.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { businessesRouter } from "./modules/businesses/businesses.routes";
 import { receivingOrganizationsRouter } from "./modules/receiving-organizations/receiving-organizations.routes";
+import { donationRequestsRouter } from "./modules/donation-requests/requests.routes";
 
 export const app = express();
 
@@ -24,7 +26,10 @@ app.use(express.json({ limit: "1mb" }));
 
 // Health check
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "foodbridge-backend" });
+  res.json({
+    ok: true,
+    service: "foodbridge-backend",
+  });
 });
 
 // Authentication routes
@@ -33,10 +38,16 @@ app.use("/api/categories", categoriesRouter);
 app.use("/api/units", unitsRouter);
 app.use("/api/food-listings", listingsRouter);
 
+// Donation request routes
+app.use("/api/requests", donationRequestsRouter);
+
 // Profile routes
 app.use("/api/users", usersRouter);
 app.use("/api/businesses", businessesRouter);
-app.use("/api/receiving-organizations", receivingOrganizationsRouter);
+app.use(
+  "/api/receiving-organizations",
+  receivingOrganizationsRouter
+);
 
 // Handle unknown routes
 app.use(notFoundHandler);

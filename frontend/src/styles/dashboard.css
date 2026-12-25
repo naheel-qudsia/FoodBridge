@@ -1349,3 +1349,263 @@
     width: 100%;
   }
 }
+
+
+/* =========================================
+   Browse Food Listings
+   ========================================= */
+
+.browse-listings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.browse-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  align-items: end;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid var(--auth-border, #dde5de);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.browse-category-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.browse-category-filter span {
+  color: var(--auth-text, #1c2b22);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.browse-category-filter select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--auth-border, #dde5de);
+  border-radius: 10px;
+  background: #fcfdfb;
+  color: var(--auth-text, #1c2b22);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.browse-category-filter select:focus {
+  border-color: var(--auth-green, #285c43);
+  box-shadow: 0 0 0 3px rgba(40, 92, 67, 0.11);
+}
+
+.browse-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.browse-results-heading h3 {
+  margin: 0 0 4px;
+  color: var(--auth-text, #1c2b22);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.browse-results-heading p {
+  margin: 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 12.5px;
+}
+
+.browse-listings-grid {
+  align-items: stretch;
+}
+
+.browse-success-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .browse-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .browse-success-message {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================================
+   FoodBridge Donation Requests
+   ========================================= */
+
+.requests-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.requests-hero {
+  align-items: center;
+}
+
+.requests-grid {
+  align-items: stretch;
+}
+
+.request-card {
+  min-width: 0;
+}
+
+.request-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.request-card-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.request-reference {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #f2f5f2;
+  color: #536258;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.request-quantity-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e1ebe2;
+  border-radius: 12px;
+  background: #f7faf7;
+}
+
+.request-quantity-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.request-quantity-item span {
+  color: var(--auth-muted, #66756b);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.request-quantity-item strong {
+  color: var(--auth-green-dark, #1d4633);
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.request-message,
+.request-decision-note,
+.request-extra-information {
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: #f7faf7;
+  border: 1px solid #e1ebe2;
+}
+
+.request-message-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--auth-green-dark, #1d4633);
+  font-size: 12px;
+}
+
+.request-message p,
+.request-decision-note p,
+.request-extra-information p {
+  margin: 7px 0 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.request-decision-note {
+  background: #f0f5fc;
+  border-color: #d8e4f4;
+}
+
+.request-decision-note strong,
+.request-extra-information strong {
+  color: var(--auth-text, #1c2b22);
+  font-size: 12px;
+}
+
+.request-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #edf1ed;
+}
+
+.pill--approved {
+  background: #eaf2ec;
+  color: #1d633d;
+  border: 1px solid #c9decb;
+}
+
+.pill--rejected {
+  background: #fff1f1;
+  color: #a53e3e;
+  border: 1px solid #f0cdcd;
+}
+
+.pill--cancelled {
+  background: #f2f4f2;
+  color: #59675e;
+  border: 1px solid #d9dfd9;
+}
+
+.pill--collected {
+  background: #eaf1fb;
+  color: #214e8a;
+  border: 1px solid #c5daf4;
+}
+
+.pill--not_collected {
+  background: #fff5e9;
+  color: #986019;
+  border: 1px solid #f0dfc5;
+}
+
+@media (max-width: 520px) {
+  .request-card-header {
+    flex-direction: column;
+  }
+
+  .request-quantity-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .request-reference {
+    align-self: flex-start;
+  }
+}
