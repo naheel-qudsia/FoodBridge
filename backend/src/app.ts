@@ -16,6 +16,7 @@ import { usersRouter } from "./modules/users/users.routes";
 import { businessesRouter } from "./modules/businesses/businesses.routes";
 import { receivingOrganizationsRouter } from "./modules/receiving-organizations/receiving-organizations.routes";
 import { donationRequestsRouter } from "./modules/donation-requests/requests.routes";
+import { messagesRouter } from "./modules/messages/messages.routes";
 
 export const app = express();
 
@@ -40,6 +41,9 @@ app.use("/api/food-listings", listingsRouter);
 
 // Donation request routes
 app.use("/api/requests", donationRequestsRouter);
+
+// Messaging routes (request-based conversations)
+app.use("/api/messages", messagesRouter);
 
 // Profile routes
 app.use("/api/users", usersRouter);
