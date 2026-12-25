@@ -9,6 +9,9 @@ import {
 } from "../businesses/businesses.repository";
 
 import {
+  quantityTransactionsService,
+} from "../quantity-transactions/transactions.service";
+import {
   donationRequestsRepository,
 } from "./requests.repository";
 
@@ -389,6 +392,37 @@ export const donationRequestsService = {
 
     return rows.map(mapIncomingRequest);
   },
+
+  // Approve a pending request and reserve its quantity atomically.
+  async approveDonationRequest(
+    userId: number,
+    requestId: number
+  ) {
+    if (!Number.isInteger(requestId) || requestId <= 0) {
+      throw new ApiError(400, "Invalid donation request ID.");
+    }
+
+    // Resolve the Business profile from the authenticated user.
+    const business =
+      await businessesRepository.findByUserId(userId);
+
+    if (!business) {
+      throw new ApiError(
+        404,
+        "Business profile not found."
+      );
+    }
+
+    // The quantity service verifies ownership, locks the request
+    // and listing, checks availability, reserves the quantity,
+    // records the transaction and approves the request.
+    return quantityTransactionsService.reserveRequestQuantity({
+      requestId,
+      businessId: business.business_id,
+      performedByUserId: userId,
+    });
+  },
+
 
   // Reject a pending request belonging to the authenticated Business.
   async rejectDonationRequest(
