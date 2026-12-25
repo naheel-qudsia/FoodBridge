@@ -1948,3 +1948,75 @@
   color: #9c6b17;
   font-weight: 700;
 }
+
+/* =========================================
+   Messages Page Layout (KAN-220)
+   ========================================= */
+
+.messages-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.messages-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.messages-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--auth-muted, #66756b);
+}
+
+.messages-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.messages-sidebar {
+  min-width: 0;
+  max-height: 680px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.messages-main {
+  min-width: 0;
+}
+
+.messages-thread-shell {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid var(--auth-border, #dde5de);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.messages-thread-shell .msg-thread {
+  border: 0;
+  border-radius: 0;
+}
+
+.messages-empty-pane {
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 900px) {
+  .messages-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .messages-sidebar {
+    max-height: 320px;
+  }
+}
