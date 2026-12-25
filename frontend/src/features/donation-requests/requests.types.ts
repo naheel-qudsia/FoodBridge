@@ -7,14 +7,12 @@ export type DonationRequestStatus =
   | "collected"
   | "not_collected";
 
-// Data sent when an organization requests a donation.
 export interface CreateDonationRequestPayload {
   listingId: number;
   requestedQuantity: number;
   requestMessage?: string;
 }
 
-// Basic response after creating or cancelling a request.
 export interface CreatedDonationRequest {
   id: number;
   listingId: number;
@@ -28,7 +26,6 @@ export interface CreatedDonationRequest {
   updatedAt: string;
 }
 
-// Request details displayed on the My Requests page.
 export interface DonationRequest extends CreatedDonationRequest {
   foodName: string;
   description: string;

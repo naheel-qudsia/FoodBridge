@@ -28,7 +28,7 @@ export async function createDonationRequestApi(
   return res.data;
 }
 
-// Retrieve the authenticated organization's requests.
+// Retrieve the current organization's requests.
 export async function listMyRequestsApi(): Promise<DonationRequest[]> {
   const res = await apiRequest<ApiResponse<DonationRequest[]>>(
     "/requests/mine"
