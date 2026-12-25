@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate";
 import { authorize } from "../../middleware/authorize";
+import { validate } from "../../middleware/validate";
 import { messagesController } from "./messages.controller";
+import { sendMessageSchema } from "./messages.validation";
 
 export const messagesRouter = Router();
 
@@ -31,5 +33,6 @@ messagesRouter.get(
 // Send a message within the donation request conversation.
 messagesRouter.post(
   "/requests/:requestId",
+  validate(sendMessageSchema),
   messagesController.sendMessage
 );
