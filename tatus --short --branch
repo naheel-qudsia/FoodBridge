@@ -1,0 +1,20 @@
+* [33m2d464d5[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfixed/KAN-78-story-1-food-donation-listing-management[m[33m, [m[1;31morigin/fixed/KAN-78-story-1-food-donation-listing-management[m[33m, [m[1;32mKAN-113-story-2-business-receiving-organization-profile-management[m[33m)[m fix/KAN-78
+*   [33m955f283[m Merge pull request #6 from naheel-qudsia/fix/loading-spinner
+[32m|[m[33m\[m  
+[32m|[m * [33m491cf6a[m[33m ([m[1;31morigin/fix/loading-spinner[m[33m)[m fixed loadingSpinner
+[32m|[m[32m/[m  
+*   [33m8cb839a[m Merge pull request #5 from naheel-qudsia/KAN-78-story-1-food-donation-listing-management
+[34m|[m[35m\[m  
+[34m|[m *   [33m4ee8044[m[33m ([m[1;31morigin/KAN-78-story-1-food-donation-listing-management[m[33m)[m Merge branch 'dev' into KAN-78-story-1-food-donation-listing-management
+[34m|[m [36m|[m[34m\[m  
+[34m|[m [36m|[m[34m/[m  
+[34m|[m[34m/[m[36m|[m   
+* [36m|[m   [33md704850[m Merge pull request #4 from naheel-qudsia/KAN-113-story-2-business-receiving-organization-profile-management
+[1;32m|[m[1;33m\[m [36m\[m  
+[1;32m|[m * [36m\[m   [33mf13ec5a[m[33m ([m[1;31morigin/KAN-113-story-2-business-receiving-organization-profile-management[m[33m)[m Merge branch 'dev' into KAN-113-story-2-business-receiving-organization-profile-management
+[1;32m|[m [1;34m|[m[1;32m\[m [36m\[m  
+[1;32m|[m [1;34m|[m[1;32m/[m [36m/[m  
+[1;32m|[m[1;32m/[m[1;34m|[m [36m|[m   
+[1;32m|[m * [36m|[m [33mf2b918a[m[33m ([m[1;32mbackup/KAN-113-before-dev-merge[m[33m)[m  new update
+[1;32m|[m * [36m|[m [33me1a71ba[m[33m ([m[1;31morigin/KAN-162-2-5-complete-profile-pages[m[33m, [m[1;32mKAN-162-2-5-complete-profile-pages[m[33m)[m KAN-162-2-5
+[1;32m|[m * [36m|[m [33m819cc6f[m[33m ([m[1;31morigin/KAN-161-2-4-connect-profile-frontend-api-clients[m[33m, [m[1;32mKAN-161-2-4-connect-profile-frontend-api-clients[m[33m)[m new update
