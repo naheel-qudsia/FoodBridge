@@ -7,6 +7,9 @@ import {
   type ConversationParticipant,
   type ConversationSummary,
   type ConversationSummaryRow,
+  type MessageItem,
+  type MessageRow,
+  type SendMessageInput,
 } from "./messages.types";
 
 function formatTimestamp(value: string | Date): string {
@@ -103,6 +106,17 @@ function mapConversationSummary(
   };
 }
 
+function mapMessage(row: MessageRow): MessageItem {
+  return {
+    id: row.message_id,
+    requestId: row.request_id,
+    senderUserId: row.sender_user_id,
+    receiverUserId: row.receiver_user_id,
+    content: row.message_content,
+    sentAt: formatTimestamp(row.sent_at),
+  };
+}
+
 function assertParticipant(row: ConversationContextRow, userId: number): void {
   const isParticipant =
     row.business_user_id === userId || row.organization_user_id === userId;
@@ -144,5 +158,45 @@ export const messagesService = {
     assertParticipant(row, userId);
 
     return mapConversationContext(row, userId);
+  },
+
+  /**
+   * Sends a message within a donation request conversation.
+   * The receiver is always derived from the request's other participant.
+   */
+  async sendMessage(
+    requestId: number,
+    senderUserId: number,
+    input: SendMessageInput
+  ): Promise<MessageItem> {
+    const validRequestId = parseRequestId(requestId);
+    const content = (input.messageContent ?? "").trim();
+
+    if (!content) {
+      throw new ApiError(400, "Message content cannot be empty.");
+    }
+
+    const row =
+      await messagesRepository.findConversationByRequestId(validRequestId);
+
+    if (!row) {
+      throw new ApiError(404, "Donation request not found.");
+    }
+
+    assertParticipant(row, senderUserId);
+
+    const receiverUserId =
+      row.business_user_id === senderUserId
+        ? row.organization_user_id
+        : row.business_user_id;
+
+    const created = await messagesRepository.createMessage({
+      requestId: validRequestId,
+      senderUserId,
+      receiverUserId,
+      messageContent: content,
+    });
+
+    return mapMessage(created);
   },
 };

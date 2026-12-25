@@ -19,3 +19,10 @@ messagesRouter.get(
   "/requests/:requestId",
   messagesController.openConversation
 );
+
+// POST /api/messages/requests/:requestId
+// Send a message within the donation request conversation.
+messagesRouter.post(
+  "/requests/:requestId",
+  messagesController.sendMessage
+);

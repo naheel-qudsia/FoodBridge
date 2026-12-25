@@ -87,3 +87,26 @@ export interface ConversationLastMessage {
 export interface ConversationSummary extends ConversationContext {
   lastMessage: ConversationLastMessage | null;
 }
+
+export interface SendMessageInput {
+  messageContent: string;
+}
+
+export interface MessageRow extends QueryResultRow {
+  message_id: number;
+  request_id: number;
+  sender_user_id: number;
+  receiver_user_id: number;
+  message_content: string;
+  sent_at: string | Date;
+  is_deleted: boolean;
+}
+
+export interface MessageItem {
+  id: number;
+  requestId: number;
+  senderUserId: number;
+  receiverUserId: number;
+  content: string;
+  sentAt: string;
+}

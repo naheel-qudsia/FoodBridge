@@ -2,6 +2,7 @@ import { query } from "../../config/database";
 import type {
   ConversationContextRow,
   ConversationSummaryRow,
+  MessageRow,
 } from "./messages.types";
 
 const CONVERSATION_JOINS = `
@@ -139,5 +140,47 @@ export const messagesRepository = {
     );
 
     return result.rows;
+  },
+
+  /**
+   * Inserts a new message into a donation-request conversation.
+   * Receiver is always derived server-side from the donation request's other participant.
+   */
+  async createMessage(input: {
+    requestId: number;
+    senderUserId: number;
+    receiverUserId: number;
+    messageContent: string;
+  }): Promise<MessageRow> {
+    const result = await query<MessageRow>(
+      `INSERT INTO messages (
+         request_id,
+         sender_user_id,
+         receiver_user_id,
+         message_content
+       )
+       VALUES ($1, $2, $3, $4)
+       RETURNING
+         message_id,
+         request_id,
+         sender_user_id,
+         receiver_user_id,
+         message_content,
+         sent_at,
+         is_deleted`,
+      [
+        input.requestId,
+        input.senderUserId,
+        input.receiverUserId,
+        input.messageContent,
+      ]
+    );
+
+    const created = result.rows[0];
+    if (!created) {
+      throw new Error("Failed to send message.");
+    }
+
+    return created;
   },
 };

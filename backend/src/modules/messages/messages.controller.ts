@@ -25,4 +25,17 @@ export const messagesController = {
       return next(error);
     }
   },
+
+  async sendMessage(req: Request, res: Response, next: NextFunction) {
+    try {
+      const message = await messagesService.sendMessage(
+        Number(req.params.requestId),
+        req.user!.id,
+        req.body
+      );
+      return sendSuccess(res, message, 201, "Message sent.");
+    } catch (error) {
+      return next(error);
+    }
+  },
 };
