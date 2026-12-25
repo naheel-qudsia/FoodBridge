@@ -8,7 +8,8 @@ INSERT INTO food_categories (category_name, description) VALUES
     ('Canned & Packaged',   'Shelf-stable packaged food'),
     ('Grains & Pasta',      'Rice, pasta, flour and cereals'),
     ('Beverages',           'Drinks and juices'),
-    ('Other',               'Anything that does not fit another category');
+    ('Other',               'Anything that does not fit another category')
+ON CONFLICT (category_name) DO NOTHING;
 
 
 -- Initial measurement units
@@ -21,4 +22,5 @@ INSERT INTO measurement_units (unit_name, unit_symbol, description) VALUES
     ('Piece',      'pcs',   'Individual items'),
     ('Box',        'box',   'Boxed items'),
     ('Tray',       'tray',  'Prepared food trays'),
-    ('Crate',      'crate', 'Crates of produce or goods');
+    ('Crate',      'crate', 'Crates of produce or goods')
+ON CONFLICT (unit_symbol) DO NOTHING;
