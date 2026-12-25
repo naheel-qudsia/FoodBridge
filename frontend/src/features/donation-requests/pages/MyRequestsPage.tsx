@@ -2,7 +2,6 @@
 import {
   CheckCircle2,
   ClipboardList,
-  Package,
   RefreshCw,
   Search,
 } from "lucide-react";
