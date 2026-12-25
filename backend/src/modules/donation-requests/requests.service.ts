@@ -1,4 +1,3 @@
-
 import { ApiError } from "../../utils/api-error";
 
 import {
@@ -72,19 +71,15 @@ function mapMyRequest(row: DonationRequestWithListingRow) {
   return {
     id: row.request_id,
     listingId: row.listing_id,
-
     requestedQuantity: Number(row.requested_quantity),
     requestMessage: row.request_message,
     status: row.request_status,
     submittedAt: formatTimestamp(row.submitted_at),
-
     reviewedByUserId: row.reviewed_by_user_id,
     decisionNote: row.decision_note,
-
     reviewedAt: row.reviewed_at
       ? formatTimestamp(row.reviewed_at)
       : null,
-
     updatedAt: formatTimestamp(row.updated_at),
 
     foodName: row.food_name,
@@ -114,7 +109,6 @@ function mapMyRequest(row: DonationRequestWithListingRow) {
   };
 }
 
-// Convert an incoming request database row into the API response.
 function mapIncomingRequest(row: IncomingDonationRequestRow) {
   return {
     id: row.request_id,
@@ -212,7 +206,7 @@ function mapDatabaseError(error: unknown): never {
 }
 
 export const donationRequestsService = {
-  // Task 2: Create a donation request.
+  // Create a donation request.
   async createDonationRequest(
     userId: number,
     input: CreateDonationRequestInput
@@ -301,7 +295,7 @@ export const donationRequestsService = {
     }
   },
 
-  // Task 3: Retrieve the organization's own donation requests.
+  // Retrieve the organization's own donation requests.
   async getMyRequests(userId: number) {
     const organization =
       await receivingOrganizationsRepository.findByUserId(userId);
@@ -321,7 +315,7 @@ export const donationRequestsService = {
     return rows.map(mapMyRequest);
   },
 
-  // Task 4: Cancel one of the organization's pending requests.
+  // Cancel one of the organization's pending requests.
   async cancelDonationRequest(
     userId: number,
     requestId: number
@@ -376,9 +370,8 @@ export const donationRequestsService = {
     return mapDonationRequest(cancelled);
   },
 
-  // Task 1: Retrieve incoming requests for the authenticated Business.
+  // Retrieve incoming requests for the authenticated Business.
   async getIncomingRequests(userId: number) {
-    // 1. Resolve the Business profile from the authenticated user.
     const business =
       await businessesRepository.findByUserId(userId);
 
@@ -389,13 +382,69 @@ export const donationRequestsService = {
       );
     }
 
-    // 2. Retrieve requests belonging only to this Business's listings.
     const rows =
       await donationRequestsRepository.listIncomingByBusinessId(
         business.business_id
       );
 
-    // 3. Return the mapped requests.
     return rows.map(mapIncomingRequest);
+  },
+
+  // Reject a pending request belonging to the authenticated Business.
+  async rejectDonationRequest(
+    userId: number,
+    requestId: number,
+    decisionNote?: string
+  ) {
+    if (!Number.isInteger(requestId) || requestId <= 0) {
+      throw new ApiError(400, "Invalid donation request ID.");
+    }
+
+    const business =
+      await businessesRepository.findByUserId(userId);
+
+    if (!business) {
+      throw new ApiError(
+        404,
+        "Business profile not found."
+      );
+    }
+
+    const existing =
+      await donationRequestsRepository.findByIdForBusiness(
+        requestId,
+        business.business_id
+      );
+
+    if (!existing) {
+      throw new ApiError(404, "Donation request not found.");
+    }
+
+    if (existing.request_status !== "pending") {
+      throw new ApiError(
+        409,
+        "Only pending donation requests can be rejected."
+      );
+    }
+
+    const normalizedNote =
+      decisionNote?.trim() || null;
+
+    const rejected =
+      await donationRequestsRepository.rejectPending(
+        requestId,
+        business.business_id,
+        userId,
+        normalizedNote
+      );
+
+    if (!rejected) {
+      throw new ApiError(
+        409,
+        "This donation request is no longer pending and cannot be rejected."
+      );
+    }
+
+    return mapDonationRequest(rejected);
   },
 };

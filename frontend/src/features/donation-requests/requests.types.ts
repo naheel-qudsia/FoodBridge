@@ -1,4 +1,3 @@
-
 export type DonationRequestStatus =
   | "pending"
   | "approved"
@@ -26,6 +25,11 @@ export interface CreatedDonationRequest {
   updatedAt: string;
 }
 
+// Payload for rejecting a donation request.
+export interface RejectDonationRequestPayload {
+  decisionNote?: string;
+}
+
 export interface DonationRequest extends CreatedDonationRequest {
   foodName: string;
   description: string;
@@ -50,20 +54,26 @@ export interface DonationRequest extends CreatedDonationRequest {
   listingStatus: string;
 }
 
+// Receiving Organization information returned by the backend.
+export interface RequestOrganization {
+  name: string;
+  type: string;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  address: string;
+  city: string | null;
+  country: string | null;
+}
 
+// Incoming request for the authenticated Business.
 export interface IncomingDonationRequest extends CreatedDonationRequest {
-  // Receiving organization information
-  organizationName: string;
-  organizationType: string;
-  organizationContactPhone: string | null;
-  organizationContactEmail: string | null;
-  organizationAddress: string;
-  organizationCity: string;
-  organizationCountry: string;
+  businessId: number;
+  businessName: string;
 
-  // Food listing information
+  organization: RequestOrganization;
+
   foodName: string;
-  description: string | null;
+  description: string;
   category: string;
   unit: string;
 
@@ -75,7 +85,8 @@ export interface IncomingDonationRequest extends CreatedDonationRequest {
   condition: string;
   collectionDeadline: string;
   pickupAddress: string;
-  pickupInstructions: string | null;
+  pickupInstructions: string;
+
   expiryDate: string | null;
   listingStatus: string;
 }

@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import { authenticate } from "../../middleware/authenticate";
@@ -9,6 +8,7 @@ import { donationRequestsController } from "./requests.controller";
 
 import {
   createDonationRequestSchema,
+  rejectDonationRequestSchema,
 } from "./requests.validation";
 
 export const donationRequestsRouter = Router();
@@ -48,4 +48,14 @@ donationRequestsRouter.patch(
   authenticate,
   authorize("receiving_organization"),
   donationRequestsController.cancel
+);
+
+// PATCH /api/requests/:id/reject
+// Reject a pending request belonging to this Business.
+donationRequestsRouter.patch(
+  "/:id/reject",
+  authenticate,
+  authorize("business"),
+  validate(rejectDonationRequestSchema),
+  donationRequestsController.reject
 );

@@ -1,4 +1,3 @@
-
 import { apiRequest } from "../../../lib/api/client";
 
 import type {
@@ -6,6 +5,7 @@ import type {
   CreatedDonationRequest,
   DonationRequest,
   IncomingDonationRequest,
+  RejectDonationRequestPayload,
 } from "../requests.types";
 
 interface ApiResponse<T> {
@@ -38,7 +38,7 @@ export async function listMyRequestsApi(): Promise<DonationRequest[]> {
   return res.data;
 }
 
-// Retrieve incoming requests for the authenticated business.
+// Retrieve incoming requests for the authenticated Business.
 export async function listIncomingRequestsApi(): Promise<
   IncomingDonationRequest[]
 > {
@@ -57,6 +57,22 @@ export async function cancelDonationRequestApi(
     `/requests/${requestId}/cancel`,
     {
       method: "PATCH",
+    }
+  );
+
+  return res.data;
+}
+
+// Reject a pending request belonging to the authenticated Business.
+export async function rejectDonationRequestApi(
+  requestId: number,
+  payload: RejectDonationRequestPayload = {}
+): Promise<CreatedDonationRequest> {
+  const res = await apiRequest<ApiResponse<CreatedDonationRequest>>(
+    `/requests/${requestId}/reject`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
     }
   );
 

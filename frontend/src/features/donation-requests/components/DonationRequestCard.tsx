@@ -1,4 +1,3 @@
-
 import {
   CalendarDays,
   Clock,
@@ -63,6 +62,13 @@ export default function DonationRequestCard({
   onCancel,
 }: DonationRequestCardProps) {
   const canCancel = request.status === "pending";
+
+  const decisionHeading =
+    request.status === "rejected"
+      ? "Reason for rejection"
+      : request.status === "approved"
+        ? "Business response"
+        : "Business response";
 
   return (
     <article className="listing-card request-card">
@@ -162,7 +168,7 @@ export default function DonationRequestCard({
 
       {request.decisionNote && (
         <div className="request-decision-note">
-          <strong>Business response</strong>
+          <strong>{decisionHeading}</strong>
           <p>{request.decisionNote}</p>
         </div>
       )}

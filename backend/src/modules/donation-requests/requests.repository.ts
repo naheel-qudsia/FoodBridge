@@ -1,4 +1,3 @@
-
 import { query } from "../../config/database";
 
 import type {
@@ -151,7 +150,7 @@ export const donationRequestsRepository = {
   },
 
   // Retrieve all incoming requests for one Business.
-  // The business ID must come from the authenticated user's profile.
+  // The business ID comes from the authenticated user's profile.
   async listIncomingByBusinessId(
     businessId: number
   ): Promise<IncomingDonationRequestRow[]> {
@@ -251,6 +250,30 @@ export const donationRequestsRepository = {
     return result.rows[0] ?? null;
   },
 
+  // Find a request only when it belongs to this Business.
+  async findByIdForBusiness(
+    requestId: number,
+    businessId: number
+  ): Promise<DonationRequestOwnershipRow | null> {
+    const result = await query<DonationRequestOwnershipRow>(
+      `SELECT
+         dr.request_id,
+         dr.request_status
+       FROM donation_requests dr
+
+       JOIN food_listings fl
+         ON fl.listing_id = dr.listing_id
+
+       WHERE dr.request_id = $1
+         AND fl.business_id = $2
+
+       LIMIT 1`,
+      [requestId, businessId]
+    );
+
+    return result.rows[0] ?? null;
+  },
+
   // Atomically cancel a pending request belonging to the organization.
   async cancelPending(
     requestId: number,
@@ -277,6 +300,52 @@ export const donationRequestsRepository = {
          reviewed_at,
          updated_at`,
       [requestId, receivingOrganizationId]
+    );
+
+    return result.rows[0] ?? null;
+  },
+
+  // Atomically reject a pending request belonging to the Business.
+  async rejectPending(
+    requestId: number,
+    businessId: number,
+    reviewedByUserId: number,
+    decisionNote: string | null
+  ): Promise<DonationRequestRow | null> {
+    const result = await query<DonationRequestRow>(
+      `UPDATE donation_requests AS dr
+       SET
+         request_status = 'rejected',
+         reviewed_by_user_id = $3,
+         decision_note = $4,
+         reviewed_at = NOW(),
+         updated_at = NOW()
+
+       FROM food_listings fl
+
+       WHERE dr.request_id = $1
+         AND fl.listing_id = dr.listing_id
+         AND fl.business_id = $2
+         AND dr.request_status = 'pending'
+
+       RETURNING
+         dr.request_id,
+         dr.listing_id,
+         dr.receiving_organization_id,
+         dr.requested_quantity,
+         dr.request_message,
+         dr.request_status,
+         dr.reviewed_by_user_id,
+         dr.decision_note,
+         dr.submitted_at,
+         dr.reviewed_at,
+         dr.updated_at`,
+      [
+        requestId,
+        businessId,
+        reviewedByUserId,
+        decisionNote,
+      ]
     );
 
     return result.rows[0] ?? null;

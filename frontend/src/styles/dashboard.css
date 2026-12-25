@@ -1610,3 +1610,80 @@
   }
 }
 
+
+/* =========================================
+   Donation Request Rejection Form
+   ========================================= */
+
+.request-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1ed;
+}
+
+.request-action-hint {
+  margin: 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.request-rejection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.request-rejection-form label {
+  color: var(--auth-text, #1c2b22);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.request-rejection-form textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px;
+  border: 1px solid #dce5dd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--auth-text, #1c2b22);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.request-rejection-form textarea:focus {
+  border-color: var(--auth-green, #547a60);
+  box-shadow: 0 0 0 3px rgba(84, 122, 96, 0.12);
+}
+
+.request-rejection-form textarea:disabled {
+  background: #f5f6f4;
+  cursor: not-allowed;
+}
+
+.request-rejection-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .request-rejection-actions {
+    flex-direction: column-reverse;
+  }
+
+  .request-rejection-actions button {
+    width: 100%;
+  }
+}
+

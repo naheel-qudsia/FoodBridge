@@ -1,4 +1,3 @@
-
 import type {
   NextFunction,
   Request,
@@ -107,6 +106,37 @@ export const donationRequestsController = {
         cancelled,
         200,
         "Donation request cancelled successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  // PATCH /api/requests/:id/reject
+  async reject(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requestId = Number(req.params.id);
+
+      const input = req.body as {
+        decisionNote?: string;
+      };
+
+      const rejected =
+        await donationRequestsService.rejectDonationRequest(
+          req.user!.id,
+          requestId,
+          input.decisionNote
+        );
+
+      return sendSuccess(
+        res,
+        rejected,
+        200,
+        "Donation request rejected successfully."
       );
     } catch (error) {
       return next(error);
