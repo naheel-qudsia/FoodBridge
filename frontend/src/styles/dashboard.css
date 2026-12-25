@@ -1877,3 +1877,74 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* =========================================
+   Message Composer (KAN-219)
+   ========================================= */
+
+.msg-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--auth-border, #dde5de);
+  background: #fbfdfb;
+}
+
+.msg-composer--closed {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--auth-muted, #66756b);
+  font-size: 13px;
+  font-weight: 600;
+  background: #f4f6f4;
+}
+
+.msg-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.msg-composer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  max-height: 140px;
+  padding: 10px 13px;
+  border: 1px solid var(--auth-border, #dde5de);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--auth-text, #1c2b22);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.msg-composer-input:focus {
+  border-color: var(--auth-green, #285c43);
+  box-shadow: 0 0 0 3px rgba(40, 92, 67, 0.11);
+}
+
+.msg-composer-send {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.msg-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--auth-muted, #66756b);
+}
+
+.msg-composer-count.is-low {
+  color: #9c6b17;
+  font-weight: 700;
+}
