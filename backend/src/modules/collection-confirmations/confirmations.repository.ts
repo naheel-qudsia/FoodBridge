@@ -1,4 +1,4 @@
-import { query } from "../../config/database";
+import type { PoolClient } from "pg";
 import type {
   CollectionConfirmationRow,
   ConfirmationRequestContextRow,
@@ -6,17 +6,15 @@ import type {
 } from "./confirmations.types";
 
 export const confirmationsRepository = {
-  async findRequestContext(
+  async lockRequestContext(
+    client: PoolClient,
     requestId: number
   ): Promise<ConfirmationRequestContextRow | null> {
-    const res = await query<ConfirmationRequestContextRow>(
+    const res = await client.query<ConfirmationRequestContextRow>(
       `SELECT
          dr.request_id,
          dr.listing_id,
          dr.request_status,
-         dr.requested_quantity,
-         ps.schedule_id,
-         ps.schedule_status,
          b.business_id,
          b.user_id AS business_user_id,
          ro.receiving_organization_id,
@@ -28,20 +26,36 @@ export const confirmationsRepository = {
          ON b.business_id = fl.business_id
        JOIN receiving_organizations ro
          ON ro.receiving_organization_id = dr.receiving_organization_id
-       LEFT JOIN pickup_schedules ps
-         ON ps.request_id = dr.request_id
        WHERE dr.request_id = $1
-       LIMIT 1`,
+       FOR UPDATE OF dr, fl`,
+      [requestId]
+    );
+    return res.rows[0] ?? null;
+  },
+
+  async lockSchedule(
+    client: PoolClient,
+    requestId: number
+  ): Promise<{ schedule_id: number; schedule_status: string } | null> {
+    const res = await client.query<{
+      schedule_id: number;
+      schedule_status: string;
+    }>(
+      `SELECT schedule_id, schedule_status
+       FROM pickup_schedules
+       WHERE request_id = $1
+       FOR UPDATE`,
       [requestId]
     );
     return res.rows[0] ?? null;
   },
 
   async findByRequestAndType(
+    client: PoolClient,
     requestId: number,
     confirmationType: ConfirmationType
   ): Promise<CollectionConfirmationRow | null> {
-    const res = await query<CollectionConfirmationRow>(
+    const res = await client.query<CollectionConfirmationRow>(
       `SELECT
          confirmation_id,
          request_id,
@@ -58,13 +72,35 @@ export const confirmationsRepository = {
     return res.rows[0] ?? null;
   },
 
-  async insertConfirmation(input: {
-    requestId: number;
-    confirmationType: ConfirmationType;
-    confirmedByUserId: number;
-    note?: string;
-  }): Promise<CollectionConfirmationRow | null> {
-    const res = await query<CollectionConfirmationRow>(
+  async listByRequest(
+    client: PoolClient,
+    requestId: number
+  ): Promise<CollectionConfirmationRow[]> {
+    const res = await client.query<CollectionConfirmationRow>(
+      `SELECT
+         confirmation_id,
+         request_id,
+         confirmation_type,
+         confirmed_by_user_id,
+         note,
+         confirmed_at
+       FROM collection_confirmations
+       WHERE request_id = $1`,
+      [requestId]
+    );
+    return res.rows;
+  },
+
+  async insertConfirmation(
+    client: PoolClient,
+    input: {
+      requestId: number;
+      confirmationType: ConfirmationType;
+      confirmedByUserId: number;
+      note?: string;
+    }
+  ): Promise<CollectionConfirmationRow | null> {
+    const res = await client.query<CollectionConfirmationRow>(
       `INSERT INTO collection_confirmations (
          request_id,
          confirmation_type,
@@ -88,5 +124,21 @@ export const confirmationsRepository = {
       ]
     );
     return res.rows[0] ?? null;
+  },
+
+  async completeSchedule(
+    client: PoolClient,
+    scheduleId: number
+  ): Promise<boolean> {
+    const res = await client.query(
+      `UPDATE pickup_schedules
+       SET schedule_status = 'completed',
+           updated_at = NOW()
+       WHERE schedule_id = $1
+         AND schedule_status = 'scheduled'
+       RETURNING schedule_id`,
+      [scheduleId]
+    );
+    return (res.rowCount ?? 0) > 0;
   },
 };

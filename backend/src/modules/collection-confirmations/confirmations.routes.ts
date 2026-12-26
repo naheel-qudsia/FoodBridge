@@ -14,3 +14,10 @@ collectionConfirmationsRouter.post(
   authorize("business"),
   confirmationsController.confirmHandover
 );
+
+// Only the receiving organization associated with the request can confirm receipt.
+collectionConfirmationsRouter.post(
+  "/requests/:requestId/receipt",
+  authorize("receiving_organization"),
+  confirmationsController.confirmReceipt
+);

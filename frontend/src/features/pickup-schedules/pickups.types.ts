@@ -22,6 +22,15 @@ export interface PickupSchedule {
   createdByUserId: number;
   createdAt: string;
   updatedAt: string;
+  confirmations: {
+    businessHandover: PickupConfirmationSummary | null;
+    recipientReceipt: PickupConfirmationSummary | null;
+  };
+}
+
+export interface PickupConfirmationSummary {
+  confirmedByUserId: number;
+  confirmedAt: string;
 }
 
 export interface ApprovedRequestWithoutSchedule {

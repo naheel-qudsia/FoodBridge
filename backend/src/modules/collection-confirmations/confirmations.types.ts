@@ -7,9 +7,6 @@ export interface ConfirmationRequestContextRow extends QueryResultRow {
   request_id: number;
   listing_id: number;
   request_status: RequestStatus;
-  requested_quantity: string | number;
-  schedule_id: number | null;
-  schedule_status: string | null;
   business_id: number;
   business_user_id: number;
   receiving_organization_id: number;
@@ -34,7 +31,11 @@ export interface CollectionConfirmationItem {
   confirmedAt: string;
 }
 
-export interface ConfirmHandoverResult {
-  confirmation: CollectionConfirmationItem;
+export interface ConfirmCollectionResult {
+  confirmations: {
+    businessHandover: CollectionConfirmationItem | null;
+    recipientReceipt: CollectionConfirmationItem | null;
+  };
   alreadyConfirmed: boolean;
+  completed: boolean;
 }

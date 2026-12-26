@@ -59,6 +59,15 @@ export interface PickupScheduleRow extends QueryResultRow {
   receiving_organization_id: number;
   organization_user_id: number;
   organization_name: string;
+  handover_confirmed_by_user_id: number | null;
+  handover_confirmed_at: string | Date | null;
+  receipt_confirmed_by_user_id: number | null;
+  receipt_confirmed_at: string | Date | null;
+}
+
+export interface PickupConfirmationSummary {
+  confirmedByUserId: number;
+  confirmedAt: string;
 }
 
 export interface PickupScheduleItem {
@@ -81,6 +90,10 @@ export interface PickupScheduleItem {
   createdByUserId: number;
   createdAt: string;
   updatedAt: string;
+  confirmations: {
+    businessHandover: PickupConfirmationSummary | null;
+    recipientReceipt: PickupConfirmationSummary | null;
+  };
 }
 
 export interface ApprovedRequestWithoutSchedule {
