@@ -13,6 +13,8 @@ import {
   quantityTransactionsService,
 } from "../quantity-transactions/transactions.service";
 
+import { listingsRepository } from "../food-listings/listings.repository";
+
 import {
   donationRequestsRepository,
 } from "./requests.repository";
@@ -312,6 +314,8 @@ export const donationRequestsService = {
       );
     }
 
+    await listingsRepository.expireListingsPastDeadline();
+
     const rows =
       await donationRequestsRepository.listByReceivingOrganizationId(
         organization.receiving_organization_id
@@ -419,6 +423,8 @@ export const donationRequestsService = {
         "Business profile not found."
       );
     }
+
+    await listingsRepository.expireListingsPastDeadline();
 
     const rows =
       await donationRequestsRepository.listIncomingByBusinessId(

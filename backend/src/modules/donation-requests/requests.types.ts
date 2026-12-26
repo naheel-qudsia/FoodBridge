@@ -2,6 +2,8 @@
 import type { QueryResultRow } from "pg";
 
 // Possible donation request statuses.
+// "collected" is the persisted Completed outcome and requires both collection
+// confirmations; "not_collected" is a missed-pickup exception with a release.
 export type RequestStatus =
   | "pending"
   | "approved"

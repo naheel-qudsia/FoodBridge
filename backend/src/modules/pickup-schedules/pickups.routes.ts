@@ -15,6 +15,12 @@ pickupsRouter.use(authenticate, authorize("business", "receiving_organization"))
 // GET /api/pickups/mine — All schedules visible to the signed-in participant
 pickupsRouter.get("/mine", pickupsController.listMine);
 
+// GET /api/pickups/not-collected-without-schedule
+pickupsRouter.get(
+  "/not-collected-without-schedule",
+  pickupsController.listUnscheduledNotCollected
+);
+
 // GET /api/pickups/schedulable — Business's approved requests awaiting a schedule
 pickupsRouter.get(
   "/schedulable",

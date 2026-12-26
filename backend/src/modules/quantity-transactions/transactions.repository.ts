@@ -19,6 +19,59 @@ interface ListingQuantityUpdateRow extends QueryResultRow {
 
 // Repository for quantity operations and transaction history.
 export const quantityTransactionsRepository = {
+  async listApprovedRequestsPastDeadlineWithoutSchedule(): Promise<
+    { request_id: number; receiving_organization_id: number }[]
+  > {
+    const result = await query<{
+      request_id: number;
+      receiving_organization_id: number;
+    }>(
+      `SELECT dr.request_id, dr.receiving_organization_id
+       FROM donation_requests dr
+       JOIN food_listings fl
+         ON fl.listing_id = dr.listing_id
+       LEFT JOIN pickup_schedules ps
+         ON ps.request_id = dr.request_id
+       WHERE dr.request_status = 'approved'
+         AND fl.collection_deadline <= NOW()
+         AND ps.schedule_id IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+           FROM collection_confirmations cc
+           WHERE cc.request_id = dr.request_id
+         )
+       ORDER BY fl.collection_deadline ASC, dr.request_id ASC`
+    );
+    return result.rows;
+  },
+
+  async getCollectionConfirmationCount(
+    client: PoolClient,
+    requestId: number
+  ): Promise<number> {
+    const result = await client.query<{ confirmation_count: number }>(
+      `SELECT COUNT(*)::int AS confirmation_count
+       FROM collection_confirmations
+       WHERE request_id = $1`,
+      [requestId]
+    );
+    return result.rows[0]?.confirmation_count ?? 0;
+  },
+
+  async getPickupScheduleStatus(
+    client: PoolClient,
+    requestId: number
+  ): Promise<string | null> {
+    const result = await client.query<{ schedule_status: string }>(
+      `SELECT schedule_status
+       FROM pickup_schedules
+       WHERE request_id = $1
+       LIMIT 1`,
+      [requestId]
+    );
+    return result.rows[0]?.schedule_status ?? null;
+  },
+
   // Lock the request and its listing before a Business quantity operation.
   async lockRequestForBusiness(
     client: PoolClient,
@@ -33,6 +86,7 @@ export const quantityTransactionsRepository = {
          dr.request_status,
 
          fl.business_id,
+         (fl.collection_deadline <= NOW()) AS collection_deadline_passed,
          fl.total_quantity,
          fl.reserved_quantity,
          fl.collected_quantity,
@@ -69,6 +123,7 @@ export const quantityTransactionsRepository = {
          dr.request_status,
 
          fl.business_id,
+         (fl.collection_deadline <= NOW()) AS collection_deadline_passed,
          fl.total_quantity,
          fl.reserved_quantity,
          fl.collected_quantity,
@@ -183,6 +238,10 @@ export const quantityTransactionsRepository = {
 
          listing_status = CASE
            WHEN listing_status IN ('available', 'fully_reserved')
+                AND collection_deadline <= NOW()
+             THEN 'expired'
+
+           WHEN listing_status IN ('available', 'fully_reserved')
              THEN CASE
                WHEN total_quantity
                     - reserved_quantity
@@ -224,16 +283,15 @@ export const quantityTransactionsRepository = {
            collected_quantity + $2::numeric,
 
          listing_status = CASE
+           WHEN collected_quantity + $2::numeric = total_quantity
+             THEN 'completed'
+
            WHEN listing_status IN ('available', 'fully_reserved')
              THEN CASE
-               WHEN collected_quantity + $2::numeric = total_quantity
-                 THEN 'completed'
-
                WHEN total_quantity
                     - reserved_quantity
                     - collected_quantity = $2::numeric
                  THEN 'fully_reserved'
-
                ELSE 'available'
              END
            ELSE listing_status

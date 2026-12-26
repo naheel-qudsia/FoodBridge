@@ -32,6 +32,17 @@ const LISTING_SELECT = `
 `;
 
 export const listingsRepository = {
+  async expireListingsPastDeadline(): Promise<void> {
+    await query(
+      `UPDATE food_listings
+       SET listing_status = 'expired',
+           updated_at = NOW()
+       WHERE listing_status IN ('available', 'fully_reserved')
+         AND collection_deadline <= NOW()
+         AND collected_quantity < total_quantity`
+    );
+  },
+
   async findBusinessIdByUserId(userId: number): Promise<number | null> {
     const res = await query<{ business_id: number }>(
       `SELECT business_id
@@ -46,6 +57,7 @@ export const listingsRepository = {
 
   // Return all listings. Kept for general internal use.
   async listAll(): Promise<ListingRow[]> {
+    await this.expireListingsPastDeadline();
     const res = await query<ListingRow>(
       `${LISTING_SELECT}
        ORDER BY fl.collection_deadline ASC`
@@ -56,6 +68,7 @@ export const listingsRepository = {
 
   // Return only donations eligible for organization browsing.
   async listAvailable(): Promise<ListingRow[]> {
+    await this.expireListingsPastDeadline();
     const res = await query<ListingRow>(
       `${LISTING_SELECT}
        WHERE fl.listing_status = 'available'
@@ -76,6 +89,7 @@ export const listingsRepository = {
   },
 
   async listByBusinessId(businessId: number): Promise<ListingRow[]> {
+    await this.expireListingsPastDeadline();
     const res = await query<ListingRow>(
       `${LISTING_SELECT}
        WHERE fl.business_id = $1
@@ -87,6 +101,7 @@ export const listingsRepository = {
   },
 
   async findById(listingId: number): Promise<ListingRow | null> {
+    await this.expireListingsPastDeadline();
     const res = await query<ListingRow>(
       `${LISTING_SELECT}
        WHERE fl.listing_id = $1

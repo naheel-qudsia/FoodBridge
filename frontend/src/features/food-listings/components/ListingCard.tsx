@@ -9,6 +9,7 @@ import {
   ThermometerSnowflake,
   XCircle,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import Button from "../../../components/common/Button";
 import StatusBadge from "../../../components/common/StatusBadge";
@@ -35,21 +36,40 @@ export default function ListingCard({
   onRequest,
   requestSubmitted = false,
 }: ListingCardProps) {
+  const [deadlineTick, setDeadlineTick] = useState(0);
   const deadline = getDeadlineInfo(listing.collectionDeadline);
+  const deadlineExpired =
+    deadline.isExpired &&
+    (listing.status === "available" || listing.status === "fully_reserved");
+  const displayedStatus = deadlineExpired ? "expired" : listing.status;
 
   const canEdit =
-    listing.status === "available" ||
-    listing.status === "fully_reserved";
+    displayedStatus === "available" ||
+    displayedStatus === "fully_reserved";
 
   const canClose =
-    listing.status === "available" ||
-    listing.status === "fully_reserved";
+    displayedStatus === "available" ||
+    displayedStatus === "fully_reserved";
+  const canRequest = displayedStatus === "available" && Boolean(onRequest);
 
   const hasActions = Boolean(
     (onEdit && canEdit) ||
     (onClose && canClose) ||
-    onRequest
+    canRequest
   );
+
+  useEffect(() => {
+    const deadlineAt = Date.parse(listing.collectionDeadline);
+    if (!Number.isFinite(deadlineAt) || deadlineAt <= Date.now()) return;
+
+    const maximumTimeout = 2_147_483_647;
+    const timeout = window.setTimeout(
+      () => setDeadlineTick(Date.now()),
+      Math.min(deadlineAt - Date.now() + 1, maximumTimeout)
+    );
+
+    return () => window.clearTimeout(timeout);
+  }, [deadlineTick, listing.collectionDeadline]);
 
   return (
     <article className="listing-card">
@@ -65,7 +85,7 @@ export default function ListingCard({
               <span>{listing.category}</span>
             </span>
 
-            <StatusBadge status={listing.status} />
+            <StatusBadge status={displayedStatus} />
           </div>
 
           <h3 className="listing-card-title">
@@ -174,7 +194,7 @@ export default function ListingCard({
 
       {hasActions && (
         <div className="listing-card-actions">
-          {onRequest && (
+          {canRequest && onRequest && (
             <Button
               variant="basil"
               size="sm"

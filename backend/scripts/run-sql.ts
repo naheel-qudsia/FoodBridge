@@ -11,6 +11,7 @@ async function runSqlFile() {
     "schema.sql",
     "seed.sql",
     "migrations/001_two_step_auth.sql",
+    "migrations/002_message_read_cursors.sql",
   ];
 
   if (!fileName || !allowedFiles.includes(fileName)) {

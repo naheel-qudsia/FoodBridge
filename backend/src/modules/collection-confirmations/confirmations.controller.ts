@@ -43,6 +43,23 @@ export const confirmationsController = {
       return next(error);
     }
   },
+
+  async reportNotCollected(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await confirmationsService.reportNotCollected(
+        Number(req.params.requestId),
+        req.user!.id
+      );
+      return sendSuccess(
+        res,
+        result,
+        200,
+        "Donation recorded as not collected; reserved quantity was released."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
 };
 
 function readNote(req: Request): string | undefined {

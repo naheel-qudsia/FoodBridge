@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   Inbox,
+  History,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -16,9 +17,15 @@ import type { NavIconKey, RouteDefinition } from "../../app/routes";
 import { formatEnumLabel } from "../../lib/utils";
 import type { UserAccount } from "../../types/user.types";
 
+export interface SidebarBadge {
+  count: number;
+  description: string;
+}
+
 interface DashboardSidebarProps {
   user: UserAccount;
   items: RouteDefinition[];
+  badges: Partial<Record<NavIconKey, SidebarBadge>>;
   activePath: string;
   isOpen: boolean;
   onClose: () => void;
@@ -40,6 +47,8 @@ function NavIcon({ icon }: { icon?: NavIconKey }) {
       return <CalendarClock size={18} strokeWidth={2} />;
     case "messages":
       return <MessageSquare size={18} strokeWidth={2} />;
+    case "history":
+      return <History size={18} strokeWidth={2} />;
     case "accounts":
       return <Users size={18} strokeWidth={2} />;
     case "profile":
@@ -54,6 +63,7 @@ function NavIcon({ icon }: { icon?: NavIconKey }) {
 export default function DashboardSidebar({
   user,
   items,
+  badges,
   activePath,
   isOpen,
   onClose,
@@ -109,18 +119,28 @@ export default function DashboardSidebar({
         <nav className="dash-nav">
           {items.map((item) => {
             const isActive = activePath === item.path;
+            const label = item.navLabel ?? item.title;
+            const badge = item.icon ? badges[item.icon] : undefined;
             return (
               <button
                 key={item.path}
                 type="button"
                 className={`dash-nav-item ${isActive ? "is-active" : ""}`}
                 aria-current={isActive ? "page" : undefined}
+                aria-label={
+                  badge ? `${label}, ${badge.description}` : undefined
+                }
                 onClick={() => handleNavClick(item.path)}
               >
                 <span className="dash-nav-icon" aria-hidden="true">
                   <NavIcon icon={item.icon} />
                 </span>
-                <span>{item.navLabel ?? item.title}</span>
+                <span className="dash-nav-label">{label}</span>
+                {badge && (
+                  <span className="dash-nav-badge" aria-hidden="true">
+                    {badge.count > 99 ? "99+" : badge.count}
+                  </span>
+                )}
               </button>
             );
           })}

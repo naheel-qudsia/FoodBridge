@@ -7,6 +7,7 @@ export interface ConfirmationRequestContextRow extends QueryResultRow {
   request_id: number;
   listing_id: number;
   request_status: RequestStatus;
+  collection_deadline_passed: boolean;
   business_id: number;
   business_user_id: number;
   receiving_organization_id: number;
@@ -38,4 +39,11 @@ export interface ConfirmCollectionResult {
   };
   alreadyConfirmed: boolean;
   completed: boolean;
+}
+
+export interface ReportNotCollectedResult {
+  requestId: number;
+  requestStatus: "not_collected";
+  scheduleStatus: "missed";
+  releasedQuantity: number;
 }

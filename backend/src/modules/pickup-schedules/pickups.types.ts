@@ -63,11 +63,24 @@ export interface PickupScheduleRow extends QueryResultRow {
   handover_confirmed_at: string | Date | null;
   receipt_confirmed_by_user_id: number | null;
   receipt_confirmed_at: string | Date | null;
+  exception_quantity: string | number | null;
+  exception_reported_by_user_id: number | null;
+  exception_reported_by_name: string | null;
+  exception_notes: string | null;
+  exception_reported_at: string | Date | null;
 }
 
 export interface PickupConfirmationSummary {
   confirmedByUserId: number;
   confirmedAt: string;
+}
+
+export interface PickupExceptionSummary {
+  reportedByUserId: number | null;
+  reportedByName: string;
+  reportedAt: string;
+  releasedQuantity: number;
+  notes: string;
 }
 
 export interface PickupScheduleItem {
@@ -94,6 +107,7 @@ export interface PickupScheduleItem {
     businessHandover: PickupConfirmationSummary | null;
     recipientReceipt: PickupConfirmationSummary | null;
   };
+  collectionException: PickupExceptionSummary | null;
 }
 
 export interface ApprovedRequestWithoutSchedule {
@@ -105,5 +119,33 @@ export interface ApprovedRequestWithoutSchedule {
   collectionDeadline: string;
   defaultPickupAddress: string;
   organizationName: string;
+}
+
+export interface UnscheduledCollectionExceptionRow extends QueryResultRow {
+  request_id: number;
+  listing_id: number;
+  food_name: string;
+  requested_quantity: string | number;
+  unit_symbol: string;
+  collection_deadline: string | Date;
+  business_name: string;
+  organization_name: string;
+  exception_quantity: string | number;
+  exception_reported_by_user_id: number | null;
+  exception_reported_by_name: string | null;
+  exception_notes: string | null;
+  exception_reported_at: string | Date;
+}
+
+export interface UnscheduledCollectionExceptionItem {
+  requestId: number;
+  listingId: number;
+  foodName: string;
+  requestedQuantity: number;
+  unit: string;
+  collectionDeadline: string;
+  businessName: string;
+  organizationName: string;
+  collectionException: PickupExceptionSummary;
 }
 

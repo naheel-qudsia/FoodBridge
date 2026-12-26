@@ -96,6 +96,7 @@ function mapConversationSummary(
 
   return {
     ...mapConversationContext(row, userId),
+    unreadMessageCount: Number(row.unread_message_count),
     lastMessage: hasLastMessage
       ? {
           id: row.last_message_id!,
@@ -231,6 +232,17 @@ export const messagesService = {
 
     const messages =
       await messagesRepository.listMessagesByRequestId(validRequestId);
+    const lastReadMessageId = messages.reduce(
+      (latestId, message) => Math.max(latestId, message.message_id),
+      0
+    );
+    if (lastReadMessageId > 0) {
+      await messagesRepository.markConversationRead(
+        validRequestId,
+        userId,
+        lastReadMessageId
+      );
+    }
 
     return {
       conversation: mapConversationContext(row, userId),

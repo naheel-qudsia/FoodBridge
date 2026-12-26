@@ -102,6 +102,69 @@ function mapQuantityResult(
 }
 
 export const quantityTransactionsService = {
+  async expireApprovedRequestsPastDeadlineWithoutSchedule(): Promise<number> {
+    const candidates =
+      await quantityTransactionsRepository.listApprovedRequestsPastDeadlineWithoutSchedule();
+    let expiredCount = 0;
+
+    for (const candidate of candidates) {
+      try {
+        const expired = await withTransaction(async (client) => {
+          const request =
+            await quantityTransactionsRepository.lockRequestForOrganization(
+              client,
+              candidate.request_id,
+              candidate.receiving_organization_id
+            );
+          if (
+            !request ||
+            request.request_status !== "approved" ||
+            !request.collection_deadline_passed
+          ) {
+            return false;
+          }
+
+          const scheduleStatus =
+            await quantityTransactionsRepository.getPickupScheduleStatus(
+              client,
+              candidate.request_id
+            );
+          const confirmationCount =
+            await quantityTransactionsRepository.getCollectionConfirmationCount(
+              client,
+              candidate.request_id
+            );
+          if (scheduleStatus !== null || confirmationCount > 0) {
+            return false;
+          }
+
+          await quantityTransactionsService.releaseRequestQuantity(
+            {
+              requestId: candidate.request_id,
+              receivingOrganizationId:
+                candidate.receiving_organization_id,
+              performedByUserId: null,
+              targetStatus: "not_collected",
+              notes:
+                "Automatically recorded as not collected because the collection deadline passed before pickup was scheduled.",
+            },
+            client
+          );
+          return true;
+        });
+
+        if (expired) expiredCount += 1;
+      } catch (error) {
+        console.error(
+          `Could not expire approved donation request ${candidate.request_id}:`,
+          error
+        );
+      }
+    }
+
+    return expiredCount;
+  },
+
   // Reserve food quantity and approve the request.
   async reserveRequestQuantity(
     input: ReserveRequestQuantityInput
@@ -252,9 +315,10 @@ export const quantityTransactionsService = {
   // Release a reservation when an approved request
   // becomes cancelled or not_collected.
   async releaseRequestQuantity(
-    input: ReleaseRequestQuantityInput
+    input: ReleaseRequestQuantityInput,
+    transactionClient?: PoolClient
   ): Promise<QuantityOperationResult> {
-    return withTransaction(async (client) => {
+    const release = async (client: PoolClient) => {
       // 1. Lock the request and listing using NGO ownership.
       const request =
         await quantityTransactionsRepository.lockRequestForOrganization(
@@ -275,6 +339,32 @@ export const quantityTransactionsService = {
           409,
           "Only approved requests can have their reservation released."
         );
+      }
+
+      const confirmationCount =
+        await quantityTransactionsRepository.getCollectionConfirmationCount(
+          client,
+          input.requestId
+        );
+      if (confirmationCount > 0) {
+        throw new ApiError(
+          409,
+          "A reservation cannot be released after a handover or receipt confirmation has been recorded."
+        );
+      }
+
+      if (input.targetStatus === "not_collected") {
+        const scheduleStatus =
+          await quantityTransactionsRepository.getPickupScheduleStatus(
+            client,
+            input.requestId
+          );
+        if (scheduleStatus !== null && scheduleStatus !== "scheduled") {
+          throw new ApiError(
+            409,
+            "This pickup can no longer be recorded as not collected."
+          );
+        }
       }
 
       // 2. Find the original reservation.
@@ -392,7 +482,11 @@ export const quantityTransactionsService = {
           collectedQuantity
         )
       );
-    });
+    };
+
+    return transactionClient
+      ? release(transactionClient)
+      : withTransaction(release);
   },
 
   // Move reserved food into collected quantity.
@@ -421,6 +515,18 @@ export const quantityTransactionsService = {
         throw new ApiError(
           409,
           "Only approved requests can be collected."
+        );
+      }
+
+      const confirmationCount =
+        await quantityTransactionsRepository.getCollectionConfirmationCount(
+          client,
+          input.requestId
+        );
+      if (confirmationCount !== 2) {
+        throw new ApiError(
+          409,
+          "A donation can only be collected after both Business handover and recipient receipt confirmations."
         );
       }
 
