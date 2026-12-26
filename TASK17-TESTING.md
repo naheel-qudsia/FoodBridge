@@ -1,0 +1,16 @@
+# Task 17 — Admin Food Listings Monitoring API
+
+GET /api/admin/listings (JWT bearer, active administrator only). Read-only; no frontend change.
+
+Query options: status (available, fully_reserved, completed, closed, expired), businessId, categoryId, search (literal case-insensitive substring of food/business name, max 120 characters), cursor (last listing ID from previous page), limit (1–100, default 25). IDs positive PostgreSQL integer range. Unknown/repeated/structured parameters rejected. Combine filters with AND. Keep filters unchanged when following nextCursor. Newest listing ID first; cursor is not a snapshot across requests. Empty results return 200 with items [] and nextCursor null. No total count is returned, to avoid an extra full count query. Quantities are decimal strings, including arithmetic remaining quantity (not a guarantee of eligibility for donation). Stored listing status is returned as-is; no automatic expiry or mutation. Includes all listing statuses and donor account statuses unless filters are supplied. Explicit projection excludes credentials, contact and pickup details.
+
+Example: GET http://localhost:4000/api/admin/listings?status=available&limit=25&search=bread
+
+## Schema compatibility
+The new monitoring repository targets the shared GitHub schema inspected on branch KAN-175-story-3-landing-page-browse-available-donations at commit d7048502f4a379343ec3610ae8757f5b496a4787 (schema blob e2dbbb2c002e1c2c0e55d569998a600c78b208c0). It uses food_listings.listing_id, listing_status, businesses.business_id, businesses.business_name, users.user_id, food_categories.category_id/category_name and measurement_units.unit_id/unit_symbol. The Task 16 standalone archive has legacy authentication/account/listing SQL using different columns and does not include a schema. This archive is NOT a drop-in replacement for the shared repository. Reconcile authentication and other existing SQL against the team's schema before running end-to-end. When integrating into the team branch, use its existing current-account authentication and administrator role checks rather than overwriting teammate auth code. Preserve the existing two-step authentication and refresh token flow. No schema changes were introduced.
+
+## Local tests
+From project root after installing TypeScript: node tests/admin-listing-monitoring.cjs. All 12 root CJS scripts passed using globally available TypeScript during preparation. These test simulated dependencies and inspect SQL/route wiring, not actual HTTP or PostgreSQL execution.
+
+## Required integration acceptance
+On a disposable database loaded with the team's schema, seed listings of all five statuses for at least two donors, including a deactivated donor. Verify GET as active admin, missing/invalid JWT (401), active business/NGO (403), deactivated admin (403), invalid query (400), combined filters, literal wildcard input, decimal quantities, cursor traversal and empty result (200), no secret fields or mutation, database outage (generic server error). Validate timestamp/time-zone handling with deployed DB settings. Run backend npm install, npm run build, npm test after reconciliation. No live database/HTTP/build verification performed here. Existing DELETE listing route is outside this task and unchanged. No GitHub push performed.

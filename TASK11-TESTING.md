@@ -1,0 +1,5 @@
+# Task 11 — Account reactivation
+PATCH /api/admin/accounts/:id/reactivate, active administrator Bearer token, optional JSON {"reason":"Verification completed"} (max 500 trimmed characters). No reason clears status_reason. This field is not an audit log.
+Expected: 200 for deactivated non-admin; 400 invalid ID or reason; 401 missing/invalid token; 403 unauthorized or inactive admin; 404 missing/protected target; 409 active/pending target. Repeat request returns 409. Conditional UPDATE enforces state at write time. Existing generic status endpoint remains compatible and now checks current admin permissions too.
+UI: filter Deactivated, click Reactivate, confirm, verify account disappears from filtered results and appears as Active. Pending approval continues to use Activate. Test error and double-click behavior.
+Run `node tests/account-reactivation.cjs` with TypeScript installed (or NODE_PATH pointing to global modules). Run existing tests too. Mock queries are not live SQL or HTTP integration. Start backend with valid DATABASE_URL, test in Postman, and run frontend/backend builds locally. Existing tokens and broader auth revocation behavior are unchanged.

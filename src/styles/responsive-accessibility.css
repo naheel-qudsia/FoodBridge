@@ -1,0 +1,71 @@
+/* Task 02: shared responsive and accessibility overrides, loaded last. */
+body { min-width: 0; overflow-wrap: anywhere; }
+:focus-visible, .field-control:focus-visible {
+  outline: 3px solid #245c45;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.cta-panel :focus-visible, .side-link.is-active:focus-visible {
+  outline-color: #f4a261;
+  box-shadow: 0 0 0 3px #245c45;
+}
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 16px; background: #fff; color: #245c45; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+#main-content { scroll-margin-top: 150px; }
+.btn, .side-link, .page-btn, .auth-tab, .brand, .mobile-nav-toggle, .text-link { min-height: 44px; }
+.btn, .pill, .side-link, .auth-tab { white-space: normal; }
+.btn { max-width: 100%; }
+.btn svg, .brand-mark { flex-shrink: 0; }
+.field-control { min-width: 0; max-width: 100%; min-height: 44px; border-color: #77877b; font-size: 1rem; }
+.field-control[aria-invalid="true"] { border-color: var(--color-tomato-ink); }
+.text-link { text-decoration-color: currentColor; }
+.prototype-bar-inner, .prototype-bar-group { flex-wrap: wrap; }
+.dashboard-main, .sidebar, .panel, .auth-form-column, .auth-card, .auth-status-card, .field, .chat-panel, .chat-thread-list, .listing-card, .detail-grid > *, .hero-grid > *, .how-layout > *, .toolbar > *, .stat-card { min-width: 0; }
+.table-wrap { max-width: 100%; }
+.data-table { min-width: 640px; }
+.pagination-controls { flex-wrap: wrap; }
+.page-btn { min-width: 44px; height: auto; }
+.auth-topbar { flex-wrap: wrap; }
+.auth-card { margin-inline: auto; }
+.auth-aside { order: 0; }
+.chat-bubble-meta, .chat-thread-btn > div { flex-wrap: wrap; }
+.chat-compose .field-control { flex: 1 1 0; }
+.modal-dialog { position: fixed; inset: 0; margin: auto; width: min(540px, calc(100% - 32px)); max-height: calc(100dvh - 32px); color: var(--color-basil); }
+.modal-dialog:not([open]) { display: none; }
+.modal-dialog--wide { width: min(700px, calc(100% - 32px)); }
+.modal-dialog::backdrop { background: rgba(13,38,30,.56); }
+.modal-header { flex-wrap: wrap; }
+body:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 1050px) {
+  .site-header { position: static; }
+  #main-content, #how-it-works, #for-businesses, #for-organizations { scroll-margin-top: 12px; }
+  .site-nav a { min-height: 44px; }
+  .dashboard-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--color-sage-mist); }
+  .side-nav { flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .side-link { width: auto; flex: 1 1 170px; }
+  .sidebar-bottom { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .hero-headline { font-size: clamp(2rem, 9vw, 2.75rem); }
+  .hero-actions, .cta-actions, .header-actions, .dash-header-actions { width: 100%; }
+  .hero-actions .btn, .cta-actions .btn, .header-actions .btn, .dash-header-actions .btn { flex: 1 1 140px; }
+  .auth-form-column, .dashboard-main { padding: 1rem; }
+  .auth-card, .auth-status-card, .panel, .modal-dialog { padding: 1rem; }
+  .auth-aside { padding: 1.25rem; }
+  .toolbar-search, .toolbar-filter { flex: 1 1 100%; }
+  .side-link { flex-basis: 120px; }
+  .chat-bubble { max-width: 95%; }
+  .chat-compose { flex-wrap: wrap; }
+  .chat-compose .field-control { flex-basis: 100%; }
+  .chat-compose .btn { width: 100%; }
+  .listing-card-media { height: auto; min-height: 88px; padding-block: 12px; flex-wrap: wrap; gap: 8px; }
+  .modal-footer .btn { flex: 1 1 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media (forced-colors: active) {
+  :focus-visible, .field-control:focus-visible { outline: 3px solid Highlight; }
+  .btn, .side-link, .role-option { border: 1px solid ButtonText; }
+}

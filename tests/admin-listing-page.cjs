@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const Module = require('node:module');
+const path='src/features/admin/listing-monitoring.ts';
+const m=new Module(path);m._compile(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,path);
+const {defaultFilters,listingQuery,pageFromRows}=m.exports;
+const f=defaultFilters();assert.equal(listingQuery(f,null),'limit=25');
+assert.equal(new URLSearchParams(listingQuery({...f,search:'Bread & butter',businessId:'7',status:'closed'},42)).get('search'),'Bread & butter');
+for(const businessId of ['-1','1.5','2147483648','1 OR 1=1'])assert.throws(()=>listingQuery({...f,businessId},null));
+assert.throws(()=>listingQuery({...f,limit:101},null));assert.throws(()=>listingQuery({...f,status:'bad'},null));assert.throws(()=>listingQuery(f,0));
+const rows=[1,2,3].map(id=>({id,foodName:'Bread',businessName:'Bakery',businessId:7,categoryId:2,status:'available'}));
+const p=pageFromRows(rows,{...f,limit:2},null);assert.deepEqual(p.items.map(r=>r.id),[3,2]);assert.equal(p.pagination.nextCursor,2);assert.equal(p.pagination.hasMore,true);assert.deepEqual(pageFromRows(rows,{...f,limit:2},2).items.map(r=>r.id),[1]);assert.equal(pageFromRows(rows,{...f,search:'missing'},null).items.length,0);
+console.log('Admin listing page filter and pagination tests passed');

@@ -1,0 +1,50 @@
+/* Brand refresh: shared surfaces, restrained motion and CSS 3D depth. */
+body { color: var(--brand-charcoal); background: var(--brand-cream); }
+.fb-landing { color: var(--brand-charcoal); }
+.fb-hero { background: radial-gradient(ellipse at 83% 38%, #dce8d5 0%, transparent 46%), var(--brand-cream); }
+.fb-hero h1 { color: var(--brand-charcoal); }
+.fb-hero h1 em { color: var(--brand-forest); }
+.fb-hero .fb-eyebrow { color: var(--brand-forest); }
+.fb-hero .fb-dot { background: var(--brand-harvest); box-shadow: 0 0 0 4px #f4a26133; }
+.fb-hero .btn--basil { background: var(--brand-harvest); color: var(--brand-charcoal); border-color: transparent; box-shadow: 0 6px 0 #bd713c, 0 14px 26px #202b2418; }
+.fb-hero .btn--basil:hover:not(:disabled) { background: #f8b780; }
+.fb-hero .btn--basil:active { transform: translateY(3px); box-shadow: 0 3px 0 #bd713c; }
+.fb-principles { background: var(--brand-forest); }
+.fb-principles-inner span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: 10px; border-radius: 50%; background: var(--brand-harvest); vertical-align: 2px; }
+.fb-partners, .landing-page .site-footer { background: var(--brand-sage); }
+.fb-steps li { border-color: var(--brand-sage); box-shadow: 0 8px 24px #245c4509; }
+.fb-step-top svg { box-sizing: content-box; padding: 12px; background: var(--brand-sage); border-radius: 14px; }
+.fb-step-top span { color: var(--brand-forest); font-size: 1.25rem; }
+.fb-final-panel { background: radial-gradient(circle at 95% 0%, #387a58 0%, transparent 55%), var(--brand-forest); }
+.fb-final-panel .btn--pear, .btn--pear { color: var(--brand-charcoal); }
+.landing-page .site-nav a[aria-current="location"] { background: var(--brand-harvest); color: var(--brand-charcoal); box-shadow: 0 0 0 1px var(--brand-forest); }
+/* Pointer-responsive 3D photo, with independently elevated foreground layers. */
+.fb-scene { perspective: 1100px; isolation: isolate; }
+.fb-scene-halo { position: absolute; inset: 7% -3% 2% 4%; background: var(--brand-sage); border-radius: 48% 52% 35% 65%; transform: rotate(-7deg); z-index: -1; }
+.fb-scene-stage { position: relative; transform-style: preserve-3d; transform: rotateX(var(--scene-rx, 0deg)) rotateY(var(--scene-ry, 0deg)); transition: transform .22s ease-out; }
+.fb-scene .fb-hero-photo { border: 5px solid var(--brand-white); box-shadow: 0 22px 48px #202b2429, 0 5px 0 #245c4533; }
+.fb-scene .fb-photo-note { transform: translateZ(42px); border-color: var(--brand-sage); box-shadow: 0 12px 32px #202b2426; }
+.fb-note-icon { background: var(--brand-sage); color: var(--brand-forest); }
+.fb-scene-token { position: absolute; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 21px; pointer-events: none; border: 2px solid #ffffff80; }
+.fb-scene-token--leaf { top: 8%; right: -8px; background: linear-gradient(145deg, #f9bf88, var(--brand-harvest)); color: var(--brand-charcoal); box-shadow: 0 7px 0 #bc773e, 0 15px 25px #202b2433; transform: translateZ(60px) rotate(9deg); }
+.fb-scene-token--box { bottom: 23%; left: -12px; background: linear-gradient(145deg, #fff, var(--brand-sage)); color: var(--brand-forest); box-shadow: 0 6px 0 #a4c2a0, 0 14px 25px #202b2426; transform: translateZ(48px) rotate(-8deg); }
+/* One-time entrances: no endless animation or hidden content before JS. */
+@keyframes fb-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fb-scene-enter { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fb-hero-copy > * { animation: fb-enter .65s ease-out both; }
+  .fb-hero-copy h1 { animation-delay: .08s; }
+  .fb-hero-copy > p { animation-delay: .16s; }
+  .fb-hero-copy .fb-actions { animation-delay: .24s; }
+  .fb-hero-copy .fb-trust { animation-delay: .3s; }
+  .fb-scene { animation: fb-scene-enter .8s ease-out both; }
+  .fb-steps li, .fb-landing .btn, .donation-card, .listing-card { transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease, border-color .22s ease; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fb-steps li:hover { transform: translateY(-5px); box-shadow: 0 16px 32px #245c451a; }
+  .fb-landing .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .donation-card:hover, .listing-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #245c4518; }
+}
+@media (max-width: 960px) { .fb-scene-token--box { display: none; } .fb-scene-token--leaf { right: 8px; } .fb-scene-halo { inset: 4% 0; } }
+@media (max-width: 640px) { .fb-scene-token { display: none; } .fb-scene .fb-photo-note { transform: none; box-shadow: none; } .fb-scene-stage { transform: none; } .fb-hero .btn--basil { margin-bottom: 5px; } }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) { .fb-scene-stage, .fb-scene-token, .fb-scene .fb-photo-note { transform: none; transition: none; } .fb-scene-halo { display: none; } .fb-hero-copy > *, .fb-scene { animation: none; } }

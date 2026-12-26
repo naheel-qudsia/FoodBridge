@@ -1,0 +1,24 @@
+// Run after npm install: node tests/browse-donations.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const Module = require('node:module');
+const code = ts.transpileModule(fs.readFileSync('src/features/food-listings/browse.utils.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+const mod = new Module('browse.utils'); mod._compile(code,'browse.utils.cjs');
+const {canRequest,remainingQuantity,filterDonations} = mod.exports;
+const now=Date.parse('2026-12-24T12:00:00Z');
+const item={id:1,foodName:'Bread',businessName:'Bakery A',pickupAddress:'Sidon',description:'Fresh bread',category:'Bakery',status:'available',totalQuantity:20,reservedQuantity:3,collectedQuantity:2,collectionDeadline:'2026-12-24T13:00:00Z',expiryDate:'2026-12-25',createdAt:'2026-12-24T10:00:00Z'};
+assert.equal(remainingQuantity(item),15);
+assert.equal(canRequest(item,now),true);
+for(const change of [{status:'closed'},{collectionDeadline:'2026-12-24T12:00:00Z'},{expiryDate:'2026-12-20'},{expiryDate:'invalid'},{reservedQuantity:18}]) assert.equal(canRequest({...item,...change},now),false);
+const other={...item,id:2,foodName:'Apples',category:'Produce',collectionDeadline:'2026-12-24T17:00:00Z',createdAt:'2026-12-24T11:00:00Z'};
+const closed={...item,id:3,status:'closed'};
+const list=[other,closed,item];
+assert.deepEqual(filterDonations(list,'','all','available','deadline',now).map(x=>x.id),[1,2]);
+assert.deepEqual(filterDonations(list,'','all','urgent','deadline',now).map(x=>x.id),[1]);
+assert.deepEqual(filterDonations(list,' SIDON ','Bakery','all','deadline',now).map(x=>x.id),[1,3]);
+assert.deepEqual(filterDonations(list,'','all','available','newest',now).map(x=>x.id),[2,1]);
+assert.deepEqual(filterDonations(list,'','all','available','name',now).map(x=>x.id),[2,1]);
+assert.equal(filterDonations(list,'no matches','all','all','name',now).length,0);
+assert.deepEqual(list.map(x=>x.id),[2,3,1]);
+console.log('13 browse assertions passed');

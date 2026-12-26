@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+const Module=require('node:module');
+function load(file,deps={}){const m=new Module(file);const original=m.require.bind(m);m.require=name=>Object.hasOwn(deps,name)?deps[name]:original(name);m._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,file);return m.exports;}
+const base='src/features/food-listings/';const browse=load(base+'browse.utils.ts');const presentation=load(base+'listing-presentation.ts',{'./browse.utils':browse});const {applyListingFilters,defaultFilters,activeFilters}=load(base+'listing-filters.ts',{'./browse.utils':browse,'./listing-presentation':presentation});
+const now=Date.parse('2026-12-24T12:00:00Z');
+const bread={id:1,foodName:'Fresh bread',businessName:'Bakery A',pickupAddress:'Sidon',description:'Whole wheat',category:'Bakery',status:'available',totalQuantity:20,reservedQuantity:3,collectedQuantity:2,collectionDeadline:'2026-12-24T13:00:00Z',expiryDate:'2026-12-25',createdAt:'2026-12-24T10:00:00Z'};
+const items=[bread,{...bread,id:2,foodName:'Apples',category:'Produce',pickupAddress:'Beirut',collectionDeadline:'2026-12-24T17:00:00Z',createdAt:'2026-12-24T11:00:00Z'},{...bread,id:3,status:'closed'},{...bread,id:4,expiryDate:'2026-12-20'},{...bread,id:5,reservedQuantity:18},{...bread,id:6,expiryDate:'invalid'}];
+const ids=(f,owner=false)=>applyListingFilters(items,{...defaultFilters(owner),...f},now).map(x=>x.id);
+assert.deepEqual(ids({}),[1,2]);
+assert.deepEqual(ids({search:'  FRESH SIDON '}),[1]);
+assert.deepEqual(ids({search:'apples wheat'}),[2]);
+assert.deepEqual(ids({pickup:'BEIRUT'}),[2]);
+assert.deepEqual(ids({category:'Bakery',pickup:'Beirut'}),[]);
+assert.deepEqual(ids({status:'urgent'}),[1]);
+assert.deepEqual(ids({status:'expired'}),[4]);
+assert.deepEqual(ids({status:'fully_reserved'}),[5]);
+assert.deepEqual(ids({status:'unavailable'}),[6]);
+assert.deepEqual(ids({status:'closed'}),[3]);
+assert.deepEqual(ids({sort:'newest'}),[2,1]);
+assert.equal(ids({},true).length,6);
+assert.deepEqual(activeFilters(defaultFilters(false),false),[]);
+assert.deepEqual(activeFilters({...defaultFilters(true),search:' bread ',pickup:'Sidon'},true),['search','pickup']);
+assert.deepEqual(items.map(x=>x.id),[1,2,3,4,5,6]);
+console.log('15 listing filter assertions passed');

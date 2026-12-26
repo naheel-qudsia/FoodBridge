@@ -1,0 +1,6 @@
+{
+  "name": "FoodBridge",
+  "description": "Connects food businesses with local organizations to rescue end-of-day surplus food before pickup deadlines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

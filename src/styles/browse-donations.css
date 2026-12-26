@@ -1,0 +1,55 @@
+.browse-donations { display:grid; gap:24px; min-width:0; }
+.donation-hero { background:linear-gradient(90deg,#245c45 15%,rgba(20,53,42,.95) 42%,rgba(20,53,42,.55)),url('/images/dashboard-banner.jpg') center/cover; color:#fff; padding:clamp(24px,4vw,48px); border-radius:24px; }
+.donation-hero h2 { color:#fff; font-size:clamp(2rem,4vw,3.5rem); line-height:1.05; margin:12px 0; }
+.donation-hero p { max-width:46ch; color:#faf7f0; margin:0 0 22px; }
+.donation-eyebrow { color:#f4a261; font-size:.75rem; font-weight:700; letter-spacing:.08em; }
+.donation-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.donation-stats > div { display:grid; grid-template-columns: auto 1fr; align-items:center; gap:8px 14px; background:white; padding:18px; border:1px solid var(--color-sage-mist); border-radius:16px; }
+.donation-stats svg { color:#245c45; grid-row:span 2; }
+.donation-stats strong { font-size:1.8rem; line-height:1; color:var(--color-basil); }
+.donation-stats span { color:var(--color-basil-muted); font-size:.875rem; }
+.donation-filters { display:grid; gap:14px; border:1px solid var(--color-sage-mist); background:white; padding:20px; border-radius:16px; }
+.donation-filter-heading,.donation-results { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.donation-filter-heading h3 { display:flex; align-items:center; gap:9px; }
+.donation-filter-grid { display:grid; grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)); gap:14px; }
+.donation-search { position:relative; }
+.donation-search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--color-basil-muted); }
+.donation-search input { padding-left:38px; width:100%; }
+.donation-results span { color:var(--color-basil-muted); }
+.donation-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px; }
+.donation-card { min-width:0; display:flex; flex-direction:column; border:1px solid var(--color-sage-mist); border-radius:20px; overflow:hidden; background:white; }
+.donation-card-art { position:relative; min-height:164px; display:grid; place-items:center; background:#edf3e9; color:#31543d; padding:44px 16px 32px; }
+.donation-card-art[data-category="Bakery"] { background:#f5e8d5; color:#765126; }
+.donation-card-art[data-category="Dairy"] { background:#e5edf4; color:#33546a; }
+.donation-card-art[data-category="Prepared meals"] { background:#f7e6dc; color:#864323; }
+.donation-card-art[data-category="Packaged goods"] { background:#eee8f5; color:#54436d; }
+.donation-card-art > span { position:absolute; bottom:12px; left:16px; font-size:.8rem; font-weight:700; }
+.donation-card-badges { position:absolute; top:12px; right:12px; left:12px; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.donation-card-content { display:flex; flex-direction:column; gap:12px; padding:18px; flex:1; overflow-wrap:anywhere; }
+.donation-card-content h3 { font-size:1.25rem; line-height:1.2; }
+.donation-meta { display:flex; align-items:flex-start; gap:8px; color:var(--color-basil-muted); font-size:.875rem; }
+.donation-meta svg { flex:none; margin-top:2px; }
+.donation-description { color:var(--color-basil-muted); font-size:.9rem; }
+.donation-quantity { background:#edf3e9; border-radius:10px; color:var(--color-basil); padding:12px; margin-top:auto; }
+.donation-quantity strong { font-size:1.4rem; }
+.browse-donations .btn,.browse-donations .field-control { min-height:44px; }
+.browse-donations .pagination-controls { flex-wrap:wrap; align-items:center; }
+@media(max-width:1150px){.donation-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.donation-stats,.donation-filter-grid {grid-template-columns:minmax(0,1fr);} .browse-donations {gap:16px;} .donation-hero {background:linear-gradient(110deg,#245c45, #306b52);} .donation-filters{padding:14px;} }
+.browse-donations .pill--unavailable { background:#edf3e9; color:#43574a; border:1px solid #dce8d5; }
+.listing-filter-panel { margin-bottom: 16px; min-width:0; }
+.listing-filter-panel .donation-filter-grid {grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr));}
+.listing-filter-panel .field {min-width:0;}
+.listing-filter-panel .field-control {width:100%;min-height:44px;}
+.filter-actions,.filter-chips {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.filter-chip {display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid #9eae9b;background:#edf3e9;color:#245c45;border-radius:24px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere;cursor:pointer;text-align:left;}
+.filter-chip svg {flex:none;}
+.filter-chip:focus-visible {outline:3px solid #42664c;outline-offset:3px;}
+.listing-results-region {display:grid;gap:16px;min-width:0;}
+.listing-load-state {display:grid;gap:12px;color:#43574a;}
+.listing-skeleton {display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid #dce8d5;background:white;}
+.listing-skeleton > div,.listing-skeleton > span {display:block;background:#e1e8df;border-radius:8px;}
+.listing-skeleton > div {height:144px;}
+.listing-skeleton > span {height:16px;width:85%;}
+.listing-skeleton > span:last-child {height:44px;width:100%;}
+@media(max-width:640px){.filter-actions{width:100%;}.filter-actions .btn{flex:1;}.listing-filter-panel .donation-filter-grid{grid-template-columns:minmax(0,1fr);}}

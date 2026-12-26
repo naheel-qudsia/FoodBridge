@@ -1,0 +1,65 @@
+/* Task 03: public-facing identity; dashboard and auth layouts stay intact. */
+.fb-brand-mark { display:block; flex:none; width:38px; height:38px; }
+.landing-page { background:#faf7f0; }
+.landing-page .site-header { background:#faf7f0; backdrop-filter:none; }
+.landing-page .site-header-inner { max-width:1380px; min-height:76px; }
+.landing-page .site-nav { gap:20px; }
+.fb-landing .container, .landing-page .site-footer .container { max-width:1380px; }
+.fb-landing { color:#245c45; }
+.fb-hero { padding:clamp(36px,6vw,88px) 0; }
+.fb-hero-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px,5vw,76px); align-items:center; }
+.fb-eyebrow { display:inline-flex; align-items:center; gap:9px; font-size:.77rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:#43574a; }
+.fb-dot { width:10px;height:10px;border-radius:50%;background:#245c45; flex:none; }
+.fb-hero h1 { font-size:clamp(2.65rem,5.6vw,5.5rem); line-height:.99; letter-spacing:-.065em; margin:22px 0; max-width:11ch; }
+.fb-hero h1 em { font-style:normal; color:#245c45; }
+.fb-hero-copy > p { font-size:clamp(1rem,1.4vw,1.22rem); line-height:1.65; max-width:49ch; color:#43574a; }
+.fb-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; align-items:center; }
+.fb-landing .btn { border-radius:999px; min-height:50px; padding:12px 20px; }
+.fb-trust { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:22px; font-size:.86rem; color:#43574a; }
+.fb-hero-visual { position:relative; min-width:0; }
+.fb-hero-photo { display:block; width:100%; aspect-ratio: 1 / 1.04; object-fit:cover; border-radius: 32px 32px 130px 32px; }
+.fb-photo-note { position:absolute; left: -18px; bottom:22px; background:#fff; padding:16px; display:flex; gap:12px; align-items:center; border:1px solid #dce8d5; border-radius:18px; box-shadow:0 12px 36px #245c4520; max-width:calc(100% - 20px); }
+.fb-note-icon { background:#dce8d5; border-radius:12px; display:grid; place-items:center; width:46px;height:46px; flex:none; }
+.fb-photo-note small { display:block; color:#43574a; margin-top:3px; }
+.fb-principles { background:#245c45; color:#faf7f0; }
+.fb-principles-inner { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; padding-block:22px; gap:12px; font-weight:600; }
+.fb-principles-inner span+span { border-left:1px solid #a4c2a0; }
+.fb-section { padding:clamp(48px,7vw,100px) 0; }
+.fb-section-heading { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px; align-items:end; margin-bottom:34px; }
+.fb-section h2 { font-size:clamp(2rem,4vw,3.8rem); letter-spacing:-.05em; line-height:1.04; margin-top:12px; }
+.fb-section-heading p, .fb-steps p, .fb-partner p { color:#43574a; line-height:1.6; }
+.fb-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; margin:0;padding:0; gap:14px; }
+.fb-steps li { background:#fff; border:1px solid #dce8d5; border-radius:20px; padding:24px; }
+.fb-step-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:34px; color:#245c45; }
+.fb-step-top span { font-weight:700; }
+.fb-steps h3 { font-size:1.23rem; margin-bottom:8px; }
+.fb-partners { background:#edf3e9; }
+.fb-partner-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.fb-partner { display:flex; flex-direction:column; border:1px solid #dce8d5; border-radius:24px; overflow:hidden; background:white; }
+.fb-partner img { display:block;width:100%; aspect-ratio:16/10;object-fit:cover; }
+.fb-partner-body { padding:clamp(20px,3vw,36px); display:flex; flex-direction:column; align-items:flex-start; flex:1; gap:14px; }
+.fb-partner h3 { font-size:clamp(1.5rem,2.5vw,2.3rem); letter-spacing:-.04em; line-height:1.08; }
+.fb-partner p { margin-bottom:12px; }
+.fb-partner .btn { margin-top:auto; }
+.fb-final-panel { background:#245c45; color:#faf7f0; border-radius:32px; padding:clamp(28px,6vw,76px); display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px; align-items:center; }
+.fb-final-panel h2 { color:#faf7f0; max-width:16ch; }
+.fb-final-panel p { color:#dce8d5; margin-top:16px; }
+.fb-final-panel .fb-eyebrow { color:#f4a261; }
+.fb-final-panel :focus-visible { outline-color:#f4a261; box-shadow:0 0 0 3px #245c45; }
+.landing-page .site-footer { background:#edf3e9; }
+@media(max-width:960px){ .fb-hero-grid,.fb-section-heading,.fb-final-panel { grid-template-columns:1fr; } .fb-hero h1 { max-width:15ch; } .fb-hero-photo { aspect-ratio:16/11; border-bottom-right-radius:80px; } .fb-photo-note { left:12px; } .fb-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px){ .fb-hero h1 { font-size:clamp(2.4rem,10vw,3.7rem); } .fb-actions .btn { flex:1 1 100%; } .fb-partner-grid,.fb-steps,.fb-principles-inner { grid-template-columns:1fr; } .fb-principles-inner span+span { border-left:0;border-top:1px solid #a4c2a0;padding-top:12px; } .fb-hero-photo { aspect-ratio:4/3; border-radius:22px 22px 56px 22px; } .fb-photo-note { position:static; max-width:100%; margin-top:12px; box-shadow:none; } .fb-step-top { margin-bottom:18px; } .fb-partner .btn { width:100%; } }
+
+/* Task 03 follow-up: active partner navigation, without dimming text or controls. */
+.landing-page .site-nav { gap:8px; }
+.landing-page .site-nav a { display:flex; align-items:center; border-radius:999px; padding:8px 12px; transition:background-color .3s ease, color .3s ease, box-shadow .3s ease; }
+.landing-page .site-nav a[aria-current="location"] { background:#f4a261; color:#245c45; font-weight:700; box-shadow:0 0 0 1px #245c45, 0 0 18px #f4a26166; text-decoration:none; }
+.fb-partner { transition:border-color .35s ease, box-shadow .35s ease, background-color .35s ease; }
+.fb-partner img { transition:filter .4s ease, opacity .4s ease; }
+.landing-page:has(.site-nav a[href="#for-businesses"][aria-current="location"]) #for-businesses,
+.landing-page:has(.site-nav a[href="#for-organizations"][aria-current="location"]) #for-organizations { border-color:#245c45; background:#f0f5eb; box-shadow:0 0 0 2px #245c45, 0 0 28px #f4a26180; }
+.landing-page:has(.site-nav a[href="#for-businesses"][aria-current="location"]) #for-organizations img,
+.landing-page:has(.site-nav a[href="#for-organizations"][aria-current="location"]) #for-businesses img { filter:grayscale(.7) brightness(.8); opacity:.72; }
+@media(max-width:1050px) { .landing-page .site-nav a { padding:10px 14px; } }
+@media(prefers-reduced-motion:reduce) { .landing-page .site-nav a,.fb-partner,.fb-partner img { transition:none; } }
+@media(forced-colors:active) { .landing-page .site-nav a[aria-current="location"] { outline:2px solid Highlight; } .landing-page:has(.site-nav a[href="#for-businesses"][aria-current="location"]) #for-businesses,.landing-page:has(.site-nav a[href="#for-organizations"][aria-current="location"]) #for-organizations { outline:2px solid Highlight; } }
