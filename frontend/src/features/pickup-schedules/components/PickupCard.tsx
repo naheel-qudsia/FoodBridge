@@ -109,10 +109,12 @@ export default function PickupCard({
       </div>
 
       <CollectionConfirmationPanel
+        key={schedule.collectionDeadline}
         requestId={schedule.requestId}
         isBusiness={isBusiness}
         requestStatus={schedule.requestStatus}
         scheduleStatus={schedule.scheduleStatus}
+        collectionDeadline={schedule.collectionDeadline}
         businessHandover={schedule.confirmations.businessHandover}
         recipientReceipt={schedule.confirmations.recipientReceipt}
         onConfirmed={(result) => onConfirmed?.(schedule.id, result)}

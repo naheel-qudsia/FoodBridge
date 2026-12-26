@@ -6,6 +6,24 @@ import type {
 } from "./confirmations.types";
 
 export const confirmationsRepository = {
+  async expireListingPastDeadline(
+    client: PoolClient,
+    listingId: number
+  ): Promise<boolean> {
+    const res = await client.query(
+      `UPDATE food_listings
+       SET listing_status = 'expired',
+           updated_at = NOW()
+       WHERE listing_id = $1
+         AND listing_status IN ('available', 'fully_reserved')
+         AND collection_deadline <= NOW()
+         AND collected_quantity < total_quantity
+       RETURNING listing_id`,
+      [listingId]
+    );
+    return (res.rowCount ?? 0) > 0;
+  },
+
   async lockRequestContext(
     client: PoolClient,
     requestId: number
@@ -15,6 +33,7 @@ export const confirmationsRepository = {
          dr.request_id,
          dr.listing_id,
          dr.request_status,
+         (fl.collection_deadline <= NOW()) AS collection_deadline_passed,
          b.business_id,
          b.user_id AS business_user_id,
          ro.receiving_organization_id,
@@ -46,28 +65,6 @@ export const confirmationsRepository = {
        WHERE request_id = $1
        FOR UPDATE`,
       [requestId]
-    );
-    return res.rows[0] ?? null;
-  },
-
-  async findByRequestAndType(
-    client: PoolClient,
-    requestId: number,
-    confirmationType: ConfirmationType
-  ): Promise<CollectionConfirmationRow | null> {
-    const res = await client.query<CollectionConfirmationRow>(
-      `SELECT
-         confirmation_id,
-         request_id,
-         confirmation_type,
-         confirmed_by_user_id,
-         note,
-         confirmed_at
-       FROM collection_confirmations
-       WHERE request_id = $1
-         AND confirmation_type = $2
-       LIMIT 1`,
-      [requestId, confirmationType]
     );
     return res.rows[0] ?? null;
   },

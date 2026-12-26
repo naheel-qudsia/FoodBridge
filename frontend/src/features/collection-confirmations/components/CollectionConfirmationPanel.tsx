@@ -1,5 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../../components/common/Button";
 import type { PickupConfirmationSummary } from "../../pickup-schedules/pickups.types";
 import { confirmCollectionApi } from "../confirmations.api";
@@ -10,6 +10,7 @@ interface CollectionConfirmationPanelProps {
   isBusiness: boolean;
   requestStatus: string;
   scheduleStatus: string;
+  collectionDeadline: string;
   businessHandover: PickupConfirmationSummary | null;
   recipientReceipt: PickupConfirmationSummary | null;
   onConfirmed: (result: ConfirmCollectionResult) => void;
@@ -25,19 +26,48 @@ export default function CollectionConfirmationPanel({
   isBusiness,
   requestStatus,
   scheduleStatus,
+  collectionDeadline,
   businessHandover,
   recipientReceipt,
   onConfirmed,
 }: CollectionConfirmationPanelProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [deadlinePassed, setDeadlinePassed] = useState(false);
 
   const confirmationType = isBusiness
     ? "business_handover"
     : "recipient_receipt";
   const ownConfirmation = isBusiness ? businessHandover : recipientReceipt;
   const canConfirm =
-    requestStatus === "approved" && scheduleStatus === "scheduled";
+    requestStatus === "approved" &&
+    scheduleStatus === "scheduled" &&
+    !deadlinePassed;
+
+  useEffect(() => {
+    const deadlineAt = Date.parse(collectionDeadline);
+    if (!Number.isFinite(deadlineAt)) return;
+
+    const maximumTimeout = 2_147_483_647;
+    let timeout: number;
+    const updateDeadlineState = () => {
+      const remaining = deadlineAt - Date.now();
+      if (remaining <= 0) {
+        setDeadlinePassed(true);
+        return;
+      }
+      timeout = window.setTimeout(
+        updateDeadlineState,
+        Math.min(remaining + 1, maximumTimeout)
+      );
+    };
+
+    timeout = window.setTimeout(
+      updateDeadlineState,
+      Math.max(0, Math.min(deadlineAt - Date.now() + 1, maximumTimeout))
+    );
+    return () => window.clearTimeout(timeout);
+  }, [collectionDeadline]);
 
   async function handleConfirm() {
     setError("");
@@ -91,6 +121,16 @@ export default function CollectionConfirmationPanel({
           </Button>
         </div>
       )}
+
+      {requestStatus === "approved" &&
+        scheduleStatus === "scheduled" &&
+        deadlinePassed &&
+        !ownConfirmation && (
+          <p role="status">
+            The collection deadline has passed. Use “Report not collected” to
+            record the exception.
+          </p>
+        )}
 
       {ownConfirmation && (
         <p role="status">

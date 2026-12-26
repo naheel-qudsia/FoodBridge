@@ -1,4 +1,10 @@
-import { CalendarClock, CheckCircle2, History, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  History,
+  RefreshCw,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Button from "../../../components/common/Button";
 import EmptyState from "../../../components/common/EmptyState";
@@ -93,6 +99,22 @@ export default function CollectionHistoryPage() {
     [schedules]
   );
 
+  const notCollectedDonations = useMemo(
+    () =>
+      schedules
+        .filter(
+          (schedule) =>
+            schedule.requestStatus === "not_collected" &&
+            schedule.scheduleStatus === "missed"
+        )
+        .sort(
+          (a, b) =>
+            Date.parse(b.collectionException?.reportedAt ?? "") -
+            Date.parse(a.collectionException?.reportedAt ?? "")
+        ),
+    [schedules]
+  );
+
   return (
     <div className="listings-page">
       <section className="listings-hero">
@@ -122,87 +144,189 @@ export default function CollectionHistoryPage() {
 
       {loading ? (
         <LoadingSpinner label="Loading completed donation history…" />
-      ) : completedDonations.length === 0 ? (
+      ) : completedDonations.length === 0 &&
+        notCollectedDonations.length === 0 ? (
         <EmptyState
           icon={<History size={24} strokeWidth={1.9} />}
-          title="No completed donations yet"
-          description="Completed donations will appear here after both the Business and Receiving Organization confirm the collection."
+          title="No collection history yet"
+          description="Completed donations and not-collected exceptions will appear here."
         />
       ) : (
-        <div className="listings-grid">
-          {completedDonations.map((schedule) => {
-            const handover = schedule.confirmations.businessHandover!;
-            const receipt = schedule.confirmations.recipientReceipt!;
+        <>
+          {completedDonations.length > 0 && (
+            <section aria-labelledby="completed-history-heading">
+              <h3 id="completed-history-heading">Completed donations</h3>
+              <div className="listings-grid">
+                {completedDonations.map((schedule) => {
+                  const handover = schedule.confirmations.businessHandover!;
+                  const receipt = schedule.confirmations.recipientReceipt!;
 
-            return (
-              <article className="listing-card" key={schedule.id}>
-                <div className="listing-card-tags">
-                  <span className="listing-category-tag">
-                    <CheckCircle2
-                      size={12}
-                      strokeWidth={2.2}
-                      aria-hidden="true"
-                    />
-                    <span>Completed</span>
-                  </span>
-                  <span className="listing-category-tag">
-                    Request #{schedule.requestId}
-                  </span>
-                </div>
+                  return (
+                    <article className="listing-card" key={schedule.id}>
+                      <div className="listing-card-tags">
+                        <span className="listing-category-tag">
+                          <CheckCircle2
+                            size={12}
+                            strokeWidth={2.2}
+                            aria-hidden="true"
+                          />
+                          <span>Completed</span>
+                        </span>
+                        <span className="listing-category-tag">
+                          Request #{schedule.requestId}
+                        </span>
+                      </div>
 
-                <div>
-                  <h3 className="listing-card-title">{schedule.foodName}</h3>
-                  <span className="listing-card-business">
-                    {isBusiness ? schedule.organizationName : schedule.businessName}
-                    {" · "}
-                    {schedule.requestedQuantity} {schedule.unit}
-                  </span>
-                </div>
+                      <div>
+                        <h3 className="listing-card-title">
+                          {schedule.foodName}
+                        </h3>
+                        <span className="listing-card-business">
+                          {isBusiness
+                            ? schedule.organizationName
+                            : schedule.businessName}
+                          {" · "}
+                          {schedule.requestedQuantity} {schedule.unit}
+                        </span>
+                      </div>
 
-                <div className="listing-card-condition">
-                  <span>Completed:</span>{" "}
-                  {formatDateTime(getCompletionTime(schedule))}
-                </div>
+                      <div className="listing-card-condition">
+                        <span>Completed:</span>{" "}
+                        {formatDateTime(getCompletionTime(schedule))}
+                      </div>
 
-                <div className="listing-meta-list">
-                  <div className="listing-meta-item">
-                    <CalendarClock
-                      size={14}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Pickup {schedule.pickupDate} · {schedule.pickupStartTime}–
-                      {schedule.pickupEndTime}
-                    </span>
-                  </div>
-                  <div className="listing-meta-item">
-                    <CheckCircle2
-                      size={14}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Business handover confirmed{" "}
-                      {formatConfirmationTime(handover.confirmedAt)}
-                    </span>
-                  </div>
-                  <div className="listing-meta-item">
-                    <CheckCircle2
-                      size={14}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Organization receipt confirmed{" "}
-                      {formatConfirmationTime(receipt.confirmedAt)}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                      <div className="listing-meta-list">
+                        <div className="listing-meta-item">
+                          <CalendarClock
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Pickup {schedule.pickupDate} ·{" "}
+                            {schedule.pickupStartTime}–
+                            {schedule.pickupEndTime}
+                          </span>
+                        </div>
+                        <div className="listing-meta-item">
+                          <CheckCircle2
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Business handover confirmed{" "}
+                            {formatConfirmationTime(handover.confirmedAt)}
+                          </span>
+                        </div>
+                        <div className="listing-meta-item">
+                          <CheckCircle2
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Organization receipt confirmed{" "}
+                            {formatConfirmationTime(receipt.confirmedAt)}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {notCollectedDonations.length > 0 && (
+            <section aria-labelledby="not-collected-history-heading">
+              <h3 id="not-collected-history-heading">
+                Not-collected exceptions
+              </h3>
+              <p>
+                These approved donations were reported as not collected and
+                their reserved quantities were released.
+              </p>
+              <div className="listings-grid">
+                {notCollectedDonations.map((schedule) => {
+                  const exception = schedule.collectionException;
+
+                  return (
+                    <article className="listing-card" key={schedule.id}>
+                      <div className="listing-card-tags">
+                        <span className="listing-category-tag">
+                          <AlertTriangle
+                            size={12}
+                            strokeWidth={2.2}
+                            aria-hidden="true"
+                          />
+                          <span>Not collected</span>
+                        </span>
+                        <span className="listing-category-tag">
+                          Request #{schedule.requestId}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="listing-card-title">
+                          {schedule.foodName}
+                        </h3>
+                        <span className="listing-card-business">
+                          {isBusiness
+                            ? schedule.organizationName
+                            : schedule.businessName}
+                          {" · "}
+                          {schedule.requestedQuantity} {schedule.unit}
+                        </span>
+                      </div>
+
+                      <div className="listing-meta-list">
+                        <div className="listing-meta-item">
+                          <CalendarClock
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Missed pickup {schedule.pickupDate} ·{" "}
+                            {schedule.pickupStartTime}–
+                            {schedule.pickupEndTime}
+                          </span>
+                        </div>
+                        {exception && (
+                          <>
+                            <div className="listing-meta-item">
+                              <AlertTriangle
+                                size={14}
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                              <span>
+                                Reported by {exception.reportedByName} on{" "}
+                                {formatConfirmationTime(exception.reportedAt)}
+                              </span>
+                            </div>
+                            <div className="listing-card-condition">
+                              <span>Quantity released:</span>{" "}
+                              {exception.releasedQuantity} {schedule.unit}
+                            </div>
+                            {exception.notes && (
+                              <div className="listing-meta-item">
+                                <span>
+                                  <strong>Record:</strong> {exception.notes}
+                                </span>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

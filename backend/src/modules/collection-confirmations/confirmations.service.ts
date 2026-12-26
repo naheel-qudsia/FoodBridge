@@ -91,6 +91,11 @@ export const confirmationsService = {
         );
       }
 
+      await confirmationsRepository.expireListingPastDeadline(
+        client,
+        request.listing_id
+      );
+
       if (request.request_status !== "approved") {
         throw new ApiError(
           409,
@@ -189,6 +194,12 @@ export const confirmationsService = {
         );
       }
 
+      const listingExpired =
+        await confirmationsRepository.expireListingPastDeadline(
+          client,
+          request.listing_id
+        );
+
       const schedule = await confirmationsRepository.lockSchedule(
         client,
         validRequestId
@@ -200,10 +211,10 @@ export const confirmationsService = {
         );
       }
 
-      const existing = await confirmationsRepository.findByRequestAndType(
-        client,
-        validRequestId,
-        confirmationType
+      const existingConfirmations =
+        await confirmationsRepository.listByRequest(client, validRequestId);
+      const existing = existingConfirmations.find(
+        (row) => row.confirmation_type === confirmationType
       );
 
       if (request.request_status === "collected") {
@@ -245,6 +256,16 @@ export const confirmationsService = {
         throw new ApiError(
           409,
           `Collection cannot be confirmed because the pickup schedule is "${schedule.schedule_status}".`
+        );
+      }
+
+      if (
+        (request.collection_deadline_passed || listingExpired) &&
+        existingConfirmations.length === 0
+      ) {
+        throw new ApiError(
+          409,
+          "The collection deadline has passed. Record the donation as not collected instead."
         );
       }
 

@@ -37,7 +37,13 @@ const SCHEDULE_SELECT = `
     handover.confirmed_by_user_id AS handover_confirmed_by_user_id,
     handover.confirmed_at AS handover_confirmed_at,
     receipt.confirmed_by_user_id AS receipt_confirmed_by_user_id,
-    receipt.confirmed_at AS receipt_confirmed_at
+    receipt.confirmed_at AS receipt_confirmed_at,
+
+    collection_exception.quantity AS exception_quantity,
+    collection_exception.performed_by_user_id AS exception_reported_by_user_id,
+    collection_exception.reporter_name AS exception_reported_by_name,
+    collection_exception.notes AS exception_notes,
+    collection_exception.created_at AS exception_reported_at
   FROM pickup_schedules ps
   JOIN donation_requests dr
     ON dr.request_id = ps.request_id
@@ -55,6 +61,21 @@ const SCHEDULE_SELECT = `
   LEFT JOIN collection_confirmations receipt
     ON receipt.request_id = dr.request_id
    AND receipt.confirmation_type = 'recipient_receipt'
+  LEFT JOIN LATERAL (
+    SELECT
+      lqt.quantity,
+      lqt.performed_by_user_id,
+      u.full_name AS reporter_name,
+      lqt.notes,
+      lqt.created_at
+    FROM listing_quantity_transactions lqt
+    LEFT JOIN users u
+      ON u.user_id = lqt.performed_by_user_id
+    WHERE lqt.request_id = dr.request_id
+      AND lqt.transaction_type = 'release'
+    ORDER BY lqt.created_at DESC, lqt.transaction_id DESC
+    LIMIT 1
+  ) collection_exception ON TRUE
 `;
 
 export const pickupsRepository = {

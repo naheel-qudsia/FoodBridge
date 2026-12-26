@@ -131,6 +131,17 @@ function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
         row.receipt_confirmed_at
       ),
     },
+    collectionException:
+      row.request_status === "not_collected" &&
+      row.exception_reported_at !== null
+        ? {
+            reportedByUserId: row.exception_reported_by_user_id,
+            reportedByName: row.exception_reported_by_name ?? "Unknown user",
+            reportedAt: formatTimestamp(row.exception_reported_at),
+            releasedQuantity: Number(row.exception_quantity),
+            notes: row.exception_notes ?? "",
+          }
+        : null,
   };
 }
 

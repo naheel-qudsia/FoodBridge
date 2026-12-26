@@ -210,6 +210,10 @@ export const quantityTransactionsRepository = {
 
          listing_status = CASE
            WHEN listing_status IN ('available', 'fully_reserved')
+                AND collection_deadline <= NOW()
+             THEN 'expired'
+
+           WHEN listing_status IN ('available', 'fully_reserved')
              THEN CASE
                WHEN total_quantity
                     - reserved_quantity
@@ -251,16 +255,15 @@ export const quantityTransactionsRepository = {
            collected_quantity + $2::numeric,
 
          listing_status = CASE
+           WHEN collected_quantity + $2::numeric = total_quantity
+             THEN 'completed'
+
            WHEN listing_status IN ('available', 'fully_reserved')
              THEN CASE
-               WHEN collected_quantity + $2::numeric = total_quantity
-                 THEN 'completed'
-
                WHEN total_quantity
                     - reserved_quantity
                     - collected_quantity = $2::numeric
                  THEN 'fully_reserved'
-
                ELSE 'available'
              END
            ELSE listing_status
