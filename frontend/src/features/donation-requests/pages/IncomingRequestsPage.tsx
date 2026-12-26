@@ -1,11 +1,7 @@
+
 import {
-  Building2,
-  CalendarDays,
   CheckCircle2,
   ClipboardList,
-  Mail,
-  MapPin,
-  Phone,
   RefreshCw,
   Search,
 } from "lucide-react";
@@ -31,6 +27,8 @@ import {
   rejectDonationRequestApi,
 } from "../api/requests.api";
 
+import IncomingRequestCard from "../components/IncomingRequestCard";
+
 import type {
   IncomingDonationRequest,
   DonationRequestStatus,
@@ -55,31 +53,11 @@ const FILTER_OPTIONS: {
   { value: "not_collected", label: "Not collected" },
 ];
 
-function formatStatus(status: DonationRequestStatus): string {
-  return status
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDate(date: string): string {
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date;
-  }
-
-  return parsedDate.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export default function IncomingRequestsPage({
   onNavigate,
 }: IncomingRequestsPageProps) {
-  const [requests, setRequests] = useState<IncomingDonationRequest[]>([]);
+  const [requests, setRequests] =
+    useState<IncomingDonationRequest[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -98,14 +76,14 @@ export default function IncomingRequestsPage({
 
   const [decisionNote, setDecisionNote] = useState("");
 
-  // Tracks which request is currently being processed.
+  // Tracks the request currently being processed.
   const [processingRequestId, setProcessingRequestId] =
     useState<number | null>(null);
 
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Retrieve requests for the authenticated Business.
+  // Retrieve incoming requests for the authenticated Business.
   const loadRequests = useCallback(async () => {
     setError("");
     setLoading(true);
@@ -124,7 +102,7 @@ export default function IncomingRequestsPage({
     }
   }, []);
 
-  // Load incoming requests when the page opens.
+  // Load requests when the page opens.
   useEffect(() => {
     void loadRequests();
   }, [loadRequests]);
@@ -173,7 +151,9 @@ export default function IncomingRequestsPage({
   }, [requests, searchQuery, statusFilter]);
 
   // Open approval confirmation.
-  function openApproveDialog(request: IncomingDonationRequest) {
+  function openApproveDialog(
+    request: IncomingDonationRequest
+  ) {
     setApprovalTarget(request);
     setActionError("");
     setSuccessMessage("");
@@ -196,8 +176,8 @@ export default function IncomingRequestsPage({
         requestToApprove.id
       );
 
-      // Update the approved request and the stock information
-      // shown by other requests belonging to the same listing.
+      // Update the approved request and stock information
+      // for other requests belonging to the same listing.
       setRequests((previous) =>
         previous.map((request) => {
           if (request.listingId !== approved.listingId) {
@@ -209,6 +189,7 @@ export default function IncomingRequestsPage({
             reservedQuantity: approved.reservedQuantity,
             availableQuantity: approved.availableQuantity,
             listingStatus: approved.listingStatus,
+
             ...(request.id === approved.requestId
               ? { status: approved.requestStatus }
               : {}),
@@ -218,7 +199,7 @@ export default function IncomingRequestsPage({
 
       setSuccessMessage(
         `Request #${approved.requestId} was approved successfully. ` +
-        `${approved.quantity} units have been reserved.`
+          `${approved.quantity} units have been reserved.`
       );
 
       setApprovalTarget(null);
@@ -300,6 +281,7 @@ export default function IncomingRequestsPage({
     }
   }
 
+  // Clear search and status filters.
   function clearFilters() {
     setSearchQuery("");
     setStatusFilter("all");
@@ -312,9 +294,11 @@ export default function IncomingRequestsPage({
       onNavigate={onNavigate}
     >
       <div className="listings-page requests-page">
+        {/* Page heading */}
         <section className="listings-hero requests-hero">
           <div>
             <h2>Manage incoming donation requests</h2>
+
             <p>
               Review requests from receiving organizations
               for the food listed by your business.
@@ -338,6 +322,7 @@ export default function IncomingRequestsPage({
           </div>
         </section>
 
+        {/* Request statistics */}
         <section
           className="listings-stats"
           aria-label="Incoming request summary"
@@ -371,6 +356,7 @@ export default function IncomingRequestsPage({
           </div>
         </section>
 
+        {/* Success message */}
         {successMessage && (
           <div className="alert alert--success" role="status">
             <CheckCircle2
@@ -381,6 +367,7 @@ export default function IncomingRequestsPage({
           </div>
         )}
 
+        {/* Loading/API errors */}
         {error && (
           <ErrorMessage
             title="Could not load incoming requests"
@@ -388,6 +375,7 @@ export default function IncomingRequestsPage({
           />
         )}
 
+        {/* Approval/rejection errors */}
         {actionError && (
           <ErrorMessage
             title="Request action failed"
@@ -395,6 +383,7 @@ export default function IncomingRequestsPage({
           />
         )}
 
+        {/* Search and filters */}
         <section
           className="listings-toolbar"
           aria-label="Search and filter incoming requests"
@@ -434,7 +423,9 @@ export default function IncomingRequestsPage({
                   className={`filter-pill ${
                     active ? "is-active" : ""
                   }`}
-                  onClick={() => setStatusFilter(option.value)}
+                  onClick={() =>
+                    setStatusFilter(option.value)
+                  }
                 >
                   {option.label}
                 </button>
@@ -443,6 +434,7 @@ export default function IncomingRequestsPage({
           </div>
         </section>
 
+        {/* Loading, empty, and populated states */}
         {loading ? (
           <LoadingSpinner label="Loading incoming requests..." />
         ) : requests.length === 0 ? (
@@ -458,7 +450,9 @@ export default function IncomingRequestsPage({
           />
         ) : filteredRequests.length === 0 ? (
           <EmptyState
-            icon={<Search size={22} strokeWidth={1.9} />}
+            icon={
+              <Search size={22} strokeWidth={1.9} />
+            }
             title="No matching requests"
             description="Try changing your search or selecting a different request status."
             action={
@@ -473,8 +467,6 @@ export default function IncomingRequestsPage({
         ) : (
           <div className="listings-grid requests-grid">
             {filteredRequests.map((request) => {
-              const organization = request.organization;
-
               const isRejecting =
                 rejectingRequestId === request.id;
 
@@ -482,203 +474,27 @@ export default function IncomingRequestsPage({
                 processingRequestId === request.id;
 
               return (
-                <article
+                <IncomingRequestCard
                   key={request.id}
-                  className="listing-card"
-                >
-                  <div className="listing-card-header">
-                    <div>
-                      <span className="listing-card-category">
-                        {request.category}
-                      </span>
-
-                      <h3>{request.foodName}</h3>
-                    </div>
-
-                    <span
-                      className={`request-status request-status--${request.status}`}
-                    >
-                      {formatStatus(request.status)}
-                    </span>
-                  </div>
-
-                  <div className="listing-card-details">
-                    <p>
-                      <strong>Requested quantity:</strong>{" "}
-                      {request.requestedQuantity} {request.unit}
-                    </p>
-
-                    <p>
-                      <strong>Available quantity:</strong>{" "}
-                      {request.availableQuantity} {request.unit}
-                    </p>
-
-                    <p>
-                      <strong>Request date:</strong>{" "}
-                      {formatDate(request.submittedAt)}
-                    </p>
-                  </div>
-
-                  <div className="request-organization">
-                    <h4>
-                      <Building2
-                        size={16}
-                        aria-hidden="true"
-                      />
-                      Receiving organization
-                    </h4>
-
-                    <p>{organization.name}</p>
-
-                    <p className="request-organization-type">
-                      {organization.type.replace(/_/g, " ")}
-                    </p>
-
-                    {organization.contactPhone && (
-                      <p>
-                        <Phone
-                          size={14}
-                          aria-hidden="true"
-                        />
-                        {organization.contactPhone}
-                      </p>
-                    )}
-
-                    {organization.contactEmail && (
-                      <p>
-                        <Mail
-                          size={14}
-                          aria-hidden="true"
-                        />
-                        {organization.contactEmail}
-                      </p>
-                    )}
-
-                    <p>
-                      <MapPin
-                        size={14}
-                        aria-hidden="true"
-                      />
-                      {[
-                        organization.address,
-                        organization.city,
-                        organization.country,
-                      ]
-                        .filter(Boolean)
-                        .join(", ") || "Address not provided"}
-                    </p>
-                  </div>
-
-                  {request.requestMessage && (
-                    <div className="request-message">
-                      <strong>Message from organization</strong>
-                      <p>{request.requestMessage}</p>
-                    </div>
-                  )}
-
-                  {request.status === "rejected" &&
-                    request.decisionNote && (
-                      <div className="request-decision-note">
-                        <strong>Rejection reason</strong>
-                        <p>{request.decisionNote}</p>
-                      </div>
-                    )}
-
-                  <div className="request-card-footer">
-                    <span>
-                      <CalendarDays
-                        size={14}
-                        aria-hidden="true"
-                      />
-                      Collection deadline:{" "}
-                      {formatDate(request.collectionDeadline)}
-                    </span>
-                  </div>
-
-                  {request.status === "pending" && (
-                    <div className="request-card-actions">
-                      {!isRejecting ? (
-                        <>
-                          <Button
-                            variant="basil"
-                            size="sm"
-                            disabled={
-                              processingRequestId !== null
-                            }
-                            onClick={() =>
-                              openApproveDialog(request)
-                            }
-                          >
-                            Approve request
-                          </Button>
-
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={
-                              processingRequestId !== null
-                            }
-                            onClick={() =>
-                              openRejectForm(request.id)
-                            }
-                          >
-                            Reject request
-                          </Button>
-                        </>
-                      ) : (
-                        <div className="request-rejection-form">
-                          <label
-                            htmlFor={`decision-note-${request.id}`}
-                          >
-                            Rejection reason (optional)
-                          </label>
-
-                          <textarea
-                            id={`decision-note-${request.id}`}
-                            rows={3}
-                            maxLength={1000}
-                            placeholder="Explain why you are rejecting this request..."
-                            value={decisionNote}
-                            disabled={isProcessing}
-                            onChange={(event) =>
-                              setDecisionNote(event.target.value)
-                            }
-                          />
-
-                          <div className="request-rejection-actions">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isProcessing}
-                              onClick={closeRejectForm}
-                            >
-                              Cancel
-                            </Button>
-
-                            <Button
-                              variant="basil"
-                              size="sm"
-                              disabled={isProcessing}
-                              onClick={() =>
-                                void handleRejectRequest()
-                              }
-                            >
-                              {isProcessing
-                                ? "Rejecting..."
-                                : "Confirm rejection"}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </article>
+                  request={request}
+                  onApprove={openApproveDialog}
+                  onStartReject={openRejectForm}
+                  isRejecting={isRejecting}
+                  isProcessing={isProcessing}
+                  decisionNote={decisionNote}
+                  onDecisionNoteChange={setDecisionNote}
+                  onConfirmReject={() =>
+                    void handleRejectRequest()
+                  }
+                  onCancelReject={closeRejectForm}
+                />
               );
             })}
           </div>
         )}
       </div>
 
+      {/* Approval confirmation dialog */}
       <ConfirmDialog
         open={Boolean(approvalTarget)}
         title="Approve donation request?"
