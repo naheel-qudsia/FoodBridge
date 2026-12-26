@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   Inbox,
+  History,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -40,6 +41,8 @@ function NavIcon({ icon }: { icon?: NavIconKey }) {
       return <CalendarClock size={18} strokeWidth={2} />;
     case "messages":
       return <MessageSquare size={18} strokeWidth={2} />;
+    case "history":
+      return <History size={18} strokeWidth={2} />;
     case "accounts":
       return <Users size={18} strokeWidth={2} />;
     case "profile":

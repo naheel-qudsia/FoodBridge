@@ -24,6 +24,7 @@ import IncomingRequestsPage from "./features/donation-requests/pages/IncomingReq
 
 import MessagesPage from "./features/messages/pages/MessagesPage";
 import PickupManagementPage from "./features/pickup-schedules/pages/PickupManagementPage";
+import CollectionHistoryPage from "./features/collection-confirmations/pages/CollectionHistoryPage";
 
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
@@ -141,6 +142,19 @@ function AppContent() {
             onNavigate={navigate}
           >
             <PickupManagementPage />
+          </DashboardLayout>
+        );
+        break;
+
+      case "/business/history":
+      case "/organization/history":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <CollectionHistoryPage />
           </DashboardLayout>
         );
         break;
