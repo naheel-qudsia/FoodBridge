@@ -80,6 +80,7 @@ export default function CollectionConfirmationPanel({
           <Button
             variant="basil"
             size="sm"
+            className="collection-confirmation-button"
             loading={isSubmitting}
             onClick={() => void handleConfirm()}
           >

@@ -963,6 +963,37 @@
   border-top: 1px solid #edf1ed;
 }
 
+.btn.collection-confirmation-button {
+  color: #ffffff;
+  background: linear-gradient(135deg, #286344, #14352a);
+  border-color: #286344;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(20, 53, 42, 0.2);
+  font-weight: 750;
+}
+
+.btn.collection-confirmation-button span {
+  color: #ffffff;
+}
+
+.btn.collection-confirmation-button:hover:not(:disabled) {
+  color: #ffffff;
+  background: linear-gradient(135deg, #1d4935, #0d261e);
+  border-color: #1d4935;
+  box-shadow: 0 6px 16px rgba(20, 53, 42, 0.28);
+  transform: translateY(-1px);
+}
+
+.btn.collection-confirmation-button:hover:not(:disabled) span {
+  color: #ffffff;
+}
+
+.btn.collection-confirmation-button:focus-visible {
+  color: #ffffff;
+  outline: 3px solid rgba(216, 232, 106, 0.75);
+  outline-offset: 3px;
+}
+
 .listing-close-btn {
   color: #9f3e3e;
 }
