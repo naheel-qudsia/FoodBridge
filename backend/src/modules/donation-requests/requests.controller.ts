@@ -1,4 +1,3 @@
-
 import type {
   NextFunction,
   Request,
@@ -64,6 +63,29 @@ export const donationRequestsController = {
     }
   },
 
+  // GET /api/requests/incoming
+  async listIncoming(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requests =
+        await donationRequestsService.getIncomingRequests(
+          req.user!.id
+        );
+
+      return sendSuccess(
+        res,
+        requests,
+        200,
+        "Incoming donation requests retrieved successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   // PATCH /api/requests/:id/cancel
   async cancel(
     req: Request,
@@ -84,6 +106,63 @@ export const donationRequestsController = {
         cancelled,
         200,
         "Donation request cancelled successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  // PATCH /api/requests/:id/approve
+  async approve(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requestId = Number(req.params.id);
+
+      const approved =
+        await donationRequestsService.approveDonationRequest(
+          req.user!.id,
+          requestId
+        );
+
+      return sendSuccess(
+        res,
+        approved,
+        200,
+        "Donation request approved successfully."
+      );
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  // PATCH /api/requests/:id/reject
+  async reject(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const requestId = Number(req.params.id);
+
+      const input = req.body as {
+        decisionNote?: string;
+      };
+
+      const rejected =
+        await donationRequestsService.rejectDonationRequest(
+          req.user!.id,
+          requestId,
+          input.decisionNote
+        );
+
+      return sendSuccess(
+        res,
+        rejected,
+        200,
+        "Donation request rejected successfully."
       );
     } catch (error) {
       return next(error);

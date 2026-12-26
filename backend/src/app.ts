@@ -16,6 +16,7 @@ import { usersRouter } from "./modules/users/users.routes";
 import { businessesRouter } from "./modules/businesses/businesses.routes";
 import { receivingOrganizationsRouter } from "./modules/receiving-organizations/receiving-organizations.routes";
 import { donationRequestsRouter } from "./modules/donation-requests/requests.routes";
+import { collectionConfirmationsRouter } from "./modules/collection-confirmations/confirmations.routes";
 import { messagesRouter } from "./modules/messages/messages.routes";
 import { pickupsRouter } from "./modules/pickup-schedules/pickups.routes";
 
@@ -43,6 +44,11 @@ app.use("/api/food-listings", listingsRouter);
 // Donation request routes
 app.use("/api/requests", donationRequestsRouter);
 
+// Collection confirmation routes
+app.use(
+  "/api/collection-confirmations",
+  collectionConfirmationsRouter
+);
 // Messaging routes (request-based conversations)
 app.use("/api/messages", messagesRouter);
 

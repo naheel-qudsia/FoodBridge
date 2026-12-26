@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Validate a new donation request.
 export const createDonationRequestSchema = z
   .object({
     listingId: z
@@ -23,5 +24,17 @@ export const createDonationRequestSchema = z
       .max(1000, "Request message cannot exceed 1000 characters.")
       .optional()
       .transform((message) => message || undefined),
+  })
+  .strict();
+
+// Validate a Business rejection decision.
+export const rejectDonationRequestSchema = z
+  .object({
+    decisionNote: z
+      .string()
+      .trim()
+      .max(1000, "Rejection reason cannot exceed 1000 characters.")
+      .optional()
+      .transform((note) => note || undefined),
   })
   .strict();
