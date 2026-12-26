@@ -1,30 +1,40 @@
 import type { QueryResultRow } from "pg";
+import type { RequestStatus } from "../donation-requests/requests.types";
 
-export type CollectionConfirmationType =
-  | "business_handover"
-  | "recipient_receipt";
+export type ConfirmationType = "business_handover" | "recipient_receipt";
 
-export interface CollectionConfirmationRow
-  extends QueryResultRow {
+export interface ConfirmationRequestContextRow extends QueryResultRow {
+  request_id: number;
+  listing_id: number;
+  request_status: RequestStatus;
+  requested_quantity: string | number;
+  schedule_id: number | null;
+  schedule_status: string | null;
+  business_id: number;
+  business_user_id: number;
+  receiving_organization_id: number;
+  organization_user_id: number;
+}
+
+export interface CollectionConfirmationRow extends QueryResultRow {
   confirmation_id: number;
   request_id: number;
-  confirmation_type: CollectionConfirmationType;
+  confirmation_type: ConfirmationType;
   confirmed_by_user_id: number;
   note: string | null;
-  confirmed_at: Date;
+  confirmed_at: string | Date;
 }
 
-export interface CreateCollectionConfirmationInput {
+export interface CollectionConfirmationItem {
+  id: number;
   requestId: number;
-  confirmationType: CollectionConfirmationType;
+  confirmationType: ConfirmationType;
   confirmedByUserId: number;
-  note?: string | null;
+  note: string;
+  confirmedAt: string;
 }
 
-export interface CollectionConfirmationResult {
-  requestId: number;
-  requestStatus: string;
-  businessHandoverConfirmed: boolean;
-  recipientReceiptConfirmed: boolean;
-  collectionCompleted: boolean;
+export interface ConfirmHandoverResult {
+  confirmation: CollectionConfirmationItem;
+  alreadyConfirmed: boolean;
 }

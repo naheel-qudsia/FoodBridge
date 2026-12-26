@@ -1,24 +1,16 @@
 import { Router } from "express";
-
 import { authenticate } from "../../middleware/authenticate";
 import { authorize } from "../../middleware/authorize";
-
-import { collectionConfirmationsController } from "./confirmations.controller";
+import { confirmationsController } from "./confirmations.controller";
 
 export const collectionConfirmationsRouter = Router();
 
-// Business confirms that the food was handed over.
-collectionConfirmationsRouter.post(
-  "/:requestId/business-handover",
-  authenticate,
-  authorize("business"),
-  collectionConfirmationsController.confirmBusinessHandover
-);
+collectionConfirmationsRouter.use(authenticate);
 
-// Receiving Organization confirms that the food was received.
+// POST /api/collection-confirmations/requests/:requestId/handover
+// Only the owning Business can confirm food handover.
 collectionConfirmationsRouter.post(
-  "/:requestId/recipient-receipt",
-  authenticate,
-  authorize("receiving_organization"),
-  collectionConfirmationsController.confirmRecipientReceipt
+  "/requests/:requestId/handover",
+  authorize("business"),
+  confirmationsController.confirmHandover
 );
