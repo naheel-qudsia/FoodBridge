@@ -1612,15 +1612,6 @@
    Donation Request Rejection Form
    ========================================= */
 
-.request-card-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #edf1ed;
-}
-
 .request-action-hint {
   margin: 0;
   color: var(--auth-muted, #66756b);
@@ -2108,314 +2099,453 @@
 
 /* =========================================
    Business Incoming Request Cards
-   Scoped to the Business Incoming Requests page
+   Uses dedicated classes so NGO request cards and messaging stay unchanged.
    ========================================= */
 
 .requests-page .requests-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
   align-items: stretch;
-  gap: 18px;
 }
 
-.requests-page .requests-grid > .listing-card {
-  min-width: 0;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid #dfe8e0;
-  border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(35, 65, 46, 0.055);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-
-.requests-page .requests-grid > .listing-card:hover {
-  border-color: #c7d9ca;
-  box-shadow: 0 12px 28px rgba(35, 65, 46, 0.09);
-  transform: translateY(-2px);
-}
-
-.requests-page .listing-card-header {
+.incoming-request-card {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 20px 20px 17px;
-  background: #f8fbf8;
-  border-bottom: 1px solid #edf2ed;
-}
-
-.requests-page .listing-card-header > div {
+  flex-direction: column;
+  gap: 18px;
   min-width: 0;
-  flex: 1;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid var(--auth-border, #dde5de);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(35, 65, 46, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.requests-page .listing-card-category {
+.incoming-request-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(35, 65, 46, 0.09);
+}
+
+/* Header */
+
+.incoming-request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.incoming-request-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.incoming-request-tags,
+.incoming-request-header-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.incoming-request-header-meta {
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.incoming-request-category,
+.incoming-request-condition {
   display: inline-flex;
   align-items: center;
-  width: fit-content;
-  margin-bottom: 8px;
-  padding: 4px 10px;
-  border: 1px solid #e1e9e2;
+  padding: 5px 10px;
   border-radius: 999px;
-  background: #eef4ef;
-  color: #365443;
   font-size: 11px;
-  font-weight: 750;
-  line-height: 1.3;
+  font-weight: 700;
   text-transform: capitalize;
 }
 
-.requests-page .listing-card-header h3 {
-  margin: 0;
+.incoming-request-category {
+  background: #eaf2ec;
+  color: #1d633d;
+  border: 1px solid #c9decb;
+}
+
+.incoming-request-condition {
+  background: #f3f5f3;
+  color: #59675e;
+  border: 1px solid #e1e7e1;
+}
+
+.incoming-request-heading h3 {
+  margin: 12px 0 4px;
   color: var(--auth-text, #1c2b22);
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.35px;
+  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 }
 
-.requests-page .request-status {
+.incoming-request-business {
+  margin: 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.incoming-request-reference {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #f3f5f3;
+  color: #59675e;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Status badges */
+
+.incoming-request-status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  max-width: 125px;
-  padding: 5px 10px;
-  border: 1px solid transparent;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 750;
-  line-height: 1.35;
-  text-align: center;
+  white-space: nowrap;
 }
 
-.requests-page .request-status--pending {
-  background: #fff7e8;
-  border-color: #f0dfb9;
-  color: #946315;
+.incoming-request-status--pending {
+  background: #fff5df;
+  color: #926313;
+  border: 1px solid #f0dfb5;
 }
 
-.requests-page .request-status--approved {
-  background: #eaf5ed;
-  border-color: #c9e1cf;
-  color: #24613e;
+.incoming-request-status--approved {
+  background: #eaf2ec;
+  color: #1d633d;
+  border: 1px solid #c9decb;
 }
 
-.requests-page .request-status--rejected {
-  background: #fff0f0;
-  border-color: #f0cccc;
-  color: #a33e3e;
+.incoming-request-status--rejected {
+  background: #fff1f1;
+  color: #a53e3e;
+  border: 1px solid #f0cdcd;
 }
 
-.requests-page .request-status--cancelled {
-  background: #f1f3f1;
-  border-color: #dce2dc;
+.incoming-request-status--cancelled {
+  background: #f2f4f2;
   color: #59675e;
+  border: 1px solid #d9dfd9;
 }
 
-.requests-page .request-status--collected {
-  background: #edf3fc;
-  border-color: #d1def0;
-  color: #28558c;
+.incoming-request-status--collected {
+  background: #eaf1fb;
+  color: #214e8a;
+  border: 1px solid #c5daf4;
 }
 
-.requests-page .request-status--not_collected {
-  background: #fff4e8;
-  border-color: #f0ddc5;
-  color: #95601d;
+.incoming-request-status--not_collected {
+  background: #fff5e9;
+  color: #986019;
+  border: 1px solid #f0dfc5;
 }
 
-.requests-page .listing-card-details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  padding: 16px 20px;
-  background: #ffffff;
-}
+/* Food description */
 
-.requests-page .listing-card-details p {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  margin: 0;
-  padding: 11px 12px;
-  border: 1px solid #e8eee8;
-  border-radius: 11px;
-  background: #fbfdfb;
-  color: var(--auth-green-dark, #1d4633);
-  font-size: 14px;
-  font-weight: 750;
+.incoming-request-description {
+  margin: -4px 0 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 13px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.requests-page .listing-card-details p strong {
-  color: var(--auth-muted, #66756b);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.35;
-  text-transform: uppercase;
-  letter-spacing: 0.035em;
-}
+/* Section headings */
 
-.requests-page .request-organization {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 20px;
-  border-top: 1px solid #edf1ed;
-  border-bottom: 1px solid #edf1ed;
-  background: #ffffff;
-}
-
-.requests-page .request-organization h4 {
+.incoming-request-section-heading {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 2px;
-  color: var(--auth-text, #1c2b22);
-  font-size: 13px;
-  font-weight: 800;
+  color: var(--auth-green-dark, #1d4633);
 }
 
-.requests-page .request-organization h4 svg {
-  color: var(--auth-green, #285c43);
-}
-
-.requests-page .request-organization p {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  color: #536258;
-  font-size: 12.5px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.requests-page .request-organization p:first-of-type {
-  color: var(--auth-text, #1c2b22);
-  font-size: 14px;
-  font-weight: 750;
-}
-
-.requests-page .request-organization .request-organization-type {
-  display: inline-flex;
-  align-self: flex-start;
-  width: fit-content;
-  margin-top: -5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #f1f5f1;
-  color: #607066;
-  font-size: 10.5px;
-  font-weight: 650;
-  text-transform: capitalize;
-}
-
-.requests-page .request-organization p svg {
+.incoming-request-section-heading svg {
   flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--auth-green, #285c43);
 }
 
-.requests-page .request-message,
-.requests-page .request-decision-note {
-  margin: 14px 20px 0;
-}
-
-.requests-page .request-message > strong,
-.requests-page .request-decision-note > strong {
-  display: block;
+.incoming-request-section-heading h4 {
+  margin: 0;
   color: var(--auth-text, #1c2b22);
   font-size: 12px;
   font-weight: 750;
 }
 
-.requests-page .request-message p,
-.requests-page .request-decision-note p {
-  margin-top: 6px;
+/* Receiving organization */
+
+.incoming-request-organization {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px;
+  border: 1px solid #e1ebe2;
+  border-radius: 13px;
+  background: #f8faf8;
 }
 
-.requests-page .request-card-footer {
+.incoming-request-organization-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.incoming-request-organization-info > strong {
+  color: var(--auth-text, #1c2b22);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.incoming-request-organization-type {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #eaf2ec;
+  color: #285c43;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.incoming-request-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.incoming-request-contact-item {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-top: 14px;
-  padding: 12px 20px;
-  border-top: 1px solid #edf1ed;
-  background: #fbfcfb;
+  min-width: 0;
+  color: #58675d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.incoming-request-contact-item svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--auth-green, #285c43);
+}
+
+.incoming-request-contact-item span {
+  overflow-wrap: anywhere;
+}
+
+/* Quantity panels */
+
+.incoming-request-quantity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.incoming-request-quantity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #e1ebe2;
+  background: #f7faf7;
+}
+
+.incoming-request-quantity span {
+  color: var(--auth-muted, #66756b);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.incoming-request-quantity strong {
+  color: var(--auth-text, #1c2b22);
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+
+.incoming-request-quantity.requested {
+  background: #f0f5fc;
+  border-color: #d8e4f4;
+}
+
+.incoming-request-quantity.requested strong {
+  color: #214e8a;
+}
+
+.incoming-request-quantity.available strong {
+  color: #216643;
+}
+
+/* Dates and pickup information */
+
+.incoming-request-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.incoming-request-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   color: #536258;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.requests-page .request-card-footer span {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 7px;
-}
-
-.requests-page .request-card-footer svg {
+.incoming-request-detail-item svg {
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
   color: var(--auth-green, #285c43);
 }
 
-/* Keep the two decision buttons aligned horizontally.
-   The rejection form still expands to the full card width. */
-.requests-page .request-card-actions {
+.incoming-request-detail-item strong {
+  color: var(--auth-text, #1c2b22);
+  font-weight: 700;
+}
+
+/* Organization message and extra information */
+
+.incoming-request-message,
+.incoming-request-rejection-note,
+.incoming-request-extra {
+  padding: 13px 14px;
+  border: 1px solid #e1ebe2;
+  border-radius: 11px;
+  background: #f7faf7;
+}
+
+.incoming-request-message p,
+.incoming-request-rejection-note p,
+.incoming-request-extra p {
+  margin: 8px 0 0;
+  color: var(--auth-muted, #66756b);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.incoming-request-rejection-note {
+  background: #fff5f5;
+  border-color: #f0d5d5;
+}
+
+.incoming-request-rejection-note strong,
+.incoming-request-extra strong {
+  color: var(--auth-text, #1c2b22);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* Business actions */
+
+.incoming-request-actions {
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: stretch;
-  gap: 10px;
-  margin: 0;
-  padding: 15px 20px 20px;
-  border-top: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #edf1ed;
 }
 
-.requests-page .request-card-actions > button {
-  flex: 1;
-  min-width: 0;
-  justify-content: center;
+.incoming-request-rejection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
 }
 
-.requests-page .request-card-actions .request-rejection-form {
-  flex: 1 1 100%;
-  min-width: 0;
+.incoming-request-rejection-form label {
+  color: var(--auth-text, #1c2b22);
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
-.requests-page .request-rejection-actions {
+.incoming-request-rejection-form textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px;
+  border: 1px solid #dce5dd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--auth-text, #1c2b22);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.incoming-request-rejection-form textarea:focus {
+  border-color: var(--auth-green, #285c43);
+  box-shadow: 0 0 0 3px rgba(40, 92, 67, 0.11);
+}
+
+.incoming-request-rejection-form textarea:disabled {
+  background: #f5f6f4;
+  cursor: not-allowed;
+}
+
+.incoming-request-rejection-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-@media (max-width: 600px) {
-  .requests-page .listing-card-header {
-    flex-direction: column;
-    align-items: flex-start;
+/* Responsive layout */
+
+@media (max-width: 650px) {
+  .incoming-request-card {
+    padding: 17px;
+    gap: 15px;
   }
 
-  .requests-page .listing-card-details {
+  .incoming-request-header {
+    flex-direction: column;
+  }
+
+  .incoming-request-header-meta {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .incoming-request-quantity-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .requests-page .request-card-actions {
+@media (max-width: 420px) {
+  .incoming-request-organization-info {
+    align-items: flex-start;
     flex-direction: column;
   }
 
-  .requests-page .request-card-actions > button {
-    width: 100%;
+  .incoming-request-actions,
+  .incoming-request-rejection-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .requests-page .request-rejection-actions {
-    flex-direction: column-reverse;
-  }
-
-  .requests-page .request-rejection-actions button {
+  .incoming-request-actions > button,
+  .incoming-request-rejection-actions > button {
     width: 100%;
   }
 }
