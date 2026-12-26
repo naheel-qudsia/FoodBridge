@@ -40,9 +40,9 @@ export default function PickupManagementPage() {
   const [editingSchedule, setEditingSchedule] =
     useState<PickupSchedule | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (showLoading = true) => {
     setError("");
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       const [scheduleItems, requestItems] = await Promise.all([
         listMyPickupSchedulesApi(),
@@ -57,7 +57,7 @@ export default function PickupManagementPage() {
           : "Could not load pickup schedules."
       );
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [isBusiness]);
 
@@ -89,6 +89,14 @@ export default function PickupManagementPage() {
       active = false;
     };
   }, [isBusiness]);
+
+  useEffect(() => {
+    const refreshInterval = window.setInterval(() => {
+      void loadData(false);
+    }, 60_000);
+
+    return () => window.clearInterval(refreshInterval);
+  }, [loadData]);
 
   async function handleCreateSubmit(payload: PickupScheduleFormPayload) {
     if (!creatingFor) return;

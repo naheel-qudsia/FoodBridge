@@ -108,7 +108,9 @@ export const messagesRepository = {
 
          last_msg.message_id AS last_message_id,
          last_msg.sender_user_id AS last_message_sender_user_id,
-         last_msg.message_content AS last_message_content
+         last_msg.message_content AS last_message_content,
+         COALESCE(unread.unread_message_count, 0)::int
+           AS unread_message_count
        ${CONVERSATION_JOINS}
        LEFT JOIN (
          SELECT
@@ -120,6 +122,19 @@ export const messagesRepository = {
          GROUP BY request_id
        ) stats
          ON stats.request_id = dr.request_id
+       LEFT JOIN conversation_read_cursors read_cursor
+         ON read_cursor.request_id = dr.request_id
+        AND read_cursor.user_id = $1
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*)::int AS unread_message_count
+         FROM messages unread_message
+         WHERE unread_message.request_id = dr.request_id
+           AND unread_message.receiver_user_id = $1
+           AND unread_message.is_deleted = FALSE
+           AND unread_message.message_id >
+             COALESCE(read_cursor.last_read_message_id, 0)
+       ) unread
+         ON TRUE
        LEFT JOIN LATERAL (
          SELECT
            m.message_id,
@@ -205,5 +220,28 @@ export const messagesRepository = {
     );
 
     return result.rows;
+  },
+
+  async markConversationRead(
+    requestId: number,
+    userId: number,
+    lastReadMessageId: number
+  ): Promise<void> {
+    await query(
+      `INSERT INTO conversation_read_cursors (
+         request_id,
+         user_id,
+         last_read_message_id
+       )
+       VALUES ($1, $2, $3)
+       ON CONFLICT (request_id, user_id)
+       DO UPDATE SET
+         last_read_message_id = GREATEST(
+           conversation_read_cursors.last_read_message_id,
+           EXCLUDED.last_read_message_id
+         ),
+         updated_at = NOW()`,
+      [requestId, userId, lastReadMessageId]
+    );
   },
 };

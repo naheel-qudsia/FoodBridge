@@ -12,8 +12,22 @@ import ErrorMessage from "../../../components/common/ErrorMessage";
 import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import { useAuth } from "../../../hooks/useAuth";
 import { formatDateTime } from "../../../lib/utils";
-import { listMyPickupSchedulesApi } from "../../pickup-schedules/api/pickups.api";
-import type { PickupSchedule } from "../../pickup-schedules/pickups.types";
+import {
+  listMyPickupSchedulesApi,
+  listUnscheduledNotCollectedApi,
+} from "../../pickup-schedules/api/pickups.api";
+import type {
+  PickupSchedule,
+  UnscheduledCollectionException,
+} from "../../pickup-schedules/pickups.types";
+
+type HistoryFilter = "all" | "completed" | "not_collected";
+
+const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "completed", label: "Completed" },
+  { value: "not_collected", label: "Not collected" },
+];
 
 function formatConfirmationTime(value: string): string {
   const parsed = Date.parse(value);
@@ -38,6 +52,10 @@ export default function CollectionHistoryPage() {
   const { currentUser } = useAuth();
   const isBusiness = currentUser?.role === "business";
   const [schedules, setSchedules] = useState<PickupSchedule[]>([]);
+  const [unscheduledExceptions, setUnscheduledExceptions] = useState<
+    UnscheduledCollectionException[]
+  >([]);
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -45,7 +63,12 @@ export default function CollectionHistoryPage() {
     setError("");
     setLoading(true);
     try {
-      setSchedules(await listMyPickupSchedulesApi());
+      const [scheduleItems, exceptionItems] = await Promise.all([
+        listMyPickupSchedulesApi(),
+        listUnscheduledNotCollectedApi(),
+      ]);
+      setSchedules(scheduleItems);
+      setUnscheduledExceptions(exceptionItems);
     } catch (err) {
       setError(
         err instanceof Error
@@ -60,9 +83,14 @@ export default function CollectionHistoryPage() {
   useEffect(() => {
     let active = true;
 
-    listMyPickupSchedulesApi()
-      .then((items) => {
-        if (active) setSchedules(items);
+    Promise.all([
+      listMyPickupSchedulesApi(),
+      listUnscheduledNotCollectedApi(),
+    ])
+      .then(([scheduleItems, exceptionItems]) => {
+        if (!active) return;
+        setSchedules(scheduleItems);
+        setUnscheduledExceptions(exceptionItems);
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -115,14 +143,18 @@ export default function CollectionHistoryPage() {
     [schedules]
   );
 
+  const notCollectedCount =
+    notCollectedDonations.length + unscheduledExceptions.length;
+  const historyCount = completedDonations.length + notCollectedCount;
+
   return (
     <div className="listings-page">
       <section className="listings-hero">
         <div>
-          <h2>Completed Donation History</h2>
+          <h2>Collection History</h2>
           <p>
-            Review completed collections and confirmation timestamps for
-            donations associated with your account.
+            Review completed collections and not-collected donations associated
+            with your account.
           </p>
         </div>
         <div className="listings-hero-actions">
@@ -144,8 +176,7 @@ export default function CollectionHistoryPage() {
 
       {loading ? (
         <LoadingSpinner label="Loading completed donation history…" />
-      ) : completedDonations.length === 0 &&
-        notCollectedDonations.length === 0 ? (
+      ) : historyCount === 0 ? (
         <EmptyState
           icon={<History size={24} strokeWidth={1.9} />}
           title="No collection history yet"
@@ -153,11 +184,72 @@ export default function CollectionHistoryPage() {
         />
       ) : (
         <>
-          {completedDonations.length > 0 && (
-            <section aria-labelledby="completed-history-heading">
-              <h3 id="completed-history-heading">Completed donations</h3>
-              <div className="listings-grid">
-                {completedDonations.map((schedule) => {
+          <section
+            className="listings-toolbar"
+            aria-label="Filter collection history"
+          >
+            <div
+              className="filter-pills"
+              role="tablist"
+              aria-label="Collection outcome"
+            >
+              {HISTORY_FILTERS.map((option) => {
+                const active = historyFilter === option.value;
+                const count =
+                  option.value === "all"
+                    ? historyCount
+                    : option.value === "completed"
+                      ? completedDonations.length
+                      : notCollectedCount;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`filter-pill ${active ? "is-active" : ""}`}
+                    onClick={() => setHistoryFilter(option.value)}
+                  >
+                    {option.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {historyFilter === "not_collected" && (
+            <p>
+              Not-collected donations include missed pickups and approved
+              requests that passed their deadline without a schedule.
+            </p>
+          )}
+
+          {((historyFilter === "completed" &&
+            completedDonations.length === 0) ||
+            (historyFilter === "not_collected" &&
+              notCollectedCount === 0)) ? (
+            <EmptyState
+              icon={<History size={24} strokeWidth={1.9} />}
+              title={
+                historyFilter === "completed"
+                  ? "No completed donations"
+                  : "No not-collected donations"
+              }
+              description="Choose another filter to view the rest of your collection history."
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => setHistoryFilter("all")}
+                >
+                  Show all
+                </Button>
+              }
+            />
+          ) : (
+            <div className="listings-grid">
+              {(historyFilter === "all" ||
+                historyFilter === "completed") &&
+                completedDonations.map((schedule) => {
                   const handover = schedule.confirmations.businessHandover!;
                   const receipt = schedule.confirmations.recipientReceipt!;
 
@@ -234,21 +326,10 @@ export default function CollectionHistoryPage() {
                     </article>
                   );
                 })}
-              </div>
-            </section>
-          )}
 
-          {notCollectedDonations.length > 0 && (
-            <section aria-labelledby="not-collected-history-heading">
-              <h3 id="not-collected-history-heading">
-                Not-collected exceptions
-              </h3>
-              <p>
-                These approved donations were reported as not collected and
-                their reserved quantities were released.
-              </p>
-              <div className="listings-grid">
-                {notCollectedDonations.map((schedule) => {
+              {(historyFilter === "all" ||
+                historyFilter === "not_collected") &&
+                notCollectedDonations.map((schedule) => {
                   const exception = schedule.collectionException;
 
                   return (
@@ -323,8 +404,82 @@ export default function CollectionHistoryPage() {
                     </article>
                   );
                 })}
-              </div>
-            </section>
+
+              {(historyFilter === "all" ||
+                historyFilter === "not_collected") &&
+                unscheduledExceptions.map((item) => {
+                  const exception = item.collectionException;
+
+                  return (
+                    <article
+                      className="listing-card"
+                      key={`unscheduled-${item.requestId}`}
+                    >
+                      <div className="listing-card-tags">
+                        <span className="listing-category-tag">
+                          <AlertTriangle
+                            size={12}
+                            strokeWidth={2.2}
+                            aria-hidden="true"
+                          />
+                          <span>Not collected</span>
+                        </span>
+                        <span className="listing-category-tag">
+                          Request #{item.requestId}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="listing-card-title">{item.foodName}</h3>
+                        <span className="listing-card-business">
+                          {isBusiness
+                            ? item.organizationName
+                            : item.businessName}
+                          {" · "}
+                          {item.requestedQuantity} {item.unit}
+                        </span>
+                      </div>
+
+                      <div className="listing-meta-list">
+                        <div className="listing-meta-item">
+                          <CalendarClock
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            No pickup was scheduled before the collection
+                            deadline on{" "}
+                            {formatDateTime(item.collectionDeadline)}.
+                          </span>
+                        </div>
+                        <div className="listing-meta-item">
+                          <AlertTriangle
+                            size={14}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Recorded by {exception.reportedByName} on{" "}
+                            {formatConfirmationTime(exception.reportedAt)}
+                          </span>
+                        </div>
+                        <div className="listing-card-condition">
+                          <span>Quantity released:</span>{" "}
+                          {exception.releasedQuantity} {item.unit}
+                        </div>
+                        {exception.notes && (
+                          <div className="listing-meta-item">
+                            <span>
+                              <strong>Record:</strong> {exception.notes}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+            </div>
           )}
         </>
       )}

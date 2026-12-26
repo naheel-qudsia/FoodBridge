@@ -5,12 +5,22 @@ import type {
   CreatePickupSchedulePayload,
   PickupSchedule,
   PickupScheduleFormPayload,
+  UnscheduledCollectionException,
 } from "../pickups.types";
 
 export async function listMyPickupSchedulesApi(): Promise<PickupSchedule[]> {
   const response = await apiRequest<ApiSuccessPayload<PickupSchedule[]>>(
     "/pickups/mine"
   );
+  return response.data;
+}
+
+export async function listUnscheduledNotCollectedApi(): Promise<
+  UnscheduledCollectionException[]
+> {
+  const response = await apiRequest<
+    ApiSuccessPayload<UnscheduledCollectionException[]>
+  >("/pickups/not-collected-without-schedule");
   return response.data;
 }
 

@@ -6,6 +6,7 @@ import type {
   PickupScheduleInput,
   PickupScheduleItem,
   PickupScheduleRow,
+  UnscheduledCollectionExceptionItem,
 } from "./pickups.types";
 
 function formatDateOnly(value: string | Date): string {
@@ -167,6 +168,33 @@ export const pickupsService = {
     return rows.map(mapSchedule);
   },
 
+  async listUnscheduledNotCollectedForUser(
+    userId: number
+  ): Promise<UnscheduledCollectionExceptionItem[]> {
+    const rows =
+      await pickupsRepository.listUnscheduledNotCollectedForUser(userId);
+    return rows.map((row) => ({
+      requestId: row.request_id,
+      listingId: row.listing_id,
+      foodName: row.food_name,
+      requestedQuantity: Number(row.requested_quantity),
+      unit: row.unit_symbol,
+      collectionDeadline: formatTimestamp(row.collection_deadline),
+      businessName: row.business_name,
+      organizationName: row.organization_name,
+      collectionException: {
+        reportedByUserId: row.exception_reported_by_user_id,
+        reportedByName:
+          row.exception_reported_by_user_id === null
+            ? "System"
+            : row.exception_reported_by_name ?? "Unknown user",
+        reportedAt: formatTimestamp(row.exception_reported_at),
+        releasedQuantity: Number(row.exception_quantity),
+        notes: row.exception_notes ?? "",
+      },
+    }));
+  },
+
   async listSchedulableRequests(
     userId: number
   ): Promise<ApprovedRequestWithoutSchedule[]> {
@@ -259,6 +287,12 @@ export const pickupsService = {
         userId,
         input
       );
+      if (!created) {
+        throw new ApiError(
+          409,
+          "This request can no longer be scheduled because it is no longer approved or its collection deadline has passed."
+        );
+      }
       return mapSchedule(created);
     } catch (error) {
       mapDatabaseError(error);

@@ -42,6 +42,18 @@ export interface PickupExceptionSummary {
   notes: string;
 }
 
+export interface UnscheduledCollectionException {
+  requestId: number;
+  listingId: number;
+  foodName: string;
+  requestedQuantity: number;
+  unit: string;
+  collectionDeadline: string;
+  businessName: string;
+  organizationName: string;
+  collectionException: PickupExceptionSummary;
+}
+
 export interface ApprovedRequestWithoutSchedule {
   requestId: number;
   listingId: number;

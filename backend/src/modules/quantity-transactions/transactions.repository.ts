@@ -19,6 +19,32 @@ interface ListingQuantityUpdateRow extends QueryResultRow {
 
 // Repository for quantity operations and transaction history.
 export const quantityTransactionsRepository = {
+  async listApprovedRequestsPastDeadlineWithoutSchedule(): Promise<
+    { request_id: number; receiving_organization_id: number }[]
+  > {
+    const result = await query<{
+      request_id: number;
+      receiving_organization_id: number;
+    }>(
+      `SELECT dr.request_id, dr.receiving_organization_id
+       FROM donation_requests dr
+       JOIN food_listings fl
+         ON fl.listing_id = dr.listing_id
+       LEFT JOIN pickup_schedules ps
+         ON ps.request_id = dr.request_id
+       WHERE dr.request_status = 'approved'
+         AND fl.collection_deadline <= NOW()
+         AND ps.schedule_id IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+           FROM collection_confirmations cc
+           WHERE cc.request_id = dr.request_id
+         )
+       ORDER BY fl.collection_deadline ASC, dr.request_id ASC`
+    );
+    return result.rows;
+  },
+
   async getCollectionConfirmationCount(
     client: PoolClient,
     requestId: number
@@ -60,6 +86,7 @@ export const quantityTransactionsRepository = {
          dr.request_status,
 
          fl.business_id,
+         (fl.collection_deadline <= NOW()) AS collection_deadline_passed,
          fl.total_quantity,
          fl.reserved_quantity,
          fl.collected_quantity,
@@ -96,6 +123,7 @@ export const quantityTransactionsRepository = {
          dr.request_status,
 
          fl.business_id,
+         (fl.collection_deadline <= NOW()) AS collection_deadline_passed,
          fl.total_quantity,
          fl.reserved_quantity,
          fl.collected_quantity,
