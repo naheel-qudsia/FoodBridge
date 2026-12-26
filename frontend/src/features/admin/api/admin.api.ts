@@ -1,13 +1,15 @@
 
 import { apiRequest } from "../../../lib/api/client";
-
 import type {
   AdminAccount,
   AdminAccountFilters,
+  UpdateAdminAccountStatusPayload,
   AdminListing,
   AdminListingFilters,
-  UpdateAdminAccountStatusPayload,
+  AdminMonitoredMessage,
+  AdminDashboardSummary,
 } from "../admin.types";
+
 
 interface ApiResponse<T> {
   success?: boolean;
@@ -105,4 +107,31 @@ export async function closeAdminListingApi(
       method: "DELETE",
     }
   );
+}
+
+
+// ==========================================
+// READ-ONLY MESSAGE MONITORING
+// ==========================================
+
+export async function listAdminMessagesApi(): Promise<
+  AdminMonitoredMessage[]
+> {
+  const response = await apiRequest<ApiResponse<AdminMonitoredMessage[]>>(
+    "/admin/messages"
+  );
+
+  return response.data;
+}
+
+// ==========================================
+// ADMIN DASHBOARD SUMMARY
+// ==========================================
+
+export async function getAdminDashboardSummaryApi(): Promise<AdminDashboardSummary> {
+  const response = await apiRequest<ApiResponse<AdminDashboardSummary>>(
+    "/admin/dashboard-summary"
+  );
+
+  return response.data;
 }

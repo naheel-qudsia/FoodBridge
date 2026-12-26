@@ -8,6 +8,12 @@ export const adminRouter = Router();
 
 adminRouter.use(authenticate, authorize("admin"));
 
+// Dashboard
+adminRouter.get(
+  "/dashboard-summary",
+  adminController.getDashboardSummary
+);
+
 // Accounts
 adminRouter.get("/accounts", adminController.listAccounts);
 adminRouter.get("/accounts/:userId", adminController.getAccount);

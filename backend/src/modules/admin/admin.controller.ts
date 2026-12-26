@@ -9,6 +9,24 @@ export const adminController = {
   // ==========================================
   // ACCOUNT MANAGEMENT
   // ==========================================
+// ==========================================
+// ADMIN DASHBOARD SUMMARY
+// ==========================================
+
+async getDashboardSummary(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const dashboard = await adminService.getDashboardSummary();
+
+    return sendSuccess(res, dashboard);
+  } catch (error) {
+    return next(error);
+  }
+},
+
 
   async listAccounts(
     req: Request,

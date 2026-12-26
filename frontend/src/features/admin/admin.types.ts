@@ -82,3 +82,69 @@ export interface AdminListingFilters {
   status?: AdminListingStatus | "all";
   search?: string;
 }
+
+export interface AdminMonitoredMessage {
+  id: number;
+  requestId: number;
+  senderId: number;
+  senderName: string;
+  senderRole: "business" | "receiving_organization" | "admin" | "user";
+  receiverId: number;
+  receiverName: string;
+  body: string;
+  createdAt: string;
+  isDeleted: boolean;
+}
+
+export interface AdminDashboardSummary {
+  summary: {
+    accounts: {
+      total: number;
+      businesses: number;
+      organizations: number;
+      active: number;
+      deactivated: number;
+      pending: number;
+    };
+
+    listings: {
+      total: number;
+      available: number;
+      fullyReserved: number;
+      completed: number;
+      closed: number;
+      expired: number;
+    };
+
+    requests: {
+      total: number;
+      pending: number;
+      approved: number;
+      rejected: number;
+      cancelled: number;
+      collected: number;
+      notCollected: number;
+    };
+
+    pickups: {
+      total: number;
+      scheduled: number;
+      completed: number;
+      cancelled: number;
+      missed: number;
+    };
+
+    messages: {
+      total: number;
+    };
+  };
+
+  recentActivity: AdminRecentActivity[];
+}
+
+export interface AdminRecentActivity {
+  id: string;
+  type: string;
+  description: string;
+  createdAt: string;
+}

@@ -1,7 +1,9 @@
 
 import type { AccountStatus } from "../../types/common.types";
 import { ApiError } from "../../utils/api-error";
+
 import { adminRepository } from "./admin.repository";
+
 import type {
   AdminAccountRow,
   AdminListingRow,
@@ -26,37 +28,18 @@ const LISTING_STATUSES = [
   "expired",
 ] as const;
 
-function mapAccount(row: AdminAccountRow) {
-  const accountName = row.profile_name ?? row.full_name;
-
-  return {
-    id: row.id,
-    userId: row.id,
-    fullName: row.full_name,
-    accountName,
-    email: row.email,
-    role: row.role,
-    accountStatus: row.account_status,
-    statusReason: undefined,
-    createdAt: row.created_at,
-
-    profile: {
-      name: accountName,
-      type: row.profile_type ?? "other",
-      phone: row.phone ?? "",
-      address: row.address ?? "",
-      city: row.city ?? "",
-      country: row.country ?? "",
-    },
-  };
-}
-
 function formatTimestamp(value: string | Date): string {
   return value instanceof Date ? value.toISOString() : value;
 }
 
-function formatDateOnly(value: string | Date | null): string {
-  if (!value) return "";
+function formatNullableTimestamp(
+  value: string | Date | null
+): string | null {
+  return value ? formatTimestamp(value) : null;
+}
+
+function formatDateOnly(value: string | Date | null): string | null {
+  if (!value) return null;
 
   if (value instanceof Date) {
     return value.toISOString().slice(0, 10);
@@ -64,6 +47,42 @@ function formatDateOnly(value: string | Date | null): string {
 
   return value.slice(0, 10);
 }
+
+// ==========================================
+// ACCOUNT RESPONSE MAPPING
+// ==========================================
+
+function mapAccount(row: AdminAccountRow) {
+  return {
+    userId: row.id,
+    fullName: row.full_name,
+    email: row.email,
+
+    role: row.role as "business" | "receiving_organization",
+    accountStatus: row.account_status,
+    profileCompleted: row.profile_completed,
+
+    accountName: row.profile_name,
+    accountType: row.profile_type,
+
+    contactPhone: row.phone,
+    contactEmail: row.contact_email,
+
+    address: row.address,
+    city: row.city,
+    country: row.country,
+
+    websiteUrl: row.website_url,
+    description: row.profile_description,
+
+    createdAt: formatNullableTimestamp(row.created_at),
+    lastLoginAt: formatNullableTimestamp(row.last_login_at),
+  };
+}
+
+// ==========================================
+// FOOD LISTING RESPONSE MAPPING
+// ==========================================
 
 function mapListing(row: AdminListingRow) {
   const totalQuantity = Number(row.total_quantity);
@@ -89,8 +108,8 @@ function mapListing(row: AdminListingRow) {
     businessName: row.business_name,
     businessContactName: row.business_contact_name,
     businessEmail: row.business_email,
-    businessPhone: row.business_phone ?? "",
-    businessCity: row.business_city ?? "",
+    businessPhone: row.business_phone,
+    businessCity: row.business_city,
 
     foodName: row.food_name,
     category: row.category_name,
@@ -108,14 +127,79 @@ function mapListing(row: AdminListingRow) {
     pickupInstructions: row.pickup_instructions ?? "",
     storageInfo: row.storage_information ?? "",
     allergenInfo: row.allergen_information ?? "",
-    expiryDate: formatDateOnly(row.expiry_date),
+    expiryDate: formatDateOnly(row.expiry_date) ?? "",
 
     status: row.listing_status,
     createdAt: formatTimestamp(row.created_at),
   };
 }
 
+// ==========================================
+// ADMIN SERVICE
+// ==========================================
+
 export const adminService = {
+  // ==========================================
+  // ADMIN DASHBOARD SUMMARY
+  // ==========================================
+
+  async getDashboardSummary() {
+    const result = await adminRepository.getDashboardSummary();
+
+    const summary = result.summary;
+
+    return {
+      summary: {
+        accounts: {
+          total: Number(summary.total_accounts),
+          businesses: Number(summary.business_accounts),
+          organizations: Number(summary.organization_accounts),
+          active: Number(summary.active_accounts),
+          deactivated: Number(summary.deactivated_accounts),
+          pending: Number(summary.pending_accounts),
+        },
+
+        listings: {
+          total: Number(summary.total_listings),
+          available: Number(summary.available_listings),
+          fullyReserved: Number(summary.fully_reserved_listings),
+          completed: Number(summary.completed_listings),
+          closed: Number(summary.closed_listings),
+          expired: Number(summary.expired_listings),
+        },
+
+        requests: {
+          total: Number(summary.total_requests),
+          pending: Number(summary.pending_requests),
+          approved: Number(summary.approved_requests),
+          rejected: Number(summary.rejected_requests),
+          cancelled: Number(summary.cancelled_requests),
+          collected: Number(summary.collected_requests),
+          notCollected: Number(summary.not_collected_requests),
+        },
+
+        pickups: {
+          total: Number(summary.total_pickups),
+          scheduled: Number(summary.scheduled_pickups),
+          completed: Number(summary.completed_pickups),
+          cancelled: Number(summary.cancelled_pickups),
+          missed: Number(summary.missed_pickups),
+        },
+
+        messages: {
+          total: Number(summary.total_messages),
+        },
+      },
+
+      recentActivity: result.recentActivity.map((activity) => ({
+        id: activity.id,
+        type: activity.type,
+        description: activity.description,
+        createdAt: formatTimestamp(activity.created_at),
+      })),
+    };
+  },
+
   // ==========================================
   // ACCOUNT MANAGEMENT
   // ==========================================
@@ -158,6 +242,7 @@ export const adminService = {
     }
 
     const rows = await adminRepository.listAccounts();
+
     const account = rows.find((row) => row.id === accountId);
 
     if (!account) {
@@ -216,7 +301,8 @@ export const adminService = {
 
     const filteredRows = rows.filter((row) => {
       const matchesStatus =
-        !filters.status || row.listing_status === filters.status;
+        !filters.status ||
+        row.listing_status === filters.status;
 
       const searchableValues = [
         row.food_name,
@@ -269,13 +355,16 @@ export const adminService = {
     return rows.map((message) => ({
       id: message.message_id,
       requestId: message.request_id,
+
       senderId: message.sender_id,
       senderName: message.sender_name,
       senderRole: message.sender_role,
+
       receiverId: message.receiver_id,
       receiverName: message.receiver_name,
+
       body: message.body,
-      createdAt: message.created_at,
+      createdAt: formatTimestamp(message.created_at),
       isDeleted: message.is_deleted,
     }));
   },
