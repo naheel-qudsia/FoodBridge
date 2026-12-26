@@ -2,18 +2,22 @@ import { CalendarClock, Clock, FileText, MapPin, Pencil } from "lucide-react";
 import Button from "../../../components/common/Button";
 import StatusBadge from "../../../components/common/StatusBadge";
 import { formatDateTime } from "../../../lib/utils";
+import CollectionConfirmationPanel from "../../collection-confirmations/components/CollectionConfirmationPanel";
+import type { ConfirmCollectionResult } from "../../collection-confirmations/confirmations.types";
 import type { PickupSchedule } from "../pickups.types";
 
 interface PickupCardProps {
   schedule: PickupSchedule;
   isBusiness: boolean;
   onEdit?: (schedule: PickupSchedule) => void;
+  onConfirmed?: (scheduleId: number, result: ConfirmCollectionResult) => void;
 }
 
 export default function PickupCard({
   schedule,
   isBusiness,
   onEdit,
+  onConfirmed,
 }: PickupCardProps) {
   const canEdit = isBusiness && schedule.requestStatus === "approved";
 
@@ -64,6 +68,16 @@ export default function PickupCard({
         <span>Collection deadline:</span>{" "}
         {formatDateTime(schedule.collectionDeadline)}
       </div>
+
+      <CollectionConfirmationPanel
+        requestId={schedule.requestId}
+        isBusiness={isBusiness}
+        requestStatus={schedule.requestStatus}
+        scheduleStatus={schedule.scheduleStatus}
+        businessHandover={schedule.confirmations.businessHandover}
+        recipientReceipt={schedule.confirmations.recipientReceipt}
+        onConfirmed={(result) => onConfirmed?.(schedule.id, result)}
+      />
 
       {canEdit && onEdit && (
         <div className="listing-card-actions">

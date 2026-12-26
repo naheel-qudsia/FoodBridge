@@ -32,7 +32,12 @@ const SCHEDULE_SELECT = `
 
     ro.receiving_organization_id,
     ro.user_id AS organization_user_id,
-    ro.organization_name
+    ro.organization_name,
+
+    handover.confirmed_by_user_id AS handover_confirmed_by_user_id,
+    handover.confirmed_at AS handover_confirmed_at,
+    receipt.confirmed_by_user_id AS receipt_confirmed_by_user_id,
+    receipt.confirmed_at AS receipt_confirmed_at
   FROM pickup_schedules ps
   JOIN donation_requests dr
     ON dr.request_id = ps.request_id
@@ -44,6 +49,12 @@ const SCHEDULE_SELECT = `
     ON b.business_id = fl.business_id
   JOIN receiving_organizations ro
     ON ro.receiving_organization_id = dr.receiving_organization_id
+  LEFT JOIN collection_confirmations handover
+    ON handover.request_id = dr.request_id
+   AND handover.confirmation_type = 'business_handover'
+  LEFT JOIN collection_confirmations receipt
+    ON receipt.request_id = dr.request_id
+   AND receipt.confirmation_type = 'recipient_receipt'
 `;
 
 export const pickupsRepository = {

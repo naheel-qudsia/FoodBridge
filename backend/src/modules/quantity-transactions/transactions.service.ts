@@ -1,5 +1,6 @@
 
 import { withTransaction } from "../../config/database";
+import type { PoolClient } from "pg";
 import { ApiError } from "../../utils/api-error";
 
 import { quantityTransactionsRepository } from "./transactions.repository";
@@ -397,9 +398,10 @@ export const quantityTransactionsService = {
   // Move reserved food into collected quantity.
   // Call this only after both collection confirmations succeed.
   async collectRequestQuantity(
-    input: CollectRequestQuantityInput
+    input: CollectRequestQuantityInput,
+    transactionClient?: PoolClient
   ): Promise<QuantityOperationResult> {
-    return withTransaction(async (client) => {
+    const collect = async (client: PoolClient) => {
       // 1. Lock the request and listing.
       const request =
         await quantityTransactionsRepository.lockRequestForBusiness(
@@ -531,6 +533,10 @@ export const quantityTransactionsService = {
           newCollectedQuantity
         )
       );
-    });
+    };
+
+    return transactionClient
+      ? collect(transactionClient)
+      : withTransaction(collect);
   },
 };

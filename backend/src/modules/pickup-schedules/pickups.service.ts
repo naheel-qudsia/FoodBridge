@@ -90,6 +90,17 @@ function validatePickupWindow(
 }
 
 function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
+  const formatConfirmation = (
+    confirmedByUserId: number | null,
+    confirmedAt: string | Date | null
+  ) =>
+    confirmedByUserId === null || confirmedAt === null
+      ? null
+      : {
+          confirmedByUserId,
+          confirmedAt: formatTimestamp(confirmedAt),
+        };
+
   return {
     id: row.schedule_id,
     requestId: row.request_id,
@@ -110,6 +121,16 @@ function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
     createdByUserId: row.created_by_user_id,
     createdAt: formatTimestamp(row.created_at),
     updatedAt: formatTimestamp(row.updated_at),
+    confirmations: {
+      businessHandover: formatConfirmation(
+        row.handover_confirmed_by_user_id,
+        row.handover_confirmed_at
+      ),
+      recipientReceipt: formatConfirmation(
+        row.receipt_confirmed_by_user_id,
+        row.receipt_confirmed_at
+      ),
+    },
   };
 }
 

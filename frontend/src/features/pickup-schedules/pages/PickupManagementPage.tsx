@@ -7,6 +7,7 @@ import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import Modal from "../../../components/common/Modal";
 import { useAuth } from "../../../hooks/useAuth";
 import { formatDateTime } from "../../../lib/utils";
+import type { ConfirmCollectionResult } from "../../collection-confirmations/confirmations.types";
 import {
   createPickupScheduleApi,
   listMyPickupSchedulesApi,
@@ -112,6 +113,28 @@ export default function PickupManagementPage() {
     setEditingSchedule(null);
   }
 
+  function handleConfirmationUpdated(
+    scheduleId: number,
+    result: ConfirmCollectionResult
+  ) {
+    setSchedules((prev) =>
+      prev.map((schedule) =>
+        schedule.id === scheduleId
+          ? {
+              ...schedule,
+              confirmations: result.confirmations,
+              scheduleStatus: result.completed
+                ? "completed"
+                : schedule.scheduleStatus,
+              requestStatus: result.completed
+                ? "collected"
+                : schedule.requestStatus,
+            }
+          : schedule
+      )
+    );
+  }
+
   return (
     <div className="listings-page">
       <section className="listings-hero">
@@ -210,6 +233,7 @@ export default function PickupManagementPage() {
                   key={schedule.id}
                   schedule={schedule}
                   isBusiness={isBusiness}
+                  onConfirmed={handleConfirmationUpdated}
                   onEdit={(item) => {
                     setSuccessMessage("");
                     setEditingSchedule(item);
