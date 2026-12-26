@@ -28,6 +28,41 @@ function parsePositiveId(raw: number, label: string): number {
   return raw;
 }
 
+function combineDateTime(dateStr: string, timeStr: string): Date {
+  const parsed = new Date(`${dateStr}T${timeStr}:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new ApiError(400, "Invalid pickup date or time.");
+  }
+  return parsed;
+}
+
+function validatePickupWindow(
+  input: PickupScheduleInput,
+  collectionDeadline: string | Date
+): void {
+  const start = combineDateTime(input.pickupDate, input.pickupStartTime);
+  const end = combineDateTime(input.pickupDate, input.pickupEndTime);
+
+  if (end.getTime() <= start.getTime()) {
+    throw new ApiError(400, "Pickup end time must be after pickup start time.");
+  }
+
+  if (start.getTime() <= Date.now()) {
+    throw new ApiError(
+      400,
+      "Scheduled pickup date and time must not be in the past."
+    );
+  }
+
+  const deadline = new Date(collectionDeadline);
+  if (!Number.isNaN(deadline.getTime()) && end.getTime() > deadline.getTime()) {
+    throw new ApiError(
+      400,
+      "Scheduled pickup window must not exceed the food listing's collection deadline."
+    );
+  }
+}
+
 function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
   return {
     id: row.schedule_id,
@@ -150,6 +185,8 @@ export const pickupsService = {
       );
     }
 
+    validatePickupWindow(input, requestCtx.collection_deadline);
+
     const existing = await pickupsRepository.findByRequestId(validRequestId);
     if (existing) {
       throw new ApiError(
@@ -195,6 +232,8 @@ export const pickupsService = {
         `Cannot update pickup schedule because the donation request status is "${existing.request_status}".`
       );
     }
+
+    validatePickupWindow(input, existing.collection_deadline);
 
     try {
       const updated = await pickupsRepository.update(validScheduleId, input);

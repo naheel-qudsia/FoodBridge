@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate";
 import { authorize } from "../../middleware/authorize";
+import { validate } from "../../middleware/validate";
 import { pickupsController } from "./pickups.controller";
+import {
+  createPickupScheduleSchema,
+  updatePickupScheduleSchema,
+} from "./pickups.validation";
 
 export const pickupsRouter = Router();
 
@@ -21,7 +26,17 @@ pickupsRouter.get(
 pickupsRouter.get("/requests/:requestId", pickupsController.getByRequestId);
 
 // POST /api/pickups — Business creates a schedule for an approved request
-pickupsRouter.post("/", authorize("business"), pickupsController.create);
+pickupsRouter.post(
+  "/",
+  authorize("business"),
+  validate(createPickupScheduleSchema),
+  pickupsController.create
+);
 
 // PATCH /api/pickups/:id — Business updates an existing schedule
-pickupsRouter.patch("/:id", authorize("business"), pickupsController.update);
+pickupsRouter.patch(
+  "/:id",
+  authorize("business"),
+  validate(updatePickupScheduleSchema),
+  pickupsController.update
+);
