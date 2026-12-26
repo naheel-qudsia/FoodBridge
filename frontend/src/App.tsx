@@ -22,6 +22,8 @@ import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPag
 import MyRequestsPage from "./features/donation-requests/pages/MyRequestsPage";
 import IncomingRequestsPage from "./features/donation-requests/pages/IncomingRequestsPage";
 
+import MessagesPage from "./features/messages/pages/MessagesPage";
+
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
 import ReceivingOrganizationProfilePage from "./features/receiving-organizations/pages/ReceivingOrganizationProfilePage";
@@ -114,6 +116,19 @@ function AppContent() {
 
       case "/organization/requests":
         page = <MyRequestsPage onNavigate={navigate} />;
+        break;
+
+      case "/business/messages":
+      case "/organization/messages":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <MessagesPage />
+          </DashboardLayout>
+        );
         break;
 
       case "/profile":
