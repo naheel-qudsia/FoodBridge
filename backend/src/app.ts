@@ -18,6 +18,7 @@ import { receivingOrganizationsRouter } from "./modules/receiving-organizations/
 import { donationRequestsRouter } from "./modules/donation-requests/requests.routes";
 import { collectionConfirmationsRouter } from "./modules/collection-confirmations/confirmations.routes";
 import { messagesRouter } from "./modules/messages/messages.routes";
+import { pickupsRouter } from "./modules/pickup-schedules/pickups.routes";
 
 export const app = express();
 
@@ -50,6 +51,9 @@ app.use(
 );
 // Messaging routes (request-based conversations)
 app.use("/api/messages", messagesRouter);
+
+// Pickup scheduling routes
+app.use("/api/pickups", pickupsRouter);
 
 // Profile routes
 app.use("/api/users", usersRouter);
