@@ -252,9 +252,10 @@ export const quantityTransactionsService = {
   // Release a reservation when an approved request
   // becomes cancelled or not_collected.
   async releaseRequestQuantity(
-    input: ReleaseRequestQuantityInput
+    input: ReleaseRequestQuantityInput,
+    transactionClient?: PoolClient
   ): Promise<QuantityOperationResult> {
-    return withTransaction(async (client) => {
+    const release = async (client: PoolClient) => {
       // 1. Lock the request and listing using NGO ownership.
       const request =
         await quantityTransactionsRepository.lockRequestForOrganization(
@@ -392,7 +393,11 @@ export const quantityTransactionsService = {
           collectedQuantity
         )
       );
-    });
+    };
+
+    return transactionClient
+      ? release(transactionClient)
+      : withTransaction(release);
   },
 
   // Move reserved food into collected quantity.

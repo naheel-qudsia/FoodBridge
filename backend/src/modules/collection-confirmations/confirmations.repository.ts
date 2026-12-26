@@ -141,4 +141,20 @@ export const confirmationsRepository = {
     );
     return (res.rowCount ?? 0) > 0;
   },
+
+  async markScheduleMissed(
+    client: PoolClient,
+    scheduleId: number
+  ): Promise<boolean> {
+    const res = await client.query(
+      `UPDATE pickup_schedules
+       SET schedule_status = 'missed',
+           updated_at = NOW()
+       WHERE schedule_id = $1
+         AND schedule_status = 'scheduled'
+       RETURNING schedule_id`,
+      [scheduleId]
+    );
+    return (res.rowCount ?? 0) > 0;
+  },
 };

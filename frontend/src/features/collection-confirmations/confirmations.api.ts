@@ -16,3 +16,20 @@ export async function confirmCollectionApi(
   });
   return response.data;
 }
+
+export interface NotCollectedResult {
+  requestId: number;
+  requestStatus: "not_collected";
+  scheduleStatus: "missed";
+  releasedQuantity: number;
+}
+
+export async function reportNotCollectedApi(
+  requestId: number
+): Promise<NotCollectedResult> {
+  const response = await apiRequest<ApiSuccessPayload<NotCollectedResult>>(
+    `/collection-confirmations/requests/${requestId}/not-collected`,
+    { method: "POST" }
+  );
+  return response.data;
+}

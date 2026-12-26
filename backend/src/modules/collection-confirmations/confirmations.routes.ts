@@ -21,3 +21,10 @@ collectionConfirmationsRouter.post(
   authorize("receiving_organization"),
   confirmationsController.confirmReceipt
 );
+
+// Either participant may report an approved donation that was not collected.
+collectionConfirmationsRouter.post(
+  "/requests/:requestId/not-collected",
+  authorize("business", "receiving_organization"),
+  confirmationsController.reportNotCollected
+);
