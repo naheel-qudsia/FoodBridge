@@ -1,3 +1,4 @@
+
 import { withTransaction } from "../../config/database";
 import { ApiError } from "../../utils/api-error";
 
@@ -247,18 +248,18 @@ export const quantityTransactionsService = {
     });
   },
 
-  // Release a reservation when the request legitimately
+  // Release a reservation when an approved request
   // becomes cancelled or not_collected.
   async releaseRequestQuantity(
     input: ReleaseRequestQuantityInput
   ): Promise<QuantityOperationResult> {
     return withTransaction(async (client) => {
-      // 1. Lock the request and listing.
+      // 1. Lock the request and listing using NGO ownership.
       const request =
-        await quantityTransactionsRepository.lockRequestForBusiness(
+        await quantityTransactionsRepository.lockRequestForOrganization(
           client,
           input.requestId,
-          input.businessId
+          input.receivingOrganizationId
         );
 
       if (!request) {
@@ -318,7 +319,14 @@ export const quantityTransactionsService = {
       const reservedQuantity = toCents(request.reserved_quantity);
       const collectedQuantity = toCents(request.collected_quantity);
 
-      // 4. Restore the reservation.
+      if (quantity > reservedQuantity) {
+        throw new ApiError(
+          409,
+          "The reserved quantity is inconsistent with the reservation record."
+        );
+      }
+
+      // 4. Restore the reserved quantity.
       const released =
         await quantityTransactionsRepository.releaseListingQuantity(
           client,
@@ -333,7 +341,7 @@ export const quantityTransactionsService = {
         );
       }
 
-      // 5. Record the release.
+      // 5. Record the release transaction.
       await quantityTransactionsRepository.createTransaction(
         client,
         {
@@ -353,7 +361,7 @@ export const quantityTransactionsService = {
         await quantityTransactionsRepository.releaseApprovedRequest(
           client,
           request.request_id,
-          input.businessId,
+          input.receivingOrganizationId,
           input.targetStatus
         );
 
@@ -364,6 +372,7 @@ export const quantityTransactionsService = {
         );
       }
 
+      // 7. Calculate the resulting quantities.
       const newReservedQuantity =
         reservedQuantity - quantity;
 

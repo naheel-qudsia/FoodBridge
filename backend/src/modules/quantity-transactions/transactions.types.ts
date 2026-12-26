@@ -75,7 +75,7 @@ export interface ReserveRequestQuantityInput {
 // Input for releasing a previously reserved quantity.
 export interface ReleaseRequestQuantityInput {
   requestId: number;
-  businessId: number;
+  receivingOrganizationId: number;
   performedByUserId: number;
   targetStatus: "cancelled" | "not_collected";
   notes?: string | null;

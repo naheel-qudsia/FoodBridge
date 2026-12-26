@@ -1,3 +1,4 @@
+
 import { ApiError } from "../../utils/api-error";
 
 import {
@@ -11,6 +12,7 @@ import {
 import {
   quantityTransactionsService,
 } from "../quantity-transactions/transactions.service";
+
 import {
   donationRequestsRepository,
 } from "./requests.repository";
@@ -318,7 +320,7 @@ export const donationRequestsService = {
     return rows.map(mapMyRequest);
   },
 
-  // Cancel one of the organization's pending requests.
+  // Cancel a pending or approved request belonging to the organization.
   async cancelDonationRequest(
     userId: number,
     requestId: number
@@ -340,6 +342,7 @@ export const donationRequestsService = {
     const organizationId =
       organization.receiving_organization_id;
 
+    // Find the request and verify organization ownership.
     const existing =
       await donationRequestsRepository.findByIdForOrganization(
         requestId,
@@ -350,27 +353,59 @@ export const donationRequestsService = {
       throw new ApiError(404, "Donation request not found.");
     }
 
-    if (existing.request_status !== "pending") {
+    // A pending request can be cancelled without changing quantities.
+    if (existing.request_status === "pending") {
+      const cancelled =
+        await donationRequestsRepository.cancelPending(
+          requestId,
+          organizationId
+        );
+
+      if (!cancelled) {
+        throw new ApiError(
+          409,
+          "This donation request is no longer pending and cannot be cancelled."
+        );
+      }
+    }
+
+    // An approved request must release its reserved quantity.
+    else if (existing.request_status === "approved") {
+      await quantityTransactionsService.releaseRequestQuantity({
+        requestId,
+        receivingOrganizationId: organizationId,
+        performedByUserId: userId,
+        targetStatus: "cancelled",
+        notes: "Reservation released because the receiving organization cancelled the request.",
+      });
+    }
+
+    // Collected, rejected, cancelled and other statuses cannot be cancelled.
+    else {
       throw new ApiError(
         409,
-        "Only pending donation requests can be cancelled."
+        "Only pending or approved donation requests can be cancelled."
       );
     }
 
-    const cancelled =
-      await donationRequestsRepository.cancelPending(
-        requestId,
+    // Retrieve the updated request with its listing information.
+    const updatedRows =
+      await donationRequestsRepository.listByReceivingOrganizationId(
         organizationId
       );
 
-    if (!cancelled) {
+    const updatedRequest = updatedRows.find(
+      (row) => row.request_id === requestId
+    );
+
+    if (!updatedRequest) {
       throw new ApiError(
-        409,
-        "This donation request is no longer pending and cannot be cancelled."
+        500,
+        "The request was cancelled, but its updated details could not be retrieved."
       );
     }
 
-    return mapDonationRequest(cancelled);
+    return mapMyRequest(updatedRequest);
   },
 
   // Retrieve incoming requests for the authenticated Business.
@@ -402,7 +437,6 @@ export const donationRequestsService = {
       throw new ApiError(400, "Invalid donation request ID.");
     }
 
-    // Resolve the Business profile from the authenticated user.
     const business =
       await businessesRepository.findByUserId(userId);
 
@@ -413,16 +447,12 @@ export const donationRequestsService = {
       );
     }
 
-    // The quantity service verifies ownership, locks the request
-    // and listing, checks availability, reserves the quantity,
-    // records the transaction and approves the request.
     return quantityTransactionsService.reserveRequestQuantity({
       requestId,
       businessId: business.business_id,
       performedByUserId: userId,
     });
   },
-
 
   // Reject a pending request belonging to the authenticated Business.
   async rejectDonationRequest(

@@ -1,7 +1,9 @@
+
 import type {
   PoolClient,
   QueryResultRow,
 } from "pg";
+
 import { query } from "../../config/database";
 
 import type {
@@ -9,7 +11,6 @@ import type {
   LockedRequestQuantityRow,
   QuantityTransactionRow,
   QuantityTransactionType,
-  QuantityRequestStatus,
 } from "./transactions.types";
 
 interface ListingQuantityUpdateRow extends QueryResultRow {
@@ -18,7 +19,7 @@ interface ListingQuantityUpdateRow extends QueryResultRow {
 
 // Repository for quantity operations and transaction history.
 export const quantityTransactionsRepository = {
-  // Lock the request and its listing before a quantity operation.
+  // Lock the request and its listing before a Business quantity operation.
   async lockRequestForBusiness(
     client: PoolClient,
     requestId: number,
@@ -49,6 +50,42 @@ export const quantityTransactionsRepository = {
 
        FOR UPDATE OF dr, fl`,
       [requestId, businessId]
+    );
+
+    return result.rows[0] ?? null;
+  },
+
+  // Lock the request and its listing while verifying NGO ownership.
+  async lockRequestForOrganization(
+    client: PoolClient,
+    requestId: number,
+    receivingOrganizationId: number
+  ): Promise<LockedRequestQuantityRow | null> {
+    const result = await client.query<LockedRequestQuantityRow>(
+      `SELECT
+         dr.request_id,
+         dr.listing_id,
+         dr.requested_quantity,
+         dr.request_status,
+
+         fl.business_id,
+         fl.total_quantity,
+         fl.reserved_quantity,
+         fl.collected_quantity,
+         fl.listing_status,
+         fl.collection_deadline,
+         fl.expiry_date
+
+       FROM donation_requests dr
+
+       JOIN food_listings fl
+         ON fl.listing_id = dr.listing_id
+
+       WHERE dr.request_id = $1
+         AND dr.receiving_organization_id = $2
+
+       FOR UPDATE OF dr, fl`,
+      [requestId, receivingOrganizationId]
     );
 
     return result.rows[0] ?? null;
@@ -318,28 +355,26 @@ export const quantityTransactionsRepository = {
   },
 
   // Change an approved request to cancelled or not_collected.
+  // Verify ownership through the receiving organization.
   async releaseApprovedRequest(
     client: PoolClient,
     requestId: number,
-    businessId: number,
+    receivingOrganizationId: number,
     targetStatus: "cancelled" | "not_collected"
   ): Promise<boolean> {
     const result = await client.query(
-      `UPDATE donation_requests dr
+      `UPDATE donation_requests
 
        SET
          request_status = $3,
          updated_at = NOW()
 
-       FROM food_listings fl
+       WHERE request_id = $1
+         AND receiving_organization_id = $2
+         AND request_status = 'approved'
 
-       WHERE dr.request_id = $1
-         AND fl.listing_id = dr.listing_id
-         AND fl.business_id = $2
-         AND dr.request_status = 'approved'
-
-       RETURNING dr.request_id`,
-      [requestId, businessId, targetStatus]
+       RETURNING request_id`,
+      [requestId, receivingOrganizationId, targetStatus]
     );
 
     return (result.rowCount ?? 0) > 0;
