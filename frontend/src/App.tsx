@@ -23,6 +23,7 @@ import MyRequestsPage from "./features/donation-requests/pages/MyRequestsPage";
 import IncomingRequestsPage from "./features/donation-requests/pages/IncomingRequestsPage";
 
 import MessagesPage from "./features/messages/pages/MessagesPage";
+import PickupManagementPage from "./features/pickup-schedules/pages/PickupManagementPage";
 
 import UserProfilePage from "./features/users/pages/UserProfilePage";
 import BusinessProfilePage from "./features/businesses/pages/BusinessProfilePage";
@@ -127,6 +128,19 @@ function AppContent() {
             onNavigate={navigate}
           >
             <MessagesPage />
+          </DashboardLayout>
+        );
+        break;
+
+      case "/business/pickups":
+      case "/organization/pickups":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <PickupManagementPage />
           </DashboardLayout>
         );
         break;

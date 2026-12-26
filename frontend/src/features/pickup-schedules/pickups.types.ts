@@ -1,0 +1,50 @@
+import type { RequestStatus } from "../messages/messages.types";
+
+export type ScheduleStatus = "scheduled" | "completed" | "cancelled" | "missed";
+
+export interface PickupSchedule {
+  id: number;
+  requestId: number;
+  listingId: number;
+  foodName: string;
+  requestedQuantity: number;
+  unit: string;
+  requestStatus: RequestStatus;
+  collectionDeadline: string;
+  businessName: string;
+  organizationName: string;
+  pickupDate: string;
+  pickupStartTime: string;
+  pickupEndTime: string;
+  pickupAddress: string;
+  scheduleStatus: ScheduleStatus;
+  notes: string;
+  createdByUserId: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApprovedRequestWithoutSchedule {
+  requestId: number;
+  listingId: number;
+  foodName: string;
+  requestedQuantity: number;
+  unit: string;
+  collectionDeadline: string;
+  defaultPickupAddress: string;
+  organizationName: string;
+}
+
+export interface PickupScheduleFormPayload {
+  pickupDate: string;
+  pickupStartTime: string;
+  pickupEndTime: string;
+  pickupAddress: string;
+  notes?: string;
+  timezoneOffsetMinutes?: number;
+}
+
+export interface CreatePickupSchedulePayload extends PickupScheduleFormPayload {
+  requestId: number;
+}
+
