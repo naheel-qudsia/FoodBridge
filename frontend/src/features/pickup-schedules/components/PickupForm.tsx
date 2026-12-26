@@ -102,6 +102,7 @@ export default function PickupForm({
         pickupEndTime,
         pickupAddress: trimmedAddress,
         notes: notes.trim() || undefined,
+        timezoneOffsetMinutes: start.getTimezoneOffset(),
       });
     } catch (err) {
       setError(

@@ -28,7 +28,25 @@ function parsePositiveId(raw: number, label: string): number {
   return raw;
 }
 
-function combineDateTime(dateStr: string, timeStr: string): Date {
+function combineDateTime(
+  dateStr: string,
+  timeStr: string,
+  timezoneOffsetMinutes?: number
+): Date {
+  if (typeof timezoneOffsetMinutes === "number") {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    const [hour, minute] = timeStr.split(":").map(Number);
+    if (
+      [year, month, day, hour, minute].some((value) => !Number.isFinite(value))
+    ) {
+      throw new ApiError(400, "Invalid pickup date or time.");
+    }
+    const utcMs =
+      Date.UTC(year!, month! - 1, day!, hour!, minute!, 0, 0) +
+      timezoneOffsetMinutes * 60_000;
+    return new Date(utcMs);
+  }
+
   const parsed = new Date(`${dateStr}T${timeStr}:00`);
   if (Number.isNaN(parsed.getTime())) {
     throw new ApiError(400, "Invalid pickup date or time.");
@@ -40,8 +58,16 @@ function validatePickupWindow(
   input: PickupScheduleInput,
   collectionDeadline: string | Date
 ): void {
-  const start = combineDateTime(input.pickupDate, input.pickupStartTime);
-  const end = combineDateTime(input.pickupDate, input.pickupEndTime);
+  const start = combineDateTime(
+    input.pickupDate,
+    input.pickupStartTime,
+    input.timezoneOffsetMinutes
+  );
+  const end = combineDateTime(
+    input.pickupDate,
+    input.pickupEndTime,
+    input.timezoneOffsetMinutes
+  );
 
   if (end.getTime() <= start.getTime()) {
     throw new ApiError(400, "Pickup end time must be after pickup start time.");

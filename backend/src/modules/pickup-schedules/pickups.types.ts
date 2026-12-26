@@ -9,6 +9,8 @@ export interface PickupScheduleInput {
   pickupEndTime: string; // HH:MM
   pickupAddress: string;
   notes?: string;
+  /** Browser Date.getTimezoneOffset() (UTC - local, in minutes). */
+  timezoneOffsetMinutes?: number;
 }
 
 export interface CreatePickupScheduleInput extends PickupScheduleInput {

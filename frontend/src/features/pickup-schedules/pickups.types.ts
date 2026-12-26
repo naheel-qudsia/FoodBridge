@@ -41,6 +41,7 @@ export interface PickupScheduleFormPayload {
   pickupEndTime: string;
   pickupAddress: string;
   notes?: string;
+  timezoneOffsetMinutes?: number;
 }
 
 export interface CreatePickupSchedulePayload extends PickupScheduleFormPayload {

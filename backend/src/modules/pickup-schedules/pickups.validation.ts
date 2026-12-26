@@ -26,6 +26,12 @@ const pickupFields = {
     .trim()
     .max(500, "Pickup instructions must be at most 500 characters.")
     .optional(),
+  timezoneOffsetMinutes: z
+    .number()
+    .int()
+    .min(-840)
+    .max(840)
+    .optional(),
 };
 
 export const createPickupScheduleSchema = z
