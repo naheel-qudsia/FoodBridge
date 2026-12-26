@@ -6,18 +6,24 @@ import { adminController } from "./admin.controller";
 
 export const adminRouter = Router();
 
-// All Admin endpoints require authentication and Admin authorization.
 adminRouter.use(authenticate, authorize("admin"));
 
-// Get all Business and Receiving Organization accounts.
-// Supports role, status, and search query parameters.
+// Accounts
 adminRouter.get("/accounts", adminController.listAccounts);
-
-// Get one account by its user ID.
 adminRouter.get("/accounts/:userId", adminController.getAccount);
 
-// Activate, deactivate, or reactivate an account.
 adminRouter.patch(
   "/accounts/:userId/status",
   adminController.updateAccountStatus
 );
+
+// Food listings
+adminRouter.get("/listings", adminController.listListings);
+
+adminRouter.delete(
+  "/listings/:listingId",
+  adminController.removeListing
+);
+
+// Read-only messages
+adminRouter.get("/messages", adminController.listMessages);

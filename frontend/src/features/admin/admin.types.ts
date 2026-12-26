@@ -38,3 +38,47 @@ export interface AdminAccountFilters {
 export interface UpdateAdminAccountStatusPayload {
   status: "active" | "deactivated";
 }
+export type AdminListingStatus =
+  | "available"
+  | "fully_reserved"
+  | "completed"
+  | "closed"
+  | "expired";
+
+export interface AdminListing {
+  id: number;
+  listingId: number;
+  businessId: number;
+
+  businessName: string;
+  businessContactName: string;
+  businessEmail: string;
+  businessPhone: string;
+  businessCity: string;
+
+  foodName: string;
+  category: string;
+  description: string;
+
+  totalQuantity: number;
+  reservedQuantity: number;
+  collectedQuantity: number;
+  availableQuantity: number;
+  unit: string;
+
+  condition: string;
+  collectionDeadline: string;
+  pickupAddress: string;
+  pickupInstructions: string;
+  storageInfo: string;
+  allergenInfo: string;
+  expiryDate: string;
+
+  status: AdminListingStatus;
+  createdAt: string;
+}
+
+export interface AdminListingFilters {
+  status?: AdminListingStatus | "all";
+  search?: string;
+}

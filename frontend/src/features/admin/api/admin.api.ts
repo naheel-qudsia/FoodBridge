@@ -1,30 +1,39 @@
+
 import { apiRequest } from "../../../lib/api/client";
 
 import type {
   AdminAccount,
   AdminAccountFilters,
+  AdminListing,
+  AdminListingFilters,
   UpdateAdminAccountStatusPayload,
 } from "../admin.types";
 
 interface ApiResponse<T> {
+  success?: boolean;
+  message?: string;
   data: T;
 }
+
+// ==========================================
+// ACCOUNT MANAGEMENT
+// ==========================================
 
 export async function listAdminAccountsApi(
   filters: AdminAccountFilters = {}
 ): Promise<AdminAccount[]> {
   const params = new URLSearchParams();
 
-  if (filters.role) {
+  if (filters.role && String(filters.role) !== "all") {
     params.set("role", filters.role);
   }
 
-  if (filters.status) {
+  if (filters.status && String(filters.status) !== "all") {
     params.set("status", filters.status);
   }
 
-  if (filters.search) {
-    params.set("search", filters.search);
+  if (filters.search?.trim()) {
+    params.set("search", filters.search.trim());
   }
 
   const queryString = params.toString();
@@ -59,4 +68,41 @@ export async function updateAdminAccountStatusApi(
   );
 
   return response.data;
+}
+
+// ==========================================
+// FOOD LISTING MONITOR
+// ==========================================
+
+export async function listAdminListingsApi(
+  filters: AdminListingFilters = {}
+): Promise<AdminListing[]> {
+  const params = new URLSearchParams();
+
+  if (filters.status && filters.status !== "all") {
+    params.set("status", filters.status);
+  }
+
+  if (filters.search?.trim()) {
+    params.set("search", filters.search.trim());
+  }
+
+  const queryString = params.toString();
+
+  const response = await apiRequest<ApiResponse<AdminListing[]>>(
+    `/admin/listings${queryString ? `?${queryString}` : ""}`
+  );
+
+  return response.data;
+}
+
+export async function closeAdminListingApi(
+  listingId: number
+): Promise<void> {
+  await apiRequest<ApiResponse<{ removed: boolean }>>(
+    `/admin/listings/${listingId}`,
+    {
+      method: "DELETE",
+    }
+  );
 }

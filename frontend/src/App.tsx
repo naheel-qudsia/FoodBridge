@@ -36,8 +36,10 @@ import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
 
+// Admin pages
 import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
 import AdminAccountsPage from "./features/admin/pages/AdminAccountsPage";
+import AdminListingsPage from "./features/admin/pages/AdminListingsPage";
 import AdminMessagesPage from "./features/admin/pages/AdminMessagesPage";
 
 function AppContent() {
@@ -78,6 +80,7 @@ function AppContent() {
       window.location.pathname !== resolution.path
     ) {
       window.history.replaceState({}, "", resolution.path);
+      setCurrentPage(resolution.path);
     }
   }, [resolution]);
 
@@ -118,42 +121,61 @@ function AppContent() {
     let page: ReactNode;
 
     switch (route.path) {
+      // ==========================================
+      // ADMIN ROUTES
+      // ==========================================
+
       case "/admin":
-  page = (
-    <DashboardLayout
-      title={route.title}
-      activePath={route.path}
-      onNavigate={navigate}
-    >
-      <AdminDashboardPage onNavigate={navigate} />
-    </DashboardLayout>
-  );
-  break;
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminDashboardPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
 
-case "/admin/accounts":
-  page = (
-    <DashboardLayout
-      title={route.title}
-      activePath={route.path}
-      onNavigate={navigate}
-    >
-      <AdminAccountsPage />
-    </DashboardLayout>
-  );
-  break;
+      case "/admin/accounts":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminAccountsPage />
+          </DashboardLayout>
+        );
+        break;
 
-case "/admin/messages":
-  page = (
-    <DashboardLayout
-      title={route.title}
-      activePath={route.path}
-      onNavigate={navigate}
-    >
-      <AdminMessagesPage />
-    </DashboardLayout>
-  );
-  break;
+      case "/admin/listings":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminListingsPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
 
+      case "/admin/messages":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminMessagesPage />
+          </DashboardLayout>
+        );
+        break;
+
+      // ==========================================
+      // BUSINESS ROUTES
+      // ==========================================
 
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
@@ -163,6 +185,10 @@ case "/admin/messages":
         page = <IncomingRequestsPage onNavigate={navigate} />;
         break;
 
+      // ==========================================
+      // RECEIVING ORGANIZATION ROUTES
+      // ==========================================
+
       case "/organization/browse":
         page = <BrowseListingsPage onNavigate={navigate} />;
         break;
@@ -170,6 +196,10 @@ case "/admin/messages":
       case "/organization/requests":
         page = <MyRequestsPage onNavigate={navigate} />;
         break;
+
+      // ==========================================
+      // SHARED MESSAGING ROUTES
+      // ==========================================
 
       case "/business/messages":
       case "/organization/messages":
@@ -184,6 +214,10 @@ case "/admin/messages":
         );
         break;
 
+      // ==========================================
+      // PICKUP ROUTES
+      // ==========================================
+
       case "/business/pickups":
       case "/organization/pickups":
         page = (
@@ -196,6 +230,10 @@ case "/admin/messages":
           </DashboardLayout>
         );
         break;
+
+      // ==========================================
+      // PROFILE ROUTES
+      // ==========================================
 
       case "/profile":
         page = (
@@ -232,6 +270,10 @@ case "/admin/messages":
           </DashboardLayout>
         );
         break;
+
+      // ==========================================
+      // DEFAULT ROUTE
+      // ==========================================
 
       default:
         page = (
