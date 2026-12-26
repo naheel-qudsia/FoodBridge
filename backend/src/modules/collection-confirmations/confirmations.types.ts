@@ -39,3 +39,10 @@ export interface ConfirmCollectionResult {
   alreadyConfirmed: boolean;
   completed: boolean;
 }
+
+export interface ReportNotCollectedResult {
+  requestId: number;
+  requestStatus: "not_collected";
+  scheduleStatus: "missed";
+  releasedQuantity: number;
+}

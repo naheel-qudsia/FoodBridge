@@ -278,6 +278,32 @@ export const quantityTransactionsService = {
         );
       }
 
+      const confirmationCount =
+        await quantityTransactionsRepository.getCollectionConfirmationCount(
+          client,
+          input.requestId
+        );
+      if (confirmationCount > 0) {
+        throw new ApiError(
+          409,
+          "A reservation cannot be released after a handover or receipt confirmation has been recorded."
+        );
+      }
+
+      if (input.targetStatus === "not_collected") {
+        const scheduleStatus =
+          await quantityTransactionsRepository.getPickupScheduleStatus(
+            client,
+            input.requestId
+          );
+        if (scheduleStatus !== "scheduled") {
+          throw new ApiError(
+            409,
+            "Only a scheduled pickup can be recorded as not collected."
+          );
+        }
+      }
+
       // 2. Find the original reservation.
       const reservation =
         await quantityTransactionsRepository.findByRequestAndType(
@@ -426,6 +452,18 @@ export const quantityTransactionsService = {
         throw new ApiError(
           409,
           "Only approved requests can be collected."
+        );
+      }
+
+      const confirmationCount =
+        await quantityTransactionsRepository.getCollectionConfirmationCount(
+          client,
+          input.requestId
+        );
+      if (confirmationCount !== 2) {
+        throw new ApiError(
+          409,
+          "A donation can only be collected after both Business handover and recipient receipt confirmations."
         );
       }
 

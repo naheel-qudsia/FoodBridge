@@ -19,6 +19,33 @@ interface ListingQuantityUpdateRow extends QueryResultRow {
 
 // Repository for quantity operations and transaction history.
 export const quantityTransactionsRepository = {
+  async getCollectionConfirmationCount(
+    client: PoolClient,
+    requestId: number
+  ): Promise<number> {
+    const result = await client.query<{ confirmation_count: number }>(
+      `SELECT COUNT(*)::int AS confirmation_count
+       FROM collection_confirmations
+       WHERE request_id = $1`,
+      [requestId]
+    );
+    return result.rows[0]?.confirmation_count ?? 0;
+  },
+
+  async getPickupScheduleStatus(
+    client: PoolClient,
+    requestId: number
+  ): Promise<string | null> {
+    const result = await client.query<{ schedule_status: string }>(
+      `SELECT schedule_status
+       FROM pickup_schedules
+       WHERE request_id = $1
+       LIMIT 1`,
+      [requestId]
+    );
+    return result.rows[0]?.schedule_status ?? null;
+  },
+
   // Lock the request and its listing before a Business quantity operation.
   async lockRequestForBusiness(
     client: PoolClient,

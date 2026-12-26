@@ -280,6 +280,16 @@ export const pickupsService = {
       );
     }
 
+    if (
+      existing.handover_confirmed_by_user_id !== null ||
+      existing.receipt_confirmed_by_user_id !== null
+    ) {
+      throw new ApiError(
+        409,
+        "A pickup schedule cannot be changed after either party confirms collection."
+      );
+    }
+
     validatePickupWindow(input, existing.collection_deadline);
 
     try {

@@ -7,6 +7,7 @@ import type {
   CollectionConfirmationRow,
   ConfirmCollectionResult,
   ConfirmationType,
+  ReportNotCollectedResult,
 } from "./confirmations.types";
 
 function parsePositiveId(raw: number, label: string): number {
@@ -68,7 +69,7 @@ export const confirmationsService = {
   async reportNotCollected(
     requestId: number,
     userId: number
-  ): Promise<{ requestId: number; requestStatus: "not_collected"; scheduleStatus: "missed"; releasedQuantity: number }> {
+  ): Promise<ReportNotCollectedResult> {
     const validRequestId = parsePositiveId(requestId, "donation request ID");
 
     return withTransaction(async (client) => {

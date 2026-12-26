@@ -31,7 +31,11 @@ export default function PickupCard({
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [reportError, setReportError] = useState("");
-  const canEdit = isBusiness && schedule.requestStatus === "approved";
+  const canEdit =
+    isBusiness &&
+    schedule.requestStatus === "approved" &&
+    schedule.confirmations.businessHandover === null &&
+    schedule.confirmations.recipientReceipt === null;
   const canReportNotCollected =
     schedule.requestStatus === "approved" &&
     schedule.scheduleStatus === "scheduled" &&

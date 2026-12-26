@@ -26,7 +26,7 @@ const STATUS_LABELS: Record<DonationRequestStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
   cancelled: "Cancelled",
-  collected: "Collected",
+  collected: "Completed",
   not_collected: "Not collected",
 };
 
