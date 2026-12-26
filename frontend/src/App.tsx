@@ -16,6 +16,9 @@ import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholder
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 
+import LandingPage from "./features/landing/pages/LandingPage";
+import PublicLayout from "./layouts/PublicLayout";
+
 import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPage";
 
@@ -32,6 +35,10 @@ import ReceivingOrganizationProfilePage from "./features/receiving-organizations
 import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+
+import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
+import AdminAccountsPage from "./features/admin/pages/AdminAccountsPage";
+import AdminMessagesPage from "./features/admin/pages/AdminMessagesPage";
 
 function AppContent() {
   const { currentUser, isInitializing } = useAuth();
@@ -94,6 +101,14 @@ function AppContent() {
       return <RegisterPage onNavigate={navigate} />;
     }
 
+    if (resolution.path === "/") {
+      return (
+        <PublicLayout onNavigate={navigate}>
+          <LandingPage onNavigate={navigate} />
+        </PublicLayout>
+      );
+    }
+
     return <LoginPage onNavigate={navigate} />;
   }
 
@@ -103,6 +118,43 @@ function AppContent() {
     let page: ReactNode;
 
     switch (route.path) {
+      case "/admin":
+  page = (
+    <DashboardLayout
+      title={route.title}
+      activePath={route.path}
+      onNavigate={navigate}
+    >
+      <AdminDashboardPage onNavigate={navigate} />
+    </DashboardLayout>
+  );
+  break;
+
+case "/admin/accounts":
+  page = (
+    <DashboardLayout
+      title={route.title}
+      activePath={route.path}
+      onNavigate={navigate}
+    >
+      <AdminAccountsPage />
+    </DashboardLayout>
+  );
+  break;
+
+case "/admin/messages":
+  page = (
+    <DashboardLayout
+      title={route.title}
+      activePath={route.path}
+      onNavigate={navigate}
+    >
+      <AdminMessagesPage />
+    </DashboardLayout>
+  );
+  break;
+
+
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
         break;

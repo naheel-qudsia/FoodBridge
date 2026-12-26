@@ -24,3 +24,30 @@ INSERT INTO measurement_units (unit_name, unit_symbol, description) VALUES
     ('Tray',       'tray',  'Prepared food trays'),
     ('Crate',      'crate', 'Crates of produce or goods')
 ON CONFLICT (unit_symbol) DO NOTHING;
+
+
+-- Development admin account
+-- Local development only. Do not use these credentials in production.
+
+INSERT INTO users (
+    full_name,
+    email,
+    password_hash,
+    role,
+    profile_completed,
+    account_status
+)
+SELECT
+    'FoodBridge Admin',
+    'admin@foodbridge.local',
+    'PASTE_BCRYPT_HASH_HERE',
+    'admin',
+    TRUE,
+    'active'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM users
+    WHERE LOWER(email) = LOWER('admin@foodbridge.local')
+);
+
+-- FoodBridgeDev!2026

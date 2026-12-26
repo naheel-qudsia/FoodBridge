@@ -251,12 +251,15 @@ export function resolveRouteAccess(
 
   // Unauthenticated or deactivated visitors can only access public auth pages.
   if (!user || user.accountStatus === "deactivated") {
+    if (path === "/") {
+      return { path: "/", redirect: false, status: "public" };
+    }
     if (path === "/register") {
       return { path: "/register", redirect: false, status: "public" };
     }
     return {
       path: "/login",
-      redirect: path !== "/login" && path !== "/",
+      redirect: path !== "/login",
       status: "public",
     };
   }
