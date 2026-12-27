@@ -19,6 +19,7 @@ import { donationRequestsRouter } from "./modules/donation-requests/requests.rou
 import { collectionConfirmationsRouter } from "./modules/collection-confirmations/confirmations.routes";
 import { messagesRouter } from "./modules/messages/messages.routes";
 import { pickupsRouter } from "./modules/pickup-schedules/pickups.routes";
+import { adminRouter } from "./modules/admin/admin.routes";
 
 export const app = express();
 
@@ -62,6 +63,9 @@ app.use(
   "/api/receiving-organizations",
   receivingOrganizationsRouter
 );
+
+// Admin routes
+app.use("/api/admin", adminRouter);
 
 // Handle unknown routes
 app.use(notFoundHandler);

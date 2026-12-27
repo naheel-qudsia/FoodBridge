@@ -16,6 +16,9 @@ import DashboardPlaceholderPage from "./features/auth/pages/DashboardPlaceholder
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 
+import LandingPage from "./features/landing/pages/LandingPage";
+import PublicLayout from "./layouts/PublicLayout";
+
 import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPage";
 
@@ -33,6 +36,12 @@ import ReceivingOrganizationProfilePage from "./features/receiving-organizations
 import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+
+// Admin pages
+import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
+import AdminAccountsPage from "./features/admin/pages/AdminAccountsPage";
+import AdminListingsPage from "./features/admin/pages/AdminListingsPage";
+import AdminMessagesPage from "./features/admin/pages/AdminMessagesPage";
 
 function AppContent() {
   const { currentUser, isInitializing } = useAuth();
@@ -72,6 +81,7 @@ function AppContent() {
       window.location.pathname !== resolution.path
     ) {
       window.history.replaceState({}, "", resolution.path);
+      setCurrentPage(resolution.path);
     }
   }, [resolution]);
 
@@ -95,6 +105,14 @@ function AppContent() {
       return <RegisterPage onNavigate={navigate} />;
     }
 
+    if (resolution.path === "/") {
+      return (
+        <PublicLayout onNavigate={navigate}>
+          <LandingPage onNavigate={navigate} />
+        </PublicLayout>
+      );
+    }
+
     return <LoginPage onNavigate={navigate} />;
   }
 
@@ -104,6 +122,62 @@ function AppContent() {
     let page: ReactNode;
 
     switch (route.path) {
+      // ==========================================
+      // ADMIN ROUTES
+      // ==========================================
+
+      case "/admin":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminDashboardPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
+
+      case "/admin/accounts":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminAccountsPage />
+          </DashboardLayout>
+        );
+        break;
+
+      case "/admin/listings":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminListingsPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
+
+      case "/admin/messages":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <AdminMessagesPage />
+          </DashboardLayout>
+        );
+        break;
+
+      // ==========================================
+      // BUSINESS ROUTES
+      // ==========================================
+
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
         break;
@@ -112,6 +186,10 @@ function AppContent() {
         page = <IncomingRequestsPage onNavigate={navigate} />;
         break;
 
+      // ==========================================
+      // RECEIVING ORGANIZATION ROUTES
+      // ==========================================
+
       case "/organization/browse":
         page = <BrowseListingsPage onNavigate={navigate} />;
         break;
@@ -119,6 +197,10 @@ function AppContent() {
       case "/organization/requests":
         page = <MyRequestsPage onNavigate={navigate} />;
         break;
+
+      // ==========================================
+      // SHARED MESSAGING ROUTES
+      // ==========================================
 
       case "/business/messages":
       case "/organization/messages":
@@ -133,6 +215,10 @@ function AppContent() {
         );
         break;
 
+      // ==========================================
+      // PICKUP ROUTES
+      // ==========================================
+
       case "/business/pickups":
       case "/organization/pickups":
         page = (
@@ -146,6 +232,10 @@ function AppContent() {
         );
         break;
 
+      // ==========================================
+      // COLLECTION HISTORY ROUTES
+      // ==========================================
+
       case "/business/history":
       case "/organization/history":
         page = (
@@ -158,6 +248,10 @@ function AppContent() {
           </DashboardLayout>
         );
         break;
+
+      // ==========================================
+      // PROFILE ROUTES
+      // ==========================================
 
       case "/profile":
         page = (
@@ -194,6 +288,10 @@ function AppContent() {
           </DashboardLayout>
         );
         break;
+
+      // ==========================================
+      // DEFAULT ROUTE
+      // ==========================================
 
       default:
         page = (
