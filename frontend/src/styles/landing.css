@@ -364,3 +364,799 @@ body { color: var(--brand-charcoal); background: var(--brand-cream); }
 @media (max-width: 960px) { .fb-scene-token--box { display: none; } .fb-scene-token--leaf { right: 8px; } .fb-scene-halo { inset: 4% 0; } }
 @media (max-width: 640px) { .fb-scene-token { display: none; } .fb-scene .fb-photo-note { transform: none; box-shadow: none; } .fb-scene-stage { transform: none; } .fb-hero .btn--basil { margin-bottom: 5px; } }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) { .fb-scene-stage, .fb-scene-token, .fb-scene .fb-photo-note { transform: none; transition: none; } .fb-scene-halo { display: none; } .fb-hero-copy > *, .fb-scene { animation: none; } }
+
+
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* FoodBridge Logo */
+
+/* =====================================
+   FoodBridge Header Layout
+===================================== */
+
+.landing-page .site-header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  max-width: 1380px;
+  min-height: 92px;
+  height: auto;
+  margin: 0 auto;
+  padding: 10px clamp(20px, 4vw, 55px);
+  gap: 16px;
+}
+
+/* Logo - Left */
+.landing-page .site-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.landing-page .site-brand-logo {
+  display: block;
+  width: 320px;
+  height: 78px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Navigation - Center */
+.landing-page .site-nav {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* Login - Right */
+.landing-page .site-header-inner > :last-child {
+  justify-self: end;
+  flex-shrink: 0;
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .landing-page .site-header-inner {
+    display: flex;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: 8px 24px;
+    gap: 12px;
+  }
+
+  .landing-page .site-brand-logo {
+    width: 250px;
+    height: 62px;
+  }
+
+  .landing-page .site-nav {
+    display: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .landing-page .site-header-inner {
+    min-height: 70px;
+    padding: 8px 16px;
+  }
+
+  .landing-page .site-brand-logo {
+    width: 185px;
+    height: 55px;
+  }
+}
+
+
+
+/* =========================================
+   FoodBridge Responsive Header
+========================================= */
+
+.landing-page .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  overflow: visible;
+}
+
+/* Desktop header alignment */
+.landing-page .site-header-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1380px;
+  min-height: 92px;
+  height: auto;
+  margin: 0 auto;
+  padding: 10px clamp(20px, 4vw, 55px);
+}
+
+/* Logo */
+.landing-page .site-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.landing-page .site-brand-logo {
+  display: block;
+  width: 340px;
+  height: 78px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Desktop navigation */
+.landing-page .site-header-inner .site-nav {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Navigation links */
+.landing-page .site-header-inner .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--brand-forest);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    transform 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+/* Header actions */
+.landing-page .site-header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
+}
+
+/* =========================================
+   3D Login Button
+========================================= */
+
+.landing-page .site-login-button {
+  min-height: 49px;
+  padding: 12px 26px;
+  border: 1px solid #d98b4e;
+  border-radius: 999px;
+  background: var(--brand-harvest);
+  color: var(--brand-charcoal);
+  font-weight: 700;
+  box-shadow:
+    0 5px 0 #bd713c,
+    0 10px 18px rgba(32, 43, 36, 0.15);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.landing-page .site-login-button:hover:not(:disabled) {
+  background: #f8b780;
+  color: var(--brand-charcoal);
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 0 #bd713c,
+    0 13px 22px rgba(32, 43, 36, 0.18);
+}
+
+.landing-page .site-login-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #bd713c,
+    0 4px 8px rgba(32, 43, 36, 0.12);
+}
+
+/* =========================================
+   3D Navigation Hover
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-page .site-header-inner .site-nav a:hover {
+    background: var(--brand-harvest);
+    color: var(--brand-charcoal);
+    border-color: var(--brand-forest);
+    text-decoration: none;
+    transform: translateY(-3px);
+    box-shadow:
+      0 5px 0 #bd713c,
+      0 9px 15px rgba(32, 43, 36, 0.12);
+  }
+
+  .landing-page .site-header-inner .site-nav a:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #bd713c;
+  }
+}
+
+/* Keyboard accessibility */
+.landing-page .site-header a:focus-visible,
+.landing-page .site-header button:focus-visible {
+  outline: 3px solid var(--brand-harvest);
+  outline-offset: 4px;
+}
+
+/* =========================================
+   Hamburger Menu Button
+========================================= */
+
+.landing-page .site-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border: 1px solid var(--brand-sage);
+  border-radius: 13px;
+  background: var(--brand-sage);
+  color: var(--brand-forest);
+  cursor: pointer;
+  box-shadow: 0 4px 0 #a4c2a0;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.landing-page .site-menu-toggle:hover {
+  background: #cbdcc5;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #a4c2a0;
+}
+
+.landing-page .site-menu-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #a4c2a0;
+}
+
+/* Three hamburger lines */
+.landing-page .site-menu-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 22px;
+}
+
+.landing-page .site-menu-icon span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 4px;
+  background: var(--brand-forest);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Hamburger becomes an X when open */
+.landing-page .site-menu-toggle[aria-expanded="true"]
+.site-menu-icon span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.landing-page .site-menu-toggle[aria-expanded="true"]
+.site-menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.landing-page .site-menu-toggle[aria-expanded="true"]
+.site-menu-icon span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* =========================================
+   Tablet and Mobile Navigation
+========================================= */
+
+@media (max-width: 1050px) {
+  .landing-page .site-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 82px;
+    padding: 8px 24px;
+    gap: 12px;
+  }
+
+  .landing-page .site-brand-logo {
+    width: 230px;
+    height: 62px;
+  }
+
+  .landing-page .site-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .landing-page .site-menu-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  /* Hidden dropdown by default */
+  .landing-page .site-header-inner .site-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    z-index: 110;
+
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+
+    width: auto;
+    padding: 12px;
+    margin: 0;
+
+    background: var(--brand-cream);
+    border: 1px solid var(--brand-sage);
+    border-radius: 18px;
+
+    box-shadow:
+      0 8px 0 rgba(36, 92, 69, 0.12),
+      0 16px 35px rgba(32, 43, 36, 0.14);
+  }
+
+  /* Show dropdown after clicking hamburger */
+  .landing-page .site-header-inner .site-nav.is-open {
+    display: flex;
+  }
+
+  .landing-page .site-header-inner .site-nav a {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid var(--brand-sage);
+    border-radius: 12px;
+    background: #ffffff;
+    white-space: normal;
+  }
+
+  .landing-page .site-header-inner .site-nav a:hover {
+    background: var(--brand-harvest);
+    color: var(--brand-charcoal);
+    border-color: var(--brand-forest);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 #bd713c;
+  }
+}
+
+/* Smaller mobile screens */
+@media (max-width: 640px) {
+  .landing-page .site-header-inner {
+    min-height: 72px;
+    padding: 8px 16px;
+    gap: 8px;
+  }
+
+  .landing-page .site-brand-logo {
+    width: 185px;
+    height: 55px;
+  }
+
+  .landing-page .site-header-actions {
+    gap: 9px;
+  }
+
+  .landing-page .site-login-button {
+    min-height: 43px;
+    padding: 10px 17px;
+    font-size: 13px;
+  }
+
+  .landing-page .site-menu-toggle {
+    width: 43px;
+    height: 43px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .site-nav a,
+  .landing-page .site-login-button,
+  .landing-page .site-menu-toggle,
+  .landing-page .site-menu-icon span {
+    transition: none;
+  }
+}
+
+
+
+/* =========================================
+   Full-width Tablet and Mobile Dropdown
+========================================= */
+
+@media (max-width: 1050px) {
+  .landing-page .site-header-inner .site-nav.is-open {
+    position: absolute;
+
+    /* Center the menu relative to the screen */
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+
+    /* Almost full screen width */
+    width: calc(100vw - 32px);
+    max-width: none;
+    box-sizing: border-box;
+
+    top: calc(100% + 8px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+
+    padding: 14px;
+    margin: 0;
+
+    background: var(--brand-cream);
+    border: 1px solid var(--brand-sage);
+    border-radius: 18px;
+
+    box-shadow:
+      0 8px 0 rgba(36, 92, 69, 0.12),
+      0 16px 35px rgba(32, 43, 36, 0.14);
+
+    z-index: 110;
+  }
+
+  /* Make every navigation link full width */
+  .landing-page .site-header-inner .site-nav.is-open a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+
+    padding: 13px 18px;
+    border-radius: 12px;
+  }
+}
+
+/* Smaller mobile screens */
+@media (max-width: 480px) {
+  .landing-page .site-header-inner .site-nav.is-open {
+    width: calc(100vw - 24px);
+    padding: 12px;
+  }
+}
+
+.fb-hero-visual {
+  width: 100%;
+  max-width: 500px;
+  justify-self: end;
+}
+
+.fb-hero-photo {
+  display: block;
+  width: 100%;
+  max-height: 470px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 32px 32px 100px 32px;
+}
+
+
+
+/* =========================================
+   FINAL CTA - 3D BUTTONS
+========================================= */
+
+.fb-final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+/* Primary CTA button */
+.fb-final-panel .fb-final-actions .btn--pear {
+  min-height: 52px;
+  padding: 13px 25px;
+  border: 1px solid #d98b4e;
+  border-radius: 999px;
+  background: var(--brand-harvest);
+  color: var(--brand-charcoal);
+  font-weight: 700;
+
+  box-shadow:
+    0 6px 0 #bd713c,
+    0 14px 26px rgba(32, 43, 36, 0.18);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.fb-final-panel .fb-final-actions .btn--pear:hover:not(:disabled) {
+  background: #f8b780;
+  color: var(--brand-charcoal);
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 9px 0 #bd713c,
+    0 17px 28px rgba(32, 43, 36, 0.2);
+}
+
+.fb-final-panel .fb-final-actions .btn--pear:active:not(:disabled) {
+  transform: translateY(3px);
+
+  box-shadow:
+    0 2px 0 #bd713c,
+    0 5px 10px rgba(32, 43, 36, 0.12);
+}
+
+/* Secondary Login button */
+.fb-final-panel .fb-final-actions .btn--outline-inverse {
+  min-height: 52px;
+  padding: 13px 25px;
+  border: 1px solid rgba(250, 247, 240, 0.7);
+  border-radius: 999px;
+  background: rgba(250, 247, 240, 0.07);
+  color: var(--brand-cream);
+
+  box-shadow:
+    0 5px 0 rgba(15, 44, 31, 0.7),
+    0 12px 20px rgba(0, 0, 0, 0.12);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.fb-final-panel .fb-final-actions .btn--outline-inverse:hover:not(:disabled) {
+  background: rgba(250, 247, 240, 0.16);
+  color: #ffffff;
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 0 rgba(15, 44, 31, 0.7),
+    0 15px 24px rgba(0, 0, 0, 0.15);
+}
+
+.fb-final-panel .fb-final-actions .btn--outline-inverse:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(15, 44, 31, 0.7);
+}
+
+/* =========================================
+   FOODBRIDGE FOOTER
+========================================= */
+
+.fb-footer {
+  background: var(--brand-sage);
+  color: var(--brand-charcoal);
+  padding: 46px 0 22px;
+  border-top: 1px solid #c6d8c0;
+}
+
+.fb-footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 48px;
+  row-gap: 30px;
+}
+
+/* Footer brand */
+.fb-footer-brand {
+  max-width: 410px;
+}
+
+.fb-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.fb-footer-logo img {
+  display: block;
+  width: 205px;
+  height: 58px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.fb-footer-brand p {
+  max-width: 390px;
+  margin: 12px 0 0;
+  color: #43574a;
+  font-size: 0.91rem;
+  line-height: 1.65;
+}
+
+/* Footer links */
+.fb-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px 30px;
+}
+
+.fb-footer-nav a,
+.fb-footer-nav button {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: var(--brand-forest);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.fb-footer-nav a:hover,
+.fb-footer-nav button:hover {
+  color: #183e2f;
+  transform: translateY(-2px);
+}
+
+.fb-footer-nav a:focus-visible,
+.fb-footer-nav button:focus-visible,
+.fb-footer-logo:focus-visible {
+  outline: 3px solid var(--brand-forest);
+  outline-offset: 5px;
+  border-radius: 5px;
+}
+
+/* Footer bottom line */
+.fb-footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(36, 92, 69, 0.2);
+  color: #52675a;
+  font-size: 0.82rem;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .fb-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .fb-footer-nav {
+    justify-content: flex-start;
+    gap: 12px 28px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .fb-final-panel {
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
+
+  .fb-final-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .fb-final-actions .btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .fb-footer {
+    padding: 34px 0 20px;
+  }
+
+  .fb-footer-logo img {
+    width: 185px;
+    height: 52px;
+  }
+
+  .fb-footer-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .fb-footer-nav a,
+  .fb-footer-nav button {
+    padding: 8px 0;
+  }
+
+  .fb-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .fb-final-panel .fb-final-actions .btn,
+  .fb-footer-nav a,
+  .fb-footer-nav button {
+    transition: none;
+  }
+}
+.fb-footer-logo img {
+  display: block;
+  width: 205px;
+  height: 58px;
+  object-fit: contain;
+  object-position: left center;
+}
