@@ -2,19 +2,29 @@ import { LogOut, Menu } from "lucide-react";
 import { formatEnumLabel } from "../../lib/utils";
 import type { UserAccount } from "../../types/user.types";
 import Button from "../common/Button";
-import StatusBadge from "../common/StatusBadge";
 
 interface AppHeaderProps {
   title: string;
+  subtitle?: string;
   user: UserAccount;
   onOpenMenu: () => void;
+  onOpenProfile?: () => void;
   onSignOut: () => void;
+}
+
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "FB";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
 export default function AppHeader({
   title,
+  subtitle,
   user,
   onOpenMenu,
+  onOpenProfile,
   onSignOut,
 }: AppHeaderProps) {
   return (
@@ -29,14 +39,28 @@ export default function AppHeader({
           <Menu size={20} strokeWidth={2} />
         </button>
 
-        <h1 className="dash-header-title">{title}</h1>
+        <div className="dash-header-heading">
+          <h1 className="dash-header-title">{title}</h1>
+          {subtitle && <p className="dash-header-subtitle">{subtitle}</p>}
+        </div>
       </div>
 
       <div className="dash-header-right">
-        <StatusBadge
-          status={user.accountStatus}
-          label={formatEnumLabel(user.role)}
-        />
+        <button
+          type="button"
+          className="dash-header-user"
+          onClick={onOpenProfile}
+          disabled={!onOpenProfile}
+          title="Account settings"
+        >
+          <span className="dash-header-avatar" aria-hidden="true">
+            {getInitials(user.fullName)}
+          </span>
+          <span className="dash-header-user-info">
+            <strong>{user.fullName}</strong>
+            <span>{formatEnumLabel(user.role)}</span>
+          </span>
+        </button>
 
         <Button
           variant="outline"

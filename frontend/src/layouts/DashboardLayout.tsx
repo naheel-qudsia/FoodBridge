@@ -12,6 +12,9 @@ import {
 } from "../features/pickup-schedules/api/pickups.api";
 import { useAuth } from "../hooks/useAuth";
 import "../styles/dashboard.css";
+import "../styles/overview.css";
+import "../styles/redesign.css";
+import "../styles/system.css";
 import type { NavIconKey } from "../app/routes";
 
 interface DashboardLayoutProps {
@@ -136,6 +139,10 @@ export default function DashboardLayout({
   }
 
   const navItems = getNavItemsForRole(currentUser.role);
+  const activeRoute = navItems.find((item) => item.path === activePath);
+  const profilePath =
+    navItems.find((item) => item.icon === "profile" || item.icon === "settings")
+      ?.path ?? "/profile";
 
   async function handleSignOut() {
     try {
@@ -161,8 +168,10 @@ export default function DashboardLayout({
       <div className="dash-main">
         <AppHeader
           title={title}
+          subtitle={activeRoute?.description}
           user={currentUser}
           onOpenMenu={() => setSidebarOpen(true)}
+          onOpenProfile={() => onNavigate(profilePath)}
           onSignOut={handleSignOut}
         />
 

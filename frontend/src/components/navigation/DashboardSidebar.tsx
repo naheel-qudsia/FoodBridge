@@ -1,7 +1,7 @@
 import {
   CalendarClock,
-  Inbox,
   History,
+  Inbox,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -21,6 +21,8 @@ export interface SidebarBadge {
   count: number;
   description: string;
 }
+
+type NavGroupKey = "overview" | "operations" | "moderation" | "account";
 
 interface DashboardSidebarProps {
   user: UserAccount;
@@ -60,6 +62,34 @@ function NavIcon({ icon }: { icon?: NavIconKey }) {
   }
 }
 
+const GROUP_LABELS: Record<NavGroupKey, string> = {
+  overview: "Overview",
+  operations: "Donations",
+  moderation: "Platform",
+  account: "Account",
+};
+
+const GROUP_ORDER: NavGroupKey[] = [
+  "overview",
+  "operations",
+  "moderation",
+  "account",
+];
+
+function inferGroup(item: RouteDefinition): NavGroupKey {
+  if (item.icon === "dashboard") return "overview";
+  if (item.icon === "profile" || item.icon === "settings") return "account";
+  if (item.path.startsWith("/admin/")) return "moderation";
+  return "operations";
+}
+
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "FB";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+}
+
 export default function DashboardSidebar({
   user,
   items,
@@ -74,6 +104,17 @@ export default function DashboardSidebar({
     onNavigate(path);
     onClose();
   }
+
+  const grouped = GROUP_ORDER.map((group) => ({
+    key: group,
+    label: GROUP_LABELS[group],
+    items: items.filter((item) => inferGroup(item) === group),
+  })).filter((group) => group.items.length > 0);
+
+  const entityName = user.profile?.name ?? user.fullName;
+  const profilePath =
+    items.find((item) => item.icon === "profile" || item.icon === "settings")
+      ?.path ?? "/profile";
 
   return (
     <>
@@ -96,7 +137,7 @@ export default function DashboardSidebar({
             onClick={() => handleNavClick(items[0]?.path ?? "/")}
           >
             <span className="dash-brand-mark" aria-hidden="true">
-              <Leaf size={17} strokeWidth={2.2} />
+              <Leaf size={16} strokeWidth={2.4} />
             </span>
             <span>FoodBridge</span>
           </button>
@@ -111,53 +152,69 @@ export default function DashboardSidebar({
           </button>
         </div>
 
-        <div className="dash-role-chip">
-          <span className="dash-role-chip-label">Workspace</span>
-          <strong>{formatEnumLabel(user.role)}</strong>
+        <div className="dash-workspace-card">
+          <span className="dash-workspace-label">
+            {formatEnumLabel(user.role)}
+          </span>
+          <strong className="dash-workspace-name">{entityName}</strong>
         </div>
 
-        <nav className="dash-nav">
-          {items.map((item) => {
-            const isActive = activePath === item.path;
-            const label = item.navLabel ?? item.title;
-            const badge = item.icon ? badges[item.icon] : undefined;
-            return (
-              <button
-                key={item.path}
-                type="button"
-                className={`dash-nav-item ${isActive ? "is-active" : ""}`}
-                aria-current={isActive ? "page" : undefined}
-                aria-label={
-                  badge ? `${label}, ${badge.description}` : undefined
-                }
-                onClick={() => handleNavClick(item.path)}
-              >
-                <span className="dash-nav-icon" aria-hidden="true">
-                  <NavIcon icon={item.icon} />
-                </span>
-                <span className="dash-nav-label">{label}</span>
-                {badge && (
-                  <span className="dash-nav-badge" aria-hidden="true">
-                    {badge.count > 99 ? "99+" : badge.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <nav className="dash-nav" aria-label="Workspace sections">
+          {grouped.map((group) => (
+            <div key={group.key} className="dash-nav-group">
+              <p className="dash-nav-group-title">{group.label}</p>
+              {group.items.map((item) => {
+                const isActive = activePath === item.path;
+                const label = item.navLabel ?? item.title;
+                const badge = item.icon ? badges[item.icon] : undefined;
+                return (
+                  <button
+                    key={item.path}
+                    type="button"
+                    className={`dash-nav-item ${isActive ? "is-active" : ""}`}
+                    aria-current={isActive ? "page" : undefined}
+                    aria-label={
+                      badge ? `${label}, ${badge.description}` : undefined
+                    }
+                    onClick={() => handleNavClick(item.path)}
+                  >
+                    <span className="dash-nav-icon" aria-hidden="true">
+                      <NavIcon icon={item.icon} />
+                    </span>
+                    <span className="dash-nav-label">{label}</span>
+                    {badge && (
+                      <span className="dash-nav-badge" aria-hidden="true">
+                        {badge.count > 99 ? "99+" : badge.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="dash-sidebar-footer">
-          <div className="dash-user-card">
-            <span className="dash-user-name">{user.fullName}</span>
-            <span className="dash-user-email">{user.email}</span>
-          </div>
+          <button
+            type="button"
+            className="dash-profile-trigger"
+            onClick={() => handleNavClick(profilePath)}
+          >
+            <span className="dash-avatar" aria-hidden="true">
+              {getInitials(user.fullName)}
+            </span>
+            <span className="dash-profile-meta">
+              <span className="dash-user-name">{user.fullName}</span>
+              <span className="dash-user-email">{user.email}</span>
+            </span>
+          </button>
 
           <button
             type="button"
             className="dash-signout-btn"
             onClick={onSignOut}
           >
-            <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+            <LogOut size={15} strokeWidth={2} aria-hidden="true" />
             <span>Sign out</span>
           </button>
         </div>
