@@ -19,6 +19,8 @@ import RegisterPage from "./features/auth/pages/RegisterPage";
 import LandingPage from "./features/landing/pages/LandingPage";
 import PublicLayout from "./layouts/PublicLayout";
 
+import BusinessDashboardPage from "./features/businesses/pages/BusinessDashboardPage";
+import OrganizationDashboardPage from "./features/receiving-organizations/pages/OrganizationDashboardPage";
 import MyListingsPage from "./features/food-listings/pages/MyListingsPage";
 import BrowseListingsPage from "./features/food-listings/pages/BrowseListingsPage";
 
@@ -178,6 +180,18 @@ function AppContent() {
       // BUSINESS ROUTES
       // ==========================================
 
+      case "/business":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <BusinessDashboardPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
+
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
         break;
@@ -189,6 +203,18 @@ function AppContent() {
       // ==========================================
       // RECEIVING ORGANIZATION ROUTES
       // ==========================================
+
+      case "/organization":
+        page = (
+          <DashboardLayout
+            title={route.title}
+            activePath={route.path}
+            onNavigate={navigate}
+          >
+            <OrganizationDashboardPage onNavigate={navigate} />
+          </DashboardLayout>
+        );
+        break;
 
       case "/organization/browse":
         page = <BrowseListingsPage onNavigate={navigate} />;
