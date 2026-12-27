@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: foodbridge-frontend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -24,7 +24,7 @@ services:
       dockerfile: Dockerfile
     container_name: foodbridge-backend
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -44,28 +44,43 @@ services:
       database:
         condition: service_healthy
 
-  # Backend testing service
+  # Isolated integration test database; never reuse application data.
   testing:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: foodbridge-testing
-    profiles:
-      - testing
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
+    profiles: [testing]
     environment:
       NODE_ENV: test
-      DB_HOST: database
+      DB_HOST: test-database
       DB_PORT: 5432
-      DB_NAME: ${POSTGRES_DB:-foodbridge}
-      DB_USER: ${POSTGRES_USER:-foodbridge}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
+      DB_NAME: foodbridge_test
+      DB_USER: foodbridge_test
+      DB_PASSWORD: test-only-password
     depends_on:
-      database:
+      test-database:
         condition: service_healthy
     command: npm test
+
+  test-database:
+    image: postgres:17-alpine
+    profiles: [testing]
+    environment:
+      POSTGRES_DB: foodbridge_test
+      POSTGRES_USER: foodbridge_test
+      POSTGRES_PASSWORD: test-only-password
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/database/migrations/002_food_needs.sql:/docker-entrypoint-initdb.d/02-food-needs.sql:ro
+      - ./backend/database/migrations/003_admin_audit.sql:/docker-entrypoint-initdb.d/03-admin-audit.sql:ro
+      - ./backend/database/seed.sql:/docker-entrypoint-initdb.d/04-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodbridge_test -d foodbridge_test"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
 
   # PostgreSQL database
   database:
@@ -73,13 +88,17 @@ services:
     container_name: foodbridge-database
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${FOODBRIDGE_DB_HOST_PORT:-5433}:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-foodbridge}
       POSTGRES_USER: ${POSTGRES_USER:-foodbridge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foodbridge_dev}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/database/migrations/002_food_needs.sql:/docker-entrypoint-initdb.d/02-food-needs.sql:ro
+      - ./backend/database/migrations/003_admin_audit.sql:/docker-entrypoint-initdb.d/03-admin-audit.sql:ro
+      - ./backend/database/seed.sql:/docker-entrypoint-initdb.d/04-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foodbridge} -d ${POSTGRES_DB:-foodbridge}"]
       interval: 5s

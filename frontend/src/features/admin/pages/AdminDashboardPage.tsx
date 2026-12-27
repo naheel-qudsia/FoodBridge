@@ -1,3 +1,4 @@
+<<<<<<< ours
 
 import { useEffect, useState } from "react";
 
@@ -528,3 +529,9 @@ export default function AdminDashboardPage({ onNavigate }: Props) {
     </div>
   );
 }
+=======
+import { useEffect,useState } from 'react';
+import { apiRequest } from '../../../lib/api/client';
+import type { ApiSuccessPayload } from '../../../types/api.types';
+export default function AdminDashboardPage({onNavigate}:{onNavigate:(path:string)=>void}){const [data,setData]=useState<Record<string,number>|null>(null),[error,setError]=useState('');useEffect(()=>{let active=true;apiRequest<ApiSuccessPayload<Record<string,number>>>('/admin/overview').then(r=>{if(active)setData(r.data);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);return <div className="dash-card"><h2>Platform overview</h2>{error?<p role="alert">{error}</p>:!data?<p role="status">Loading…</p>:<div className="dash-grid">{Object.entries(data).map(([key,value])=><article className="dash-quick-card" key={key}><strong>{value}</strong><span>{key.replaceAll('_',' ')}</span></article>)}</div>}<button onClick={()=>onNavigate('/admin/accounts')}>Manage accounts</button></div>}
+>>>>>>> theirs

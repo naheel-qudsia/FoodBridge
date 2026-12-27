@@ -21,6 +21,8 @@ import { messagesRouter } from "./modules/messages/messages.routes";
 import { pickupsRouter } from "./modules/pickup-schedules/pickups.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 
+import { adminRouter } from "./modules/admin/admin.routes";
+import { foodNeedsRouter } from "./modules/food-needs/needs.routes";
 export const app = express();
 
 // Global middleware
@@ -64,7 +66,11 @@ app.use(
   receivingOrganizationsRouter
 );
 
+<<<<<<< ours
 // Admin routes
+=======
+app.use("/api/food-needs", foodNeedsRouter);
+>>>>>>> theirs
 app.use("/api/admin", adminRouter);
 
 // Handle unknown routes

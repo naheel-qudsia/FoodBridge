@@ -1,3 +1,4 @@
+<<<<<<< ours
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
@@ -557,3 +558,10 @@ export default function AdminAccountsPage() {
     </div>
   );
 }
+=======
+import { useEffect,useState } from 'react';
+import { apiRequest } from '../../../lib/api/client';
+import type { ApiSuccessPayload } from '../../../types/api.types';
+type Account={user_id:number;full_name:string;email:string;role:string;account_status:string};type Result={accounts:Account[];hasMore:boolean};
+export default function AdminAccountsPage(){const [data,setData]=useState<Result|null>(null),[status,setStatus]=useState(''),[page,setPage]=useState(1),[error,setError]=useState(''),[busy,setBusy]=useState(false),[version,setVersion]=useState(0);useEffect(()=>{let active=true;setData(null);setError('');apiRequest<ApiSuccessPayload<Result>>(`/admin/accounts?page=${page}${status?`&status=${status}`:''}`).then(r=>{if(active)setData(r.data);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[status,page,version]);async function change(a:Account){const next=a.account_status==='active'?'deactivated':'active';const reason=window.prompt(`Reason for changing ${a.full_name} to ${next}?`);if(!reason||reason.trim().length<5||reason.length>500)return;setBusy(true);setError('');try{await apiRequest(`/admin/accounts/${a.user_id}/status`,{method:'PATCH',body:JSON.stringify({status:next,reason})});setVersion(v=>v+1);}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}return <div className="dash-card food-needs"><h2>Manage accounts</h2><label>Status <select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="">All accounts</option><option value="pending">Pending</option><option value="active">Active</option><option value="deactivated">Deactivated</option></select></label>{error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">Loading…</p>}{data?.accounts.map(a=><article key={a.user_id} className="needs-item"><strong>{a.full_name}</strong><p>{a.email} · {a.role} · {a.account_status}</p>{a.role!=='admin'&&<button disabled={busy} onClick={()=>void change(a)}>{a.account_status==='active'?'Deactivate':'Activate'}</button>}</article>)}{data&&!data.accounts.length&&<p>No accounts found.</p>}<button disabled={page===1||busy} onClick={()=>setPage(p=>p-1)}>Previous</button> <span>Page {page}</span> <button disabled={!data?.hasMore||busy} onClick={()=>setPage(p=>p+1)}>Next</button></div>}
+>>>>>>> theirs

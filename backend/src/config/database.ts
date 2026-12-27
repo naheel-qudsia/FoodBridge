@@ -1,12 +1,13 @@
+import { env } from "./env";
 import { Pool } from "pg";
 import {type PoolClient, type QueryResult, type QueryResultRow } from "pg";
 // Create a connection pool for PostgreSQL
 const pool = new Pool({
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT) || 5432,
-  database: process.env.DB_NAME || "foodbridge",
-  user: process.env.DB_USER || "foodbridge",
-  password: process.env.DB_PASSWORD || "foodbridge_dev",
+  host: env.dbHost,
+  port: env.dbPort,
+  database: env.dbName,
+  user: env.dbUser,
+  password: env.dbPassword,
 });
 
 // Handle unexpected database errors

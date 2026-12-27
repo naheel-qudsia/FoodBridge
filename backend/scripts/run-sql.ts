@@ -11,7 +11,12 @@ async function runSqlFile() {
     "schema.sql",
     "seed.sql",
     "migrations/001_two_step_auth.sql",
+<<<<<<< ours
     "migrations/002_message_read_cursors.sql",
+=======
+    "migrations/002_food_needs.sql",
+    "migrations/003_admin_audit.sql",
+>>>>>>> theirs
   ];
 
   if (!fileName || !allowedFiles.includes(fileName)) {

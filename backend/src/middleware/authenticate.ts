@@ -30,7 +30,8 @@ export async function authenticate(
       throw new ApiError(401, "Authentication required.");
     }
 
-    const decoded = verifyAccessToken(token);
+    let decoded;
+    try { decoded = verifyAccessToken(token); } catch { throw new ApiError(401, "Invalid or expired access token."); }
 
     if (
       !decoded ||
@@ -72,10 +73,6 @@ export async function authenticate(
 
     next();
   } catch (error) {
-    next(
-      error instanceof ApiError
-        ? error
-        : new ApiError(401, "Invalid or expired access token.")
-    );
+    next(error);
   }
 }

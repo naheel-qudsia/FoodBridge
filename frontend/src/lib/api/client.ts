@@ -67,18 +67,6 @@ export async function apiRequest<T>(
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
-  // Temporary user ID for local development only.
-  // Use it only when a JWT is not available.
-  const testUserId = import.meta.env.VITE_TEST_USER_ID;
-
-  if (
-    import.meta.env.DEV &&
-    testUserId &&
-    !headers.has("Authorization")
-  ) {
-    headers.set("x-test-user-id", testUserId);
-  }
-
   // Normalize the request path.
   let normalizedPath = path.startsWith("/")
     ? path

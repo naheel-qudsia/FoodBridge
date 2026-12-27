@@ -37,11 +37,20 @@ import { useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
 
+<<<<<<< ours
 // Admin pages
 import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
 import AdminAccountsPage from "./features/admin/pages/AdminAccountsPage";
 import AdminListingsPage from "./features/admin/pages/AdminListingsPage";
 import AdminMessagesPage from "./features/admin/pages/AdminMessagesPage";
+=======
+import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
+import AdminMessagesPage from "./features/admin/pages/AdminMessagesPage";
+import AdminAuditPage from "./features/admin/pages/AdminAuditPage";
+import AdminAccountsPage from "./features/admin/pages/AdminAccountsPage";
+import FoodNeedsPage from "./features/food-needs/FoodNeedsPage";
+import LandingPage from "./features/landing/pages/LandingPage";
+>>>>>>> theirs
 
 function AppContent() {
   const { currentUser, isInitializing } = useAuth();
@@ -101,6 +110,7 @@ function AppContent() {
   }
 
   if (resolution.status === "public") {
+    if (resolution.path === "/") return <LandingPage onNavigate={navigate} />;
     if (resolution.path === "/register") {
       return <RegisterPage onNavigate={navigate} />;
     }
@@ -122,6 +132,7 @@ function AppContent() {
     let page: ReactNode;
 
     switch (route.path) {
+<<<<<<< ours
       // ==========================================
       // ADMIN ROUTES
       // ==========================================
@@ -178,6 +189,18 @@ function AppContent() {
       // BUSINESS ROUTES
       // ==========================================
 
+=======
+      case "/admin":
+      case "/admin/accounts":
+      case "/admin/messages":
+      case "/admin/audit":
+        page = <DashboardLayout title={route.title} activePath={route.path} onNavigate={navigate}>{route.path === "/admin" ? <AdminDashboardPage onNavigate={navigate} /> : route.path === "/admin/messages" ? <AdminMessagesPage /> : route.path === "/admin/audit" ? <AdminAuditPage /> : <AdminAccountsPage />}</DashboardLayout>;
+        break;
+      case "/business/food-needs":
+      case "/organization/food-needs":
+        page = <DashboardLayout title={route.title} activePath={route.path} onNavigate={navigate}><FoodNeedsPage business={route.path.startsWith("/business")} /></DashboardLayout>;
+        break;
+>>>>>>> theirs
       case "/business/listings":
         page = <MyListingsPage onNavigate={navigate} />;
         break;

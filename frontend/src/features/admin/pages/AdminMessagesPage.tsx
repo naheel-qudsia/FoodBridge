@@ -1,3 +1,4 @@
+<<<<<<< ours
 
 import {
   useCallback,
@@ -274,4 +275,15 @@ export default function AdminMessagesPage() {
       </section>
     </div>
   );
+=======
+import { useState, type FormEvent } from 'react';
+import { apiRequest } from '../../../lib/api/client';
+import type { ApiSuccessPayload } from '../../../types/api.types';
+type Result={messages:{message_id:number;sender_name:string;message_content:string;sent_at:string}[];hasMore:boolean};
+export default function AdminMessagesPage(){
+ const [requestId,setRequestId]=useState(''),[reason,setReason]=useState(''),[result,setResult]=useState<Result|null>(null),[page,setPage]=useState(1),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function review(next:number){setBusy(true);setError('');setResult(null);try{const r=await apiRequest<ApiSuccessPayload<Result>>('/admin/messages/review',{method:'POST',body:JSON.stringify({requestId:Number(requestId),reason,page:next})});setResult(r.data);setPage(next);}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
+ function submit(e:FormEvent){e.preventDefault();void review(1);}
+ return <section className="dash-card food-needs"><h2>Review conversation</h2><p>Access only for a specific moderation case. Every review is recorded.</p><form className="needs-form" onSubmit={submit}><label>Donation request ID<input type="number" min="1" max="2147483647" required value={requestId} disabled={busy} onChange={e=>{setRequestId(e.target.value);setResult(null);}}/></label><label>Moderation reason<textarea required minLength={5} maxLength={500} value={reason} disabled={busy} onChange={e=>{setReason(e.target.value);setResult(null);}}/></label><button disabled={busy||reason.trim().length<5}>Review messages</button></form>{busy&&<p role="status">Loading…</p>}{error&&<p role="alert">{error}</p>}{result&&<><p>Page {page} · Newest first</p>{!result.messages.length&&<p>No messages.</p>}{result.messages.map(m=><article className="needs-item" key={m.message_id}><strong>{m.sender_name}</strong><p>{m.message_content}</p><small>{new Date(m.sent_at).toLocaleString()}</small></article>)}<button disabled={page===1||busy} onClick={()=>void review(page-1)}>Previous</button> <button disabled={!result.hasMore||busy} onClick={()=>void review(page+1)}>Next</button></>}</section>;
+>>>>>>> theirs
 }

@@ -34,10 +34,15 @@ export const ROLE_HOME_ROUTES: Record<ActiveUserRole, string> = {
 export const PUBLIC_ROUTES = ["/login", "/register"] as const;
 
 export const APP_ROUTES: RouteDefinition[] = [
+<<<<<<< ours
   // ==========================================
   // ADMIN ROUTES
   // ==========================================
 
+=======
+
+  // Admin routes
+>>>>>>> theirs
   {
     path: "/admin",
     title: "Admin Dashboard",
@@ -78,10 +83,16 @@ export const APP_ROUTES: RouteDefinition[] = [
     showInNav: true,
   },
 
+<<<<<<< ours
   // ==========================================
   // BUSINESS ROUTES
   // ==========================================
 
+=======
+  {path:"/admin/audit",title:"Audit Log",description:"Review recorded administrative actions.",allowedRoles:["admin"],navLabel:"Audit Log",icon:"settings",showInNav:true},
+
+  // Business routes
+>>>>>>> theirs
   {
     path: "/business",
     title: "Business Dashboard",
@@ -226,10 +237,15 @@ export const APP_ROUTES: RouteDefinition[] = [
     showInNav: true,
   },
 
+<<<<<<< ours
   // ==========================================
   // SHARED AUTHENTICATED ACCOUNT ROUTE
   // ==========================================
 
+=======
+  ...([ ["/business/food-needs", "Food Needs", "business"], ["/organization/food-needs", "Request Food", "receiving_organization"] ] as const).map(([path,title,role]): RouteDefinition => ({path,title,description:"Connect food needs with donating businesses.",allowedRoles:[role],navLabel:title,icon:"requests",showInNav:true})),
+  // Shared authenticated account route (all completed active roles)
+>>>>>>> theirs
   {
     path: "/profile",
     title: "Account Settings",
@@ -321,6 +337,7 @@ export function resolveRouteAccess(
 
   // Unauthenticated or deactivated visitors can only access public auth pages.
   if (!user || user.accountStatus === "deactivated") {
+<<<<<<< ours
     if (path === "/") {
       return {
         path: "/",
@@ -329,6 +346,9 @@ export function resolveRouteAccess(
       };
     }
 
+=======
+    if (!user && path === "/") return {path:"/",redirect:false,status:"public"};
+>>>>>>> theirs
     if (path === "/register") {
       return {
         path: "/register",

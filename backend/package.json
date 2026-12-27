@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test tests/integration/food-categories.routes.test.ts tests/integration/measurement-units.routes.test.ts",
+    "test": "tsx --test tests/integration/food-categories.routes.test.ts tests/integration/measurement-units.routes.test.ts tests/integration/food-needs-admin.routes.test.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",

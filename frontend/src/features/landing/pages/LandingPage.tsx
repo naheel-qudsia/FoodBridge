@@ -1,3 +1,4 @@
+<<<<<<< ours
 import { ArrowRight, CheckCircle2, Clock, HeartHandshake, Package, MessageCircle, ShieldCheck } from "lucide-react";
 import HeroScene from "../components/HeroScene";  
 import Button from "../../../components/common/Button";
@@ -50,3 +51,6 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     </div>
   );
 }
+=======
+export default function LandingPage({onNavigate}:{onNavigate:(path:string)=>void}){return <main className="fb-landing"><header><a href="/" aria-label="FoodBridge home">FoodBridge</a><nav aria-label="Account"><button onClick={()=>onNavigate('/login')}>Sign in</button><button onClick={()=>onNavigate('/register')}>Join FoodBridge</button></nav></header><section><p>FOOD RESCUE · COMMUNITY SUPPORT</p><h1>Good food belongs on a table, not in a bin.</h1><p>Connect food businesses with receiving organizations. Donate surplus food or request what your community needs.</p><button onClick={()=>onNavigate('/register')}>Get started</button></section><div className="fb-landing-grid"><article><h2>For businesses</h2><p>List surplus food and respond to community needs.</p><button onClick={()=>onNavigate('/register')}>Register as a business</button></article><article><h2>For organizations</h2><p>Browse donations or publish a food request.</p><button onClick={()=>onNavigate('/register')}>Register your organization</button></article></div></main>}
+>>>>>>> theirs

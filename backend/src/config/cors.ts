@@ -24,7 +24,6 @@ const corsOptions: CorsOptions = {
 allowedHeaders: [
   "Content-Type",
   "Authorization",
-  "x-test-user-id",
 ],
 };
 
