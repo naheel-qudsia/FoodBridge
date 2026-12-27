@@ -43,6 +43,7 @@ export interface LockedRequestQuantityRow extends QueryResultRow {
   listing_id: number;
   requested_quantity: string | number;
   request_status: QuantityRequestStatus;
+  collection_deadline_passed: boolean;
 
   business_id: number;
 
@@ -76,7 +77,7 @@ export interface ReserveRequestQuantityInput {
 export interface ReleaseRequestQuantityInput {
   requestId: number;
   receivingOrganizationId: number;
-  performedByUserId: number;
+  performedByUserId: number | null;
   targetStatus: "cancelled" | "not_collected";
   notes?: string | null;
 }

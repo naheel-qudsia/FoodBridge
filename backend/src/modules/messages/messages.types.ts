@@ -40,6 +40,7 @@ export interface ConversationSummaryRow extends ConversationContextRow {
   last_message_id: number | null;
   last_message_sender_user_id: number | null;
   last_message_content: string | null;
+  unread_message_count: string | number;
 }
 
 export interface ConversationParticipant {
@@ -86,6 +87,7 @@ export interface ConversationLastMessage {
 
 export interface ConversationSummary extends ConversationContext {
   lastMessage: ConversationLastMessage | null;
+  unreadMessageCount: number;
 }
 
 export interface SendMessageInput {

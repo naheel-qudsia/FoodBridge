@@ -49,7 +49,7 @@ const FILTER_OPTIONS: {
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
   { value: "cancelled", label: "Cancelled" },
-  { value: "collected", label: "Collected" },
+  { value: "collected", label: "Completed" },
   { value: "not_collected", label: "Not collected" },
 ];
 
@@ -349,7 +349,7 @@ export default function IncomingRequestsPage({
           </div>
 
           <div className="stat-card">
-            <span className="stat-label">Collected</span>
+            <span className="stat-label">Completed</span>
             <strong className="stat-value stat-value--muted">
               {stats.completed}
             </strong>

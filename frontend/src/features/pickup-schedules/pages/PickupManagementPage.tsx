@@ -7,6 +7,8 @@ import LoadingSpinner from "../../../components/common/LoadingSpinner";
 import Modal from "../../../components/common/Modal";
 import { useAuth } from "../../../hooks/useAuth";
 import { formatDateTime } from "../../../lib/utils";
+import type { NotCollectedResult } from "../../collection-confirmations/confirmations.api";
+import type { ConfirmCollectionResult } from "../../collection-confirmations/confirmations.types";
 import {
   createPickupScheduleApi,
   listMyPickupSchedulesApi,
@@ -38,9 +40,9 @@ export default function PickupManagementPage() {
   const [editingSchedule, setEditingSchedule] =
     useState<PickupSchedule | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (showLoading = true) => {
     setError("");
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       const [scheduleItems, requestItems] = await Promise.all([
         listMyPickupSchedulesApi(),
@@ -55,7 +57,7 @@ export default function PickupManagementPage() {
           : "Could not load pickup schedules."
       );
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [isBusiness]);
 
@@ -88,6 +90,14 @@ export default function PickupManagementPage() {
     };
   }, [isBusiness]);
 
+  useEffect(() => {
+    const refreshInterval = window.setInterval(() => {
+      void loadData(false);
+    }, 60_000);
+
+    return () => window.clearInterval(refreshInterval);
+  }, [loadData]);
+
   async function handleCreateSubmit(payload: PickupScheduleFormPayload) {
     if (!creatingFor) return;
     const created = await createPickupScheduleApi({
@@ -110,6 +120,48 @@ export default function PickupManagementPage() {
     );
     setSuccessMessage(`Updated pickup schedule for "${updated.foodName}".`);
     setEditingSchedule(null);
+  }
+
+  function handleConfirmationUpdated(
+    scheduleId: number,
+    result: ConfirmCollectionResult
+  ) {
+    setSchedules((prev) =>
+      prev.map((schedule) =>
+        schedule.id === scheduleId
+          ? {
+              ...schedule,
+              confirmations: result.confirmations,
+              scheduleStatus: result.completed
+                ? "completed"
+                : schedule.scheduleStatus,
+              requestStatus: result.completed
+                ? "collected"
+                : schedule.requestStatus,
+            }
+          : schedule
+      )
+    );
+  }
+
+  function handleNotCollected(
+    scheduleId: number,
+    result: NotCollectedResult
+  ) {
+    setSchedules((prev) =>
+      prev.map((schedule) =>
+        schedule.id === scheduleId
+          ? {
+              ...schedule,
+              requestStatus: result.requestStatus,
+              scheduleStatus: result.scheduleStatus,
+            }
+          : schedule
+      )
+    );
+    setSuccessMessage(
+      `Request #${result.requestId} was recorded as not collected. ${result.releasedQuantity} ${schedules.find((schedule) => schedule.id === scheduleId)?.unit ?? ""} released.`
+    );
   }
 
   return (
@@ -210,6 +262,8 @@ export default function PickupManagementPage() {
                   key={schedule.id}
                   schedule={schedule}
                   isBusiness={isBusiness}
+                  onConfirmed={handleConfirmationUpdated}
+                  onReportedNotCollected={handleNotCollected}
                   onEdit={(item) => {
                     setSuccessMessage("");
                     setEditingSchedule(item);

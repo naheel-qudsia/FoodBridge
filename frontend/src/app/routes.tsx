@@ -10,6 +10,7 @@ export type NavIconKey =
   | "requests"
   | "pickups"
   | "messages"
+  | "history"
   | "accounts"
   | "profile"
   | "settings";
@@ -122,6 +123,15 @@ export const APP_ROUTES: RouteDefinition[] = [
     showInNav: true,
   },
   {
+    path: "/business/history",
+    title: "Collection History",
+    description: "Review completed donations and collection confirmations.",
+    allowedRoles: ["business"],
+    navLabel: "Collection History",
+    icon: "history",
+    showInNav: true,
+  },
+  {
     path: "/business/messages",
     title: "Messages",
     description:
@@ -184,6 +194,15 @@ export const APP_ROUTES: RouteDefinition[] = [
     allowedRoles: ["receiving_organization"],
     navLabel: "Pickups",
     icon: "pickups",
+    showInNav: true,
+  },
+  {
+    path: "/organization/history",
+    title: "Collection History",
+    description: "Review completed donations and collection confirmations.",
+    allowedRoles: ["receiving_organization"],
+    navLabel: "Collection History",
+    icon: "history",
     showInNav: true,
   },
   {

@@ -22,6 +22,36 @@ export interface PickupSchedule {
   createdByUserId: number;
   createdAt: string;
   updatedAt: string;
+  confirmations: {
+    businessHandover: PickupConfirmationSummary | null;
+    recipientReceipt: PickupConfirmationSummary | null;
+  };
+  collectionException: PickupExceptionSummary | null;
+}
+
+export interface PickupConfirmationSummary {
+  confirmedByUserId: number;
+  confirmedAt: string;
+}
+
+export interface PickupExceptionSummary {
+  reportedByUserId: number | null;
+  reportedByName: string;
+  reportedAt: string;
+  releasedQuantity: number;
+  notes: string;
+}
+
+export interface UnscheduledCollectionException {
+  requestId: number;
+  listingId: number;
+  foodName: string;
+  requestedQuantity: number;
+  unit: string;
+  collectionDeadline: string;
+  businessName: string;
+  organizationName: string;
+  collectionException: PickupExceptionSummary;
 }
 
 export interface ApprovedRequestWithoutSchedule {

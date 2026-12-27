@@ -6,6 +6,7 @@ import type {
   PickupScheduleInput,
   PickupScheduleItem,
   PickupScheduleRow,
+  UnscheduledCollectionExceptionItem,
 } from "./pickups.types";
 
 function formatDateOnly(value: string | Date): string {
@@ -90,6 +91,17 @@ function validatePickupWindow(
 }
 
 function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
+  const formatConfirmation = (
+    confirmedByUserId: number | null,
+    confirmedAt: string | Date | null
+  ) =>
+    confirmedByUserId === null || confirmedAt === null
+      ? null
+      : {
+          confirmedByUserId,
+          confirmedAt: formatTimestamp(confirmedAt),
+        };
+
   return {
     id: row.schedule_id,
     requestId: row.request_id,
@@ -110,6 +122,27 @@ function mapSchedule(row: PickupScheduleRow): PickupScheduleItem {
     createdByUserId: row.created_by_user_id,
     createdAt: formatTimestamp(row.created_at),
     updatedAt: formatTimestamp(row.updated_at),
+    confirmations: {
+      businessHandover: formatConfirmation(
+        row.handover_confirmed_by_user_id,
+        row.handover_confirmed_at
+      ),
+      recipientReceipt: formatConfirmation(
+        row.receipt_confirmed_by_user_id,
+        row.receipt_confirmed_at
+      ),
+    },
+    collectionException:
+      row.request_status === "not_collected" &&
+      row.exception_reported_at !== null
+        ? {
+            reportedByUserId: row.exception_reported_by_user_id,
+            reportedByName: row.exception_reported_by_name ?? "Unknown user",
+            reportedAt: formatTimestamp(row.exception_reported_at),
+            releasedQuantity: Number(row.exception_quantity),
+            notes: row.exception_notes ?? "",
+          }
+        : null,
   };
 }
 
@@ -133,6 +166,33 @@ export const pickupsService = {
   async listMySchedules(userId: number): Promise<PickupScheduleItem[]> {
     const rows = await pickupsRepository.listForUser(userId);
     return rows.map(mapSchedule);
+  },
+
+  async listUnscheduledNotCollectedForUser(
+    userId: number
+  ): Promise<UnscheduledCollectionExceptionItem[]> {
+    const rows =
+      await pickupsRepository.listUnscheduledNotCollectedForUser(userId);
+    return rows.map((row) => ({
+      requestId: row.request_id,
+      listingId: row.listing_id,
+      foodName: row.food_name,
+      requestedQuantity: Number(row.requested_quantity),
+      unit: row.unit_symbol,
+      collectionDeadline: formatTimestamp(row.collection_deadline),
+      businessName: row.business_name,
+      organizationName: row.organization_name,
+      collectionException: {
+        reportedByUserId: row.exception_reported_by_user_id,
+        reportedByName:
+          row.exception_reported_by_user_id === null
+            ? "System"
+            : row.exception_reported_by_name ?? "Unknown user",
+        reportedAt: formatTimestamp(row.exception_reported_at),
+        releasedQuantity: Number(row.exception_quantity),
+        notes: row.exception_notes ?? "",
+      },
+    }));
   },
 
   async listSchedulableRequests(
@@ -227,6 +287,12 @@ export const pickupsService = {
         userId,
         input
       );
+      if (!created) {
+        throw new ApiError(
+          409,
+          "This request can no longer be scheduled because it is no longer approved or its collection deadline has passed."
+        );
+      }
       return mapSchedule(created);
     } catch (error) {
       mapDatabaseError(error);
@@ -256,6 +322,16 @@ export const pickupsService = {
       throw new ApiError(
         409,
         `Cannot update pickup schedule because the donation request status is "${existing.request_status}".`
+      );
+    }
+
+    if (
+      existing.handover_confirmed_by_user_id !== null ||
+      existing.receipt_confirmed_by_user_id !== null
+    ) {
+      throw new ApiError(
+        409,
+        "A pickup schedule cannot be changed after either party confirms collection."
       );
     }
 

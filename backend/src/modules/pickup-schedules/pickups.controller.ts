@@ -12,6 +12,22 @@ export const pickupsController = {
     }
   },
 
+  async listUnscheduledNotCollected(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const exceptions =
+        await pickupsService.listUnscheduledNotCollectedForUser(
+          req.user!.id
+        );
+      return sendSuccess(res, exceptions);
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   async listSchedulable(req: Request, res: Response, next: NextFunction) {
     try {
       const requests = await pickupsService.listSchedulableRequests(

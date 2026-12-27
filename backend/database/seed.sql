@@ -50,4 +50,3 @@ WHERE NOT EXISTS (
     WHERE LOWER(email) = LOWER('admin@foodbridge.local')
 );
 
--- FoodBridgeDev!2026

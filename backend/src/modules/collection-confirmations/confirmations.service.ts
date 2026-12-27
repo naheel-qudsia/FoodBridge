@@ -1,238 +1,321 @@
-
 import { withTransaction } from "../../config/database";
+import { quantityTransactionsService } from "../quantity-transactions/transactions.service";
 import { ApiError } from "../../utils/api-error";
-
-import { businessesRepository } from "../businesses/businesses.repository";
-import { receivingOrganizationsRepository } from "../receiving-organizations/receiving-organizations.repository";
-import { quantityTransactionsRepository } from "../quantity-transactions/transactions.repository";
-
-import { collectionConfirmationsRepository } from "./confirmations.repository";
-
+import { confirmationsRepository } from "./confirmations.repository";
 import type {
-  CollectionConfirmationResult,
-  CollectionConfirmationType,
+  CollectionConfirmationItem,
+  CollectionConfirmationRow,
+  ConfirmCollectionResult,
+  ConfirmationType,
+  ReportNotCollectedResult,
 } from "./confirmations.types";
 
-interface ConfirmCollectionInput {
-  userId: number;
-  requestId: number;
-  note?: string | null;
+function parsePositiveId(raw: number, label: string): number {
+  if (!Number.isInteger(raw) || raw <= 0) {
+    throw new ApiError(400, `Invalid ${label}.`);
+  }
+  return raw;
 }
 
-export const collectionConfirmationsService = {
-  // Business confirms that the food was handed over.
-  async confirmBusinessHandover(
-    input: ConfirmCollectionInput
-  ): Promise<CollectionConfirmationResult> {
-    const business = await businessesRepository.findByUserId(
-      input.userId
-    );
+function formatTimestamp(value: string | Date): string {
+  return value instanceof Date ? value.toISOString() : value;
+}
 
-    if (!business) {
-      throw new ApiError(404, "Business profile not found.");
-    }
+function mapConfirmation(
+  row: CollectionConfirmationRow
+): CollectionConfirmationItem {
+  return {
+    id: row.confirmation_id,
+    requestId: row.request_id,
+    confirmationType: row.confirmation_type,
+    confirmedByUserId: row.confirmed_by_user_id,
+    note: row.note ?? "",
+    confirmedAt: formatTimestamp(row.confirmed_at),
+  };
+}
 
-    return this.confirmCollection({
-      ...input,
-      confirmationType: "business_handover",
-      profileId: business.business_id,
-    });
+function mapConfirmations(
+  rows: CollectionConfirmationRow[]
+): ConfirmCollectionResult["confirmations"] {
+  const handover = rows.find(
+    (row) => row.confirmation_type === "business_handover"
+  );
+  const receipt = rows.find(
+    (row) => row.confirmation_type === "recipient_receipt"
+  );
+  return {
+    businessHandover: handover ? mapConfirmation(handover) : null,
+    recipientReceipt: receipt ? mapConfirmation(receipt) : null,
+  };
+}
+
+export const confirmationsService = {
+  async confirmHandover(
+    requestId: number,
+    userId: number,
+    note?: string
+  ): Promise<ConfirmCollectionResult> {
+    return this.confirm(requestId, userId, "business_handover", note);
   },
 
-  // Receiving Organization confirms that the food was received.
-  async confirmRecipientReceipt(
-    input: ConfirmCollectionInput
-  ): Promise<CollectionConfirmationResult> {
-    const organization =
-      await receivingOrganizationsRepository.findByUserId(
-        input.userId
-      );
-
-    if (!organization) {
-      throw new ApiError(
-        404,
-        "Receiving Organization profile not found."
-      );
-    }
-
-    return this.confirmCollection({
-      ...input,
-      confirmationType: "recipient_receipt",
-      profileId: organization.receiving_organization_id,
-    });
+  async confirmReceipt(
+    requestId: number,
+    userId: number,
+    note?: string
+  ): Promise<ConfirmCollectionResult> {
+    return this.confirm(requestId, userId, "recipient_receipt", note);
   },
 
-  // Shared confirmation workflow.
-  async confirmCollection(input: {
-    userId: number;
-    requestId: number;
-    note?: string | null;
-    confirmationType: CollectionConfirmationType;
-    profileId: number;
-  }): Promise<CollectionConfirmationResult> {
+  async reportNotCollected(
+    requestId: number,
+    userId: number
+  ): Promise<ReportNotCollectedResult> {
+    const validRequestId = parsePositiveId(requestId, "donation request ID");
+
     return withTransaction(async (client) => {
-      // Lock the request and listing and verify ownership.
-      const request =
-        input.confirmationType === "business_handover"
-          ? await quantityTransactionsRepository.lockRequestForBusiness(
-              client,
-              input.requestId,
-              input.profileId
-            )
-          : await quantityTransactionsRepository.lockRequestForOrganization(
-              client,
-              input.requestId,
-              input.profileId
-            );
-
+      const request = await confirmationsRepository.lockRequestContext(
+        client,
+        validRequestId
+      );
       if (!request) {
+        throw new ApiError(404, "Donation request not found.");
+      }
+
+      if (
+        request.business_user_id !== userId &&
+        request.organization_user_id !== userId
+      ) {
         throw new ApiError(
-          404,
-          "Donation request not found or you do not have permission to confirm it."
+          403,
+          "Only the Business or Receiving Organization associated with this request can report it as not collected."
         );
+      }
+
+      await confirmationsRepository.expireListingPastDeadline(
+        client,
+        request.listing_id
+      );
+
+      if (request.request_status !== "approved") {
+        throw new ApiError(
+          409,
+          `Only approved donation requests can be reported as not collected (current status: "${request.request_status}").`
+        );
+      }
+
+      const schedule = await confirmationsRepository.lockSchedule(
+        client,
+        validRequestId
+      );
+      if (!schedule) {
+        throw new ApiError(
+          409,
+          "A pickup schedule must exist before reporting a donation as not collected."
+        );
+      }
+      if (schedule.schedule_status !== "scheduled") {
+        throw new ApiError(
+          409,
+          `The pickup schedule cannot be reported as missed because its status is "${schedule.schedule_status}".`
+        );
+      }
+
+      const confirmations = await confirmationsRepository.listByRequest(
+        client,
+        validRequestId
+      );
+      if (confirmations.length > 0) {
+        throw new ApiError(
+          409,
+          "A donation with a recorded handover or receipt confirmation cannot be reported as not collected."
+        );
+      }
+
+      const quantityResult =
+        await quantityTransactionsService.releaseRequestQuantity(
+          {
+            requestId: validRequestId,
+            receivingOrganizationId: request.receiving_organization_id,
+            performedByUserId: userId,
+            targetStatus: "not_collected",
+            notes: "Approved donation was not collected; reservation released.",
+          },
+          client
+        );
+
+      const scheduleMarkedMissed =
+        await confirmationsRepository.markScheduleMissed(
+          client,
+          schedule.schedule_id
+        );
+      if (!scheduleMarkedMissed) {
+        throw new ApiError(
+          409,
+          "The pickup schedule could not be marked as missed."
+        );
+      }
+
+      return {
+        requestId: validRequestId,
+        requestStatus: "not_collected",
+        scheduleStatus: "missed",
+        releasedQuantity: quantityResult.quantity,
+      };
+    });
+  },
+
+  async confirm(
+    requestId: number,
+    userId: number,
+    confirmationType: ConfirmationType,
+    note?: string
+  ): Promise<ConfirmCollectionResult> {
+    const validRequestId = parsePositiveId(requestId, "donation request ID");
+
+    return withTransaction(async (client) => {
+      const request = await confirmationsRepository.lockRequestContext(
+        client,
+        validRequestId
+      );
+      if (!request) {
+        throw new ApiError(404, "Donation request not found.");
+      }
+
+      const isAuthorized =
+        confirmationType === "business_handover"
+          ? request.business_user_id === userId
+          : request.organization_user_id === userId;
+      if (!isAuthorized) {
+        throw new ApiError(
+          403,
+          confirmationType === "business_handover"
+            ? "Only the business associated with this request can confirm food handover."
+            : "Only the receiving organization associated with this request can confirm receipt."
+        );
+      }
+
+      const listingExpired =
+        await confirmationsRepository.expireListingPastDeadline(
+          client,
+          request.listing_id
+        );
+
+      const schedule = await confirmationsRepository.lockSchedule(
+        client,
+        validRequestId
+      );
+      if (!schedule) {
+        throw new ApiError(
+          409,
+          "A pickup schedule must exist before confirming collection."
+        );
+      }
+
+      const existingConfirmations =
+        await confirmationsRepository.listByRequest(client, validRequestId);
+      const existing = existingConfirmations.find(
+        (row) => row.confirmation_type === confirmationType
+      );
+
+      if (request.request_status === "collected") {
+        if (!existing || schedule.schedule_status !== "completed") {
+          throw new ApiError(
+            409,
+            "The completed donation is missing a collection confirmation."
+          );
+        }
+        const rows = await confirmationsRepository.listByRequest(
+          client,
+          validRequestId
+        );
+        const confirmations = mapConfirmations(rows);
+        if (
+          confirmations.businessHandover === null ||
+          confirmations.recipientReceipt === null
+        ) {
+          throw new ApiError(
+            409,
+            "The completed donation is missing a collection confirmation."
+          );
+        }
+        return {
+          confirmations,
+          alreadyConfirmed: true,
+          completed: true,
+        };
       }
 
       if (request.request_status !== "approved") {
         throw new ApiError(
           409,
-          "Only approved donation requests can be confirmed."
+          `Collection can only be confirmed for an approved donation request (current status: "${request.request_status}").`
         );
       }
 
-      // Prevent the same party from confirming twice.
-      const existingConfirmation =
-        await collectionConfirmationsRepository.findByRequestAndType(
-          client,
-          input.requestId,
-          input.confirmationType
-        );
-
-      if (existingConfirmation) {
+      if (schedule.schedule_status !== "scheduled") {
         throw new ApiError(
           409,
-          "This confirmation has already been submitted."
+          `Collection cannot be confirmed because the pickup schedule is "${schedule.schedule_status}".`
         );
       }
 
-      // Save this party's confirmation.
-      await collectionConfirmationsRepository.create(client, {
-        requestId: input.requestId,
-        confirmationType: input.confirmationType,
-        confirmedByUserId: input.userId,
-        note: input.note ?? null,
-      });
-
-      // Check whether both parties have confirmed.
-      const confirmations =
-        await collectionConfirmationsRepository.listByRequestId(
-          client,
-          input.requestId
-        );
-
-      const businessHandoverConfirmed = confirmations.some(
-        (confirmation) =>
-          confirmation.confirmation_type === "business_handover"
-      );
-
-      const recipientReceiptConfirmed = confirmations.some(
-        (confirmation) =>
-          confirmation.confirmation_type === "recipient_receipt"
-      );
-
-      const bothConfirmed =
-        businessHandoverConfirmed && recipientReceiptConfirmed;
-
-      // Wait for the other party if only one has confirmed.
-      if (!bothConfirmed) {
-        return {
-          requestId: input.requestId,
-          requestStatus: "approved",
-          businessHandoverConfirmed,
-          recipientReceiptConfirmed,
-          collectionCompleted: false,
-        };
-      }
-
-      // Make sure the request has a reservation.
-      const reservation =
-        await quantityTransactionsRepository.findByRequestAndType(
-          client,
-          input.requestId,
-          "reservation"
-        );
-
-      if (!reservation) {
+      if (
+        (request.collection_deadline_passed || listingExpired) &&
+        existingConfirmations.length === 0
+      ) {
         throw new ApiError(
           409,
-          "Cannot complete collection because no quantity reservation was found."
+          "The collection deadline has passed. Record the donation as not collected instead."
         );
       }
 
-      // Prevent collection if the reservation was released
-      // or a collection transaction already exists.
-      const release =
-        await quantityTransactionsRepository.findByRequestAndType(
-          client,
-          input.requestId,
-          "release"
-        );
-
-      const existingCollection =
-        await quantityTransactionsRepository.findByRequestAndType(
-          client,
-          input.requestId,
-          "collection"
-        );
-
-      if (release || existingCollection) {
-        throw new ApiError(
-          409,
-          "This reservation has already been released or collected."
-        );
-      }
-
-      const quantity = Number(request.requested_quantity);
-
-      if (!Number.isFinite(quantity) || quantity <= 0) {
-        throw new ApiError(
-          409,
-          "The requested quantity is invalid."
-        );
-      }
-
-      // Move the quantity from reserved to collected.
-      await quantityTransactionsRepository.collectListingQuantity(
-        client,
-        request.listing_id,
-        quantity
-      );
-
-      // Record the collection transaction.
-      await quantityTransactionsRepository.createTransaction(
+      const inserted = await confirmationsRepository.insertConfirmation(
         client,
         {
-          listingId: request.listing_id,
-          requestId: input.requestId,
-          transactionType: "collection",
-          quantity,
-          performedByUserId: input.userId,
-          notes: "Collection completed after both parties confirmed.",
+          requestId: validRequestId,
+          confirmationType,
+          confirmedByUserId: userId,
+          note,
         }
       );
 
-      // Mark the request as collected.
-      await quantityTransactionsRepository.markRequestCollected(
+      const rows = await confirmationsRepository.listByRequest(
         client,
-        input.requestId,
-        request.business_id
+        validRequestId
       );
+      const confirmations = mapConfirmations(rows);
+      const bothConfirmed =
+        confirmations.businessHandover !== null &&
+        confirmations.recipientReceipt !== null;
+
+      if (bothConfirmed) {
+        await quantityTransactionsService.collectRequestQuantity(
+          {
+            requestId: validRequestId,
+            businessId: request.business_id,
+            performedByUserId: userId,
+            notes: "Food collection completed after both confirmations.",
+          },
+          client
+        );
+
+        const scheduleCompleted =
+          await confirmationsRepository.completeSchedule(
+            client,
+            schedule.schedule_id
+          );
+        if (!scheduleCompleted) {
+          throw new ApiError(
+            409,
+            "The pickup schedule could not be marked as completed."
+          );
+        }
+      }
 
       return {
-        requestId: input.requestId,
-        requestStatus: "collected",
-        businessHandoverConfirmed: true,
-        recipientReceiptConfirmed: true,
-        collectionCompleted: true,
+        confirmations,
+        alreadyConfirmed: !inserted,
+        completed: bothConfirmed,
       };
     });
   },

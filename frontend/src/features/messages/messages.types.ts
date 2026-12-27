@@ -52,6 +52,7 @@ export interface ConversationLastMessage {
 
 export interface ConversationSummary extends ConversationContext {
   lastMessage: ConversationLastMessage | null;
+  unreadMessageCount: number;
 }
 
 export interface SendMessagePayload {

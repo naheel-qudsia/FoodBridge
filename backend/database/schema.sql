@@ -224,6 +224,18 @@ CREATE TABLE messages (
     FOREIGN KEY (receiver_user_id) REFERENCES users(user_id)
 );
 
+CREATE TABLE conversation_read_cursors (
+    request_id           INTEGER   NOT NULL,
+    user_id              INTEGER   NOT NULL,
+    last_read_message_id INTEGER   NOT NULL DEFAULT 0
+        CHECK (last_read_message_id >= 0),
+    updated_at           TIMESTAMP NOT NULL DEFAULT now(),
+
+    PRIMARY KEY (request_id, user_id),
+    FOREIGN KEY (request_id) REFERENCES donation_requests(request_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
 -- Indexes
 CREATE INDEX users_role_status_idx        ON users (role, account_status);
 CREATE INDEX refresh_tokens_user_idx      ON refresh_tokens (user_id);
@@ -236,6 +248,8 @@ CREATE INDEX donation_requests_status_idx ON donation_requests (request_status);
 CREATE INDEX quantity_tx_listing_idx      ON listing_quantity_transactions (listing_id);
 CREATE INDEX quantity_tx_request_idx      ON listing_quantity_transactions (request_id);
 CREATE INDEX messages_request_sent_idx    ON messages (request_id, sent_at);
+CREATE INDEX messages_receiver_unread_idx ON messages (request_id, receiver_user_id, message_id)
+    WHERE is_deleted = FALSE;
 
 -- One pending request per organization per listing
 CREATE UNIQUE INDEX donation_requests_one_pending_idx
