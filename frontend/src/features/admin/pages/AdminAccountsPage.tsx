@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import Button from "../../../components/common/Button";
+import LoadingSpinner from "../../../components/common/LoadingSpinner";
+import Modal from "../../../components/common/Modal";
+import StatusBadge from "../../../components/common/StatusBadge";
+import { formatEnumLabel } from "../../../lib/utils";
 import {
   getAdminAccountApi,
   listAdminAccountsApi,
@@ -30,6 +35,24 @@ function formatDate(value: string | null): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+  }).format(date);
+}
+
+function formatDateTime(value: string | null): string {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not available";
+  }
+
+  return new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(date);
 }
 
@@ -388,104 +411,94 @@ export default function AdminAccountsPage() {
         </div>
       </section>
 
-      {detailsLoading && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal admin-details-modal">
-            <p>Loading account details...</p>
-          </div>
-        </div>
-      )}
-
-      {selectedAccount && (
-        <div
-          className="admin-modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedAccount(null);
-            }
-          }}
-        >
-          <section
-            className="admin-modal admin-details-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="admin-account-details-title"
-          >
-            <div className="admin-modal-header">
-              <div>
-                <span className="admin-eyebrow">ACCOUNT DETAILS</span>
-                <h2 id="admin-account-details-title">
-                  {getAccountName(selectedAccount)}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                className="admin-modal-close"
-                onClick={() => setSelectedAccount(null)}
-                aria-label="Close account details"
-              >
-                ×
-              </button>
+      <Modal
+        open={detailsLoading || selectedAccount !== null}
+        title={
+          selectedAccount
+            ? selectedAccount.accountName ?? selectedAccount.fullName
+            : "Loading account details"
+        }
+        description={
+          selectedAccount
+            ? `${formatEnumLabel(selectedAccount.role)} · ${selectedAccount.email}`
+            : undefined
+        }
+        size="lg"
+        onClose={() => setSelectedAccount(null)}
+      >
+        {selectedAccount ? (
+          <>
+            <div className="adm-detail-status">
+              <StatusBadge status={selectedAccount.accountStatus} />
+              {detailsLoading && (
+                <span className="adm-entity-sub">Refreshing details...</span>
+              )}
             </div>
 
-            <div className="admin-details-status">
-              <span
-                className={`admin-status admin-status-${selectedAccount.accountStatus}`}
-              >
-                {selectedAccount.accountStatus.replace("_", " ")}
-              </span>
-              <span>{getRoleLabel(selectedAccount.role)}</span>
-            </div>
-
-            <div className="admin-details-grid">
-              <div>
-                <span>Account owner</span>
-                <strong>{selectedAccount.fullName}</strong>
+            <div className="adm-detail-grid">
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Account owner</span>
+                <span className="adm-detail-value">{selectedAccount.fullName}</span>
               </div>
-
-              <div>
-                <span>Email</span>
-                <strong>{selectedAccount.email}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Account name</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.accountName || "Not provided"}
+                </span>
               </div>
-
-              <div>
-                <span>Account name</span>
-                <strong>{selectedAccount.accountName || "—"}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Account type</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.accountType
+                    ? formatEnumLabel(selectedAccount.accountType)
+                    : "Not specified"}
+                </span>
               </div>
-
-              <div>
-                <span>Account type</span>
-                <strong>{selectedAccount.accountType || "—"}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Contact email</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.contactEmail ?? selectedAccount.email}
+                </span>
               </div>
-
-              <div>
-                <span>Contact phone</span>
-                <strong>{selectedAccount.contactPhone || "—"}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Phone</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.contactPhone ?? "Not provided"}
+                </span>
               </div>
-
-              <div>
-                <span>Contact email</span>
-                <strong>{selectedAccount.contactEmail || "—"}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Registered</span>
+                <span className="adm-detail-value">
+                  {formatDateTime(selectedAccount.createdAt)}
+                </span>
               </div>
-
-              <div>
-                <span>Address</span>
-                <strong>{selectedAccount.address || "—"}</strong>
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Last login</span>
+                <span className="adm-detail-value">
+                  {formatDateTime(selectedAccount.lastLoginAt)}
+                </span>
               </div>
-
-              <div>
-                <span>City / Country</span>
-                <strong>
-                  {[selectedAccount.city, selectedAccount.country]
+              <div className="adm-detail-item">
+                <span className="adm-detail-label">Profile completed</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.profileCompleted ? "Yes" : "No"}
+                </span>
+              </div>
+              <div className="adm-detail-item adm-detail-item--wide">
+                <span className="adm-detail-label">Address</span>
+                <span className="adm-detail-value">
+                  {[
+                    selectedAccount.address,
+                    selectedAccount.city,
+                    selectedAccount.country,
+                  ]
                     .filter(Boolean)
-                    .join(", ") || "—"}
-                </strong>
+                    .join(", ") || "Not provided"}
+                </span>
               </div>
-
-              <div>
-                <span>Website</span>
-                <strong>
+              <div className="adm-detail-item adm-detail-item--wide">
+                <span className="adm-detail-label">Website</span>
+                <span className="adm-detail-value">
                   {selectedAccount.websiteUrl ? (
                     <a
                       href={selectedAccount.websiteUrl}
@@ -495,65 +508,46 @@ export default function AdminAccountsPage() {
                       {selectedAccount.websiteUrl}
                     </a>
                   ) : (
-                    "—"
+                    "Not provided"
                   )}
-                </strong>
+                </span>
               </div>
-
-              <div>
-                <span>Registered</span>
-                <strong>{formatDate(selectedAccount.createdAt)}</strong>
-              </div>
-
-              <div>
-                <span>Last login</span>
-                <strong>{formatDate(selectedAccount.lastLoginAt)}</strong>
-              </div>
-
-              <div>
-                <span>Profile completed</span>
-                <strong>
-                  {selectedAccount.profileCompleted ? "Yes" : "No"}
-                </strong>
-              </div>
-
-              <div className="admin-details-description">
-                <span>Description</span>
-                <strong>{selectedAccount.description || "No description provided."}</strong>
+              <div className="adm-detail-item adm-detail-item--wide">
+                <span className="adm-detail-label">Description</span>
+                <span className="adm-detail-value">
+                  {selectedAccount.description || "No description provided."}
+                </span>
               </div>
             </div>
 
-            <div className="admin-modal-footer">
-              <button
-                type="button"
-                className="admin-secondary-button"
+            <div className="modal-footer">
+              <Button
+                variant="outline"
                 onClick={() => setSelectedAccount(null)}
               >
                 Close
-              </button>
-
-              <button
-                type="button"
-                className={
+              </Button>
+              <Button
+                variant={
                   selectedAccount.accountStatus === "active"
-                    ? "admin-danger-button admin-primary-button"
-                    : "admin-primary-button"
+                    ? "danger"
+                    : "basil"
                 }
                 disabled={updatingUserId === selectedAccount.userId}
-                onClick={() =>
-                  void handleStatusChange(selectedAccount)
-                }
+                onClick={() => void handleStatusChange(selectedAccount)}
               >
                 {updatingUserId === selectedAccount.userId
                   ? "Updating..."
                   : selectedAccount.accountStatus === "active"
                     ? "Deactivate account"
                     : "Activate account"}
-              </button>
+              </Button>
             </div>
-          </section>
-        </div>
-      )}
+          </>
+        ) : (
+          <LoadingSpinner label="Loading account details..." />
+        )}
+      </Modal>
     </div>
   );
 }

@@ -1,0 +1,561 @@
+@scope (.dash-shell) {
+/* ============================================================
+   FoodBridge Unified Design System (imported last in main.tsx)
+   Single source of truth for brand colors, typography, buttons,
+   forms, cards, navigation, contrast, and responsive behavior.
+   ============================================================ */
+
+/* 1. Base Canvas & Typography */
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--charcoal);
+  background-color: var(--warm-cream);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  color: var(--charcoal);
+  letter-spacing: -0.02em;
+}
+
+/* Standardize all internal H2 headings across every role & page */
+:scope h2,
+.auth-shell h2,
+.modal-dialog h2,
+.ov-panel-head h2,
+.dash-card h2,
+.listings-hero h2,
+.business-profile-intro-text h2,
+.organization-profile-intro-text h2,
+.section-card h2,
+.profile-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--charcoal);
+}
+
+/* Keep auth-aside white text over its dark Forest Green photo panel */
+.auth-aside h2 {
+  color: var(--white);
+}
+
+/* Standardize all internal H3 headings across cards & subsections */
+:scope h3,
+.auth-shell h3,
+.modal-dialog h3,
+.empty-state h3,
+.browse-results-heading h3,
+.incoming-request-heading h3,
+.business-profile-section-heading h3,
+.organization-profile-section-heading h3,
+.section-card h3,
+.profile-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--charcoal);
+}
+
+/* Consistent links */
+a,
+.text-link {
+  color: var(--forest-green);
+}
+
+a:hover,
+.text-link:hover {
+  color: var(--forest-green-deep);
+}
+
+/* 2. Unified Button System
+   Covers .btn, .method-btn, Google fallback, confirmation button */
+.btn,
+.method-btn,
+.google-fallback-btn,
+.btn.collection-confirmation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 0 0.9rem;
+  font-size: 0.875rem;
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 0 1.6rem;
+  font-size: 1rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* Primary: Forest Green with White text */
+.btn--basil,
+.btn--primary,
+.method-btn--primary,
+.btn.collection-confirmation-button {
+  background: var(--forest-green);
+  border-color: var(--forest-green);
+  color: var(--white);
+}
+
+.btn--basil:hover:not(:disabled),
+.btn--primary:hover:not(:disabled),
+.method-btn--primary:hover:not(:disabled),
+.btn.collection-confirmation-button:hover:not(:disabled) {
+  background: var(--forest-green-hover);
+  border-color: var(--forest-green-hover);
+  color: var(--white);
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+/* Secondary: White with Forest Green border & text */
+.btn--outline,
+.method-btn,
+.google-fallback-btn {
+  background: var(--white);
+  border-color: var(--forest-green);
+  color: var(--forest-green);
+}
+
+.btn--outline:hover:not(:disabled),
+.method-btn:hover:not(:disabled),
+.google-fallback-btn:hover:not(:disabled) {
+  background: var(--sage-green);
+  border-color: var(--forest-green);
+  color: var(--charcoal);
+}
+
+.method-btn--active {
+  background: var(--sage-green);
+  border-color: var(--forest-green);
+  color: var(--charcoal);
+}
+
+/* Outline on dark Forest Green surfaces */
+.btn--outline-inverse {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.78);
+  color: var(--white);
+}
+
+.btn--outline-inverse:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--white);
+  color: var(--white);
+}
+
+/* Accent: Harvest Orange with Charcoal text (accessible contrast) */
+.btn--orange,
+.btn--pear {
+  background: var(--harvest-orange);
+  border-color: var(--harvest-orange);
+  color: var(--charcoal);
+}
+
+.btn--orange:hover:not(:disabled),
+.btn--pear:hover:not(:disabled) {
+  background: var(--harvest-orange-hover);
+  border-color: var(--harvest-orange-hover);
+  color: var(--charcoal);
+  transform: translateY(-1px);
+}
+
+/* Text / Ghost */
+.btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--forest-green);
+}
+
+.btn--quiet:hover:not(:disabled) {
+  background: var(--sage-green);
+  color: var(--charcoal);
+}
+
+/* Danger */
+.btn--danger {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--status-danger-text);
+  border-color: var(--status-danger-text);
+  color: var(--white);
+}
+
+.btn:disabled,
+.method-btn:disabled,
+.google-fallback-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 3. Unified Form Controls */
+.field-label {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+
+.field-control,
+.listings-search input,
+.browse-category-filter select,
+.ov-search-input,
+.ov-select,
+.adm-select {
+  min-height: 44px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-strong);
+  background-color: var(--white);
+  color: var(--charcoal);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.field-control:focus,
+.listings-search input:focus,
+.browse-category-filter select:focus,
+.ov-search-input:focus,
+.ov-select:focus,
+.adm-select:focus {
+  border-color: var(--forest-green);
+  background-color: var(--white);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.field-hint {
+  color: var(--charcoal-subtle);
+  font-size: 0.8125rem;
+}
+
+.field-error {
+  color: var(--status-danger-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* 4. Shared Application Shell (Forest Green Sidebar, Warm Cream Canvas) */
+:scope {
+  background-color: var(--warm-cream);
+  color: var(--charcoal);
+}
+
+.dash-sidebar {
+  background-color: var(--forest-green);
+  color: var(--white);
+  border-right: 0;
+}
+
+.dash-brand {
+  color: var(--white);
+}
+
+.dash-brand-mark {
+  background-color: var(--harvest-orange);
+  color: var(--charcoal);
+}
+
+.dash-workspace-card,
+.dash-role-chip {
+  background-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+}
+
+.dash-workspace-label,
+.dash-role-chip-label {
+  color: var(--sage-green);
+}
+
+.dash-workspace-name,
+.dash-role-chip strong {
+  color: var(--white);
+}
+
+.dash-nav-group-title {
+  color: rgba(220, 232, 213, 0.78);
+}
+
+.dash-nav-item {
+  color: rgba(255, 255, 255, 0.88);
+  border-radius: var(--radius-btn);
+}
+
+.dash-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+}
+
+.dash-nav-item.is-active {
+  background-color: var(--sage-green);
+  color: var(--charcoal);
+  font-weight: 700;
+}
+
+.dash-nav-item.is-active .dash-nav-icon {
+  color: var(--forest-green);
+}
+
+/* Accent notification badge: Harvest Orange with Charcoal text */
+.dash-nav-badge {
+  background-color: var(--harvest-orange);
+  color: var(--charcoal);
+}
+
+.dash-sidebar-footer {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.dash-profile-trigger {
+  color: var(--white);
+}
+
+.dash-profile-trigger:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dash-avatar {
+  background-color: var(--sage-green);
+  color: var(--forest-green-deep);
+}
+
+.dash-user-name {
+  color: var(--white);
+}
+
+.dash-user-email {
+  color: rgba(220, 232, 213, 0.84);
+}
+
+.dash-signout-btn {
+  border-radius: var(--radius-btn);
+  border-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  min-height: 40px;
+}
+
+.dash-signout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.dash-header {
+  background-color: rgba(250, 247, 240, 0.94);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.dash-header-title {
+  color: var(--charcoal);
+  font-family: var(--font-display);
+}
+
+.dash-header-signout {
+  border-radius: var(--radius-btn);
+  border-color: var(--forest-green);
+  color: var(--forest-green);
+}
+
+.dash-header-signout:hover {
+  background-color: var(--sage-green);
+  color: var(--charcoal);
+}
+
+/* 5. Consistent Cards & Secondary Sage Surfaces */
+.ov-welcome,
+.ov-panel,
+.ov-kpi-cell,
+.dash-card,
+.listing-card,
+.stat-card,
+.listings-toolbar,
+.browse-filter-bar,
+.auth-card,
+.auth-status-card,
+.modal-dialog {
+  background-color: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--fb-shadow-xs);
+}
+
+.qty-panel,
+.request-quantity-panel,
+.request-message,
+.request-decision-note,
+.request-extra-information,
+.account-summary {
+  background-color: var(--sage-green-soft);
+  border-color: var(--sage-border);
+}
+
+.ov-kpi-cell:hover {
+  border-color: var(--forest-green);
+}
+
+.ov-kpi-icon--emerald,
+.ov-activity-icon,
+.empty-state-icon,
+.role-option-icon,
+.business-profile-avatar,
+.organization-profile-avatar {
+  background-color: var(--sage-green);
+  color: var(--forest-green);
+}
+
+/* Avoid Harvest Orange as small text on white/cream */
+.ov-kpi-icon--amber,
+.ov-activity-icon--accent {
+  background-color: var(--harvest-orange-soft);
+  color: var(--charcoal);
+}
+
+.ov-kpi-value--urgent,
+.ov-row-status--urgent,
+.ov-endpoint-state {
+  color: var(--status-warning-text);
+}
+
+.filter-pill.is-active,
+.adm-chip.is-active {
+  background-color: var(--forest-green);
+  border-color: var(--forest-green);
+  color: var(--white);
+}
+
+.filter-pill:hover,
+.adm-chip:hover {
+  border-color: var(--forest-green);
+  color: var(--forest-green);
+}
+
+.filter-pill.is-active:hover,
+.adm-chip.is-active:hover {
+  color: var(--white);
+}
+
+.ov-progress-fill,
+.adm-bar-fill,
+.step-progress-fill {
+  background-color: var(--forest-green);
+}
+
+.adm-bar-fill--accent {
+  background-color: var(--harvest-orange);
+}
+
+/* Consistent semantic status pills */
+.pill--active,
+.pill--available,
+.pill--collected,
+.pill--approved {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
+}
+
+.pill--pending,
+.pill--fully_reserved,
+.pill--scheduled {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+}
+
+.pill--completed {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+  border-color: var(--status-info-border);
+}
+
+.pill--deactivated,
+.pill--expired,
+.pill--rejected,
+.pill--missed {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.pill--closed,
+.pill--cancelled {
+  background-color: var(--surface-muted);
+  color: var(--charcoal-muted);
+  border-color: var(--border-strong);
+}
+
+/* 6. Accessible Keyboard Focus */
+:focus-visible {
+  outline: 3px solid var(--forest-green);
+  outline-offset: 2px;
+}
+
+.dash-sidebar :focus-visible,
+.lp-band :focus-visible,
+.lp-closing :focus-visible {
+  outline: 3px solid var(--harvest-orange);
+  outline-offset: 2px;
+}
+
+/* 7. Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+}
