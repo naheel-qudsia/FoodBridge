@@ -3,7 +3,7 @@
    ========================================= */
 
 :root {
-  --auth-cream: #f7f6ef;
+  --auth-cream: #FDF9EF;
   --auth-white: #ffffff;
   --auth-green: #285c43;
   --auth-green-dark: #1d4633;
@@ -938,5 +938,39 @@ select.field-control {
   .account-summary-top {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* =====================================
+   FoodBridge Authentication Logo
+===================================== */
+
+.auth-topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.auth-brand-logo {
+  display: block;
+  width: 205px;
+  height: 62px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (max-width: 560px) {
+  .auth-brand-logo {
+    width: 165px;
+    height: 50px;
+  }
+
+  .auth-topbar {
+    gap: 12px;
   }
 }

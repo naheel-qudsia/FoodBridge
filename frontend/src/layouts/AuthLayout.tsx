@@ -1,5 +1,6 @@
-import { Leaf } from "lucide-react";
+
 import { useState, type ReactNode } from "react";
+import foodBridgeLogo from "../assets/images/foodbridge-logo.svg";
 import "../styles/auth.css";
 
 interface AuthLayoutProps {
@@ -7,12 +8,17 @@ interface AuthLayoutProps {
   children: ReactNode;
 }
 
-export default function AuthLayout({ onNavigate, children }: AuthLayoutProps) {
+export default function AuthLayout({
+  onNavigate,
+  children,
+}: AuthLayoutProps) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <div className="auth-shell">
       <div className="auth-form-column">
+
+        {/* Authentication Header */}
         <div className="auth-topbar">
           <button
             type="button"
@@ -20,10 +26,11 @@ export default function AuthLayout({ onNavigate, children }: AuthLayoutProps) {
             onClick={() => onNavigate("/")}
             aria-label="Back to FoodBridge home"
           >
-            <span className="brand-mark" aria-hidden="true">
-              <Leaf size={17} strokeWidth={2.2} />
-            </span>
-            <span>FoodBridge</span>
+            <img
+              src={foodBridgeLogo}
+              alt="FoodBridge"
+              className="auth-brand-logo"
+            />
           </button>
 
           <button
@@ -38,6 +45,7 @@ export default function AuthLayout({ onNavigate, children }: AuthLayoutProps) {
         {children}
       </div>
 
+      {/* Authentication Side Image */}
       <aside className="auth-aside" aria-label="About FoodBridge">
         <div className="auth-aside-photo">
           {!imageFailed && (
@@ -48,7 +56,9 @@ export default function AuthLayout({ onNavigate, children }: AuthLayoutProps) {
             />
           )}
         </div>
+
         <h2>Good food delivered while it is still fresh tonight</h2>
+
         <p>
           Businesses list surplus bread, prepared trays, produce, and chilled
           goods with a clear pickup deadline. Verified community organizations

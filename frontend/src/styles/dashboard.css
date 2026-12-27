@@ -2603,3 +2603,50 @@
     width: 100%;
   }
 }
+
+
+/* =====================================
+   FoodBridge Dashboard Sidebar Logo
+===================================== */
+
+.dash-sidebar-top {
+  align-items: center;
+}
+
+.dash-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0;
+
+  padding: 5px 9px;
+  border: none;
+  border-radius: 12px;
+
+  background: #FAF7F0;
+}
+
+.dash-brand-logo {
+  display: block;
+  width: 178px;
+  height: 52px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.dash-brand:hover {
+  background: #fdf9ef;
+}
+
+.dash-brand:focus-visible {
+  outline: 3px solid #F4A261;
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .dash-brand-logo {
+    width: 165px;
+    height: 48px;
+  }
+}

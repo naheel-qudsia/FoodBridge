@@ -1,9 +1,9 @@
+
 import {
   CalendarClock,
   Inbox,
   History,
   LayoutDashboard,
-  Leaf,
   LogOut,
   MessageSquare,
   Package,
@@ -13,6 +13,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+
+import foodBridgeLogo from "../../assets/images/foodbridge-logo.svg";
 import type { NavIconKey, RouteDefinition } from "../../app/routes";
 import { formatEnumLabel } from "../../lib/utils";
 import type { UserAccount } from "../../types/user.types";
@@ -37,24 +39,34 @@ function NavIcon({ icon }: { icon?: NavIconKey }) {
   switch (icon) {
     case "dashboard":
       return <LayoutDashboard size={18} strokeWidth={2} />;
+
     case "listings":
       return <Package size={18} strokeWidth={2} />;
+
     case "browse":
       return <Search size={18} strokeWidth={2} />;
+
     case "requests":
       return <Inbox size={18} strokeWidth={2} />;
+
     case "pickups":
       return <CalendarClock size={18} strokeWidth={2} />;
+
     case "messages":
       return <MessageSquare size={18} strokeWidth={2} />;
+
     case "history":
       return <History size={18} strokeWidth={2} />;
+
     case "accounts":
       return <Users size={18} strokeWidth={2} />;
+
     case "profile":
       return <Store size={18} strokeWidth={2} />;
+
     case "settings":
       return <Settings size={18} strokeWidth={2} />;
+
     default:
       return <LayoutDashboard size={18} strokeWidth={2} />;
   }
@@ -77,6 +89,7 @@ export default function DashboardSidebar({
 
   return (
     <>
+      {/* Mobile Sidebar Backdrop */}
       {isOpen && (
         <div
           className="dash-sidebar-backdrop"
@@ -89,16 +102,21 @@ export default function DashboardSidebar({
         className={`dash-sidebar ${isOpen ? "is-open" : ""}`}
         aria-label="Primary navigation"
       >
+
+        {/* Sidebar Brand */}
         <div className="dash-sidebar-top">
+
           <button
             type="button"
             className="dash-brand"
             onClick={() => handleNavClick(items[0]?.path ?? "/")}
+            aria-label="FoodBridge dashboard home"
           >
-            <span className="dash-brand-mark" aria-hidden="true">
-              <Leaf size={17} strokeWidth={2.2} />
-            </span>
-            <span>FoodBridge</span>
+            <img
+              src={foodBridgeLogo}
+              alt="FoodBridge"
+              className="dash-brand-logo"
+            />
           </button>
 
           <button
@@ -109,18 +127,28 @@ export default function DashboardSidebar({
           >
             <X size={18} strokeWidth={2} />
           </button>
+
         </div>
 
+        {/* Workspace Information */}
         <div className="dash-role-chip">
-          <span className="dash-role-chip-label">Workspace</span>
-          <strong>{formatEnumLabel(user.role)}</strong>
+          <span className="dash-role-chip-label">
+            Workspace
+          </span>
+
+          <strong>
+            {formatEnumLabel(user.role)}
+          </strong>
         </div>
 
+        {/* Dashboard Navigation */}
         <nav className="dash-nav">
+
           {items.map((item) => {
             const isActive = activePath === item.path;
             const label = item.navLabel ?? item.title;
             const badge = item.icon ? badges[item.icon] : undefined;
+
             return (
               <button
                 key={item.path}
@@ -135,7 +163,11 @@ export default function DashboardSidebar({
                 <span className="dash-nav-icon" aria-hidden="true">
                   <NavIcon icon={item.icon} />
                 </span>
-                <span className="dash-nav-label">{label}</span>
+
+                <span className="dash-nav-label">
+                  {label}
+                </span>
+
                 {badge && (
                   <span className="dash-nav-badge" aria-hidden="true">
                     {badge.count > 99 ? "99+" : badge.count}
@@ -144,12 +176,20 @@ export default function DashboardSidebar({
               </button>
             );
           })}
+
         </nav>
 
+        {/* Sidebar Footer */}
         <div className="dash-sidebar-footer">
+
           <div className="dash-user-card">
-            <span className="dash-user-name">{user.fullName}</span>
-            <span className="dash-user-email">{user.email}</span>
+            <span className="dash-user-name">
+              {user.fullName}
+            </span>
+
+            <span className="dash-user-email">
+              {user.email}
+            </span>
           </div>
 
           <button
@@ -157,9 +197,15 @@ export default function DashboardSidebar({
             className="dash-signout-btn"
             onClick={onSignOut}
           >
-            <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+            <LogOut
+              size={16}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+
             <span>Sign out</span>
           </button>
+
         </div>
       </aside>
     </>
