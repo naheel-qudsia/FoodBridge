@@ -18,33 +18,24 @@ import type {
   CreateAccountPayload,
   LoginPayload,
 } from "../../features/auth/auth.types";
-import { getAccessToken, setAccessToken } from "../../lib/api/client";
 import type { UserAccount } from "../../types/user.types";
 import { AuthContext, type AuthContextValue } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(() =>
-    Boolean(getAccessToken())
-  );
+  const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
     let active = true;
 
     async function restoreSession() {
-      if (!getAccessToken()) {
-        if (active) setIsInitializing(false);
-        return;
-      }
-
       try {
         const user = await getCurrentUserApi();
         if (active) {
           setCurrentUser(user);
         }
       } catch {
-        setAccessToken(null);
         if (active) {
           setCurrentUser(null);
         }

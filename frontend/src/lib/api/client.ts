@@ -1,25 +1,6 @@
 
 import type { ApiErrorPayload } from "../../types/api.types";
 
-// Store the access token for the current browser tab.
-let accessToken: string | null = sessionStorage.getItem(
-  "foodbridge_access_token"
-);
-
-export function getAccessToken(): string | null {
-  return accessToken;
-}
-
-export function setAccessToken(token: string | null) {
-  accessToken = token;
-
-  if (token) {
-    sessionStorage.setItem("foodbridge_access_token", token);
-  } else {
-    sessionStorage.removeItem("foodbridge_access_token");
-  }
-}
-
 // Support VITE_API_URL with or without the /api suffix.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
@@ -60,11 +41,6 @@ export async function apiRequest<T>(
   // Add JSON content type when sending a request body.
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
-  }
-
-  // Attach the JWT when available.
-  if (accessToken && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
   // Temporary user ID for local development only.

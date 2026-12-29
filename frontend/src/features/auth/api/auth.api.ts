@@ -1,4 +1,4 @@
-import { apiRequest, setAccessToken } from "../../../lib/api/client";
+import { apiRequest } from "../../../lib/api/client";
 import type { UserAccount } from "../../../types/user.types";
 import type {
   AuthSession,
@@ -18,7 +18,6 @@ export async function loginApi(payload: LoginPayload): Promise<AuthSession> {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  setAccessToken(response.data.accessToken);
   return response.data;
 }
 
@@ -32,7 +31,6 @@ export async function createAccountApi(
       body: JSON.stringify(payload),
     }
   );
-  setAccessToken(response.data.accessToken);
   return response.data;
 }
 
@@ -41,7 +39,6 @@ export async function googleAuthApi(idToken: string): Promise<AuthSession> {
     method: "POST",
     body: JSON.stringify({ idToken }),
   });
-  setAccessToken(response.data.accessToken);
   return response.data;
 }
 
@@ -55,7 +52,6 @@ export async function completeProfileApi(
       body: JSON.stringify(payload),
     }
   );
-  setAccessToken(response.data.accessToken);
   return response.data;
 }
 
@@ -70,9 +66,5 @@ export async function getCurrentUserApi(): Promise<UserAccount> {
 }
 
 export async function logoutApi(): Promise<void> {
-  try {
-    await apiRequest("/auth/logout", { method: "POST" });
-  } finally {
-    setAccessToken(null);
-  }
+  await apiRequest("/auth/logout", { method: "POST" });
 }

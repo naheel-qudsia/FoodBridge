@@ -3,6 +3,7 @@ import { query } from "../config/database";
 import type { AccountStatus, UserRole } from "../types/common.types";
 import { ApiError } from "../utils/api-error";
 import { verifyAccessToken } from "../utils/tokens";
+import { AUTH_COOKIE_NAME } from "../utils/auth-cookie";
 
 interface AuthStateRow {
   user_id: number;
@@ -24,7 +25,12 @@ export async function authenticate(
   next: NextFunction
 ) {
   try {
-    const token = extractBearerToken(req.header("authorization"));
+    const bearerToken = extractBearerToken(req.header("authorization"));
+    const cookieToken =
+      typeof req.cookies?.[AUTH_COOKIE_NAME] === "string"
+        ? req.cookies[AUTH_COOKIE_NAME]
+        : "";
+    const token = bearerToken || cookieToken;
 
     if (!token) {
       throw new ApiError(401, "Authentication required.");
