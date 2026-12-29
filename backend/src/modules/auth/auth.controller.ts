@@ -1,12 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { ApiError } from "../../utils/api-error";
 import { sendSuccess } from "../../utils/api-response";
+import { clearAuthCookie, setAuthCookie } from "../../utils/auth-cookie";
 import { authService } from "./auth.service";
 
 export const authController = {
   async login(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await authService.login(req.body);
+      setAuthCookie(res, result.accessToken);
       const message = result.requiresProfileCompletion
         ? "Signed in. Please complete your profile to continue."
         : "Signed in successfully.";
@@ -19,6 +21,7 @@ export const authController = {
   async createAccount(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await authService.createAccount(req.body);
+      setAuthCookie(res, result.accessToken);
       return sendSuccess(
         res,
         result,
@@ -33,6 +36,7 @@ export const authController = {
   async google(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await authService.google(req.body.idToken);
+      setAuthCookie(res, result.accessToken);
       const message = result.requiresProfileCompletion
         ? "Google identity verified. Please complete your profile to continue."
         : "Signed in with Google successfully.";
@@ -48,6 +52,7 @@ export const authController = {
         throw new ApiError(401, "Authentication required.");
       }
       const result = await authService.completeProfile(req.user.id, req.body);
+      setAuthCookie(res, result.accessToken);
       return sendSuccess(
         res,
         result,
@@ -72,6 +77,7 @@ export const authController = {
   },
 
   async logout(_req: Request, res: Response) {
+    clearAuthCookie(res);
     return sendSuccess(res, { loggedOut: true }, 200, "Signed out.");
   },
 };
