@@ -7,6 +7,11 @@ const pool = new Pool({
   database: process.env.DB_NAME || "foodbridge",
   user: process.env.DB_USER || "foodbridge",
   password: process.env.DB_PASSWORD || "foodbridge_dev",
+
+  // SSL enabled for Neon, disabled for local Docker
+  ssl: process.env.DB_SSL === "true"
+    ? { rejectUnauthorized: true }
+    : false,
 });
 
 // Handle unexpected database errors
